@@ -40,8 +40,11 @@ jobs:
         run: bun scripts/release/npm-packages.ts
       - name: Publish the npm packages with Trusted Publishing (OIDC, no token)
         run: |
-          # Trusted Publishing needs npm 11.5.1 or later.
-          npm install -g npm@^11.5.1
+          # Trusted Publishing needs npm 11.5.1 or later. The runner's global npm is not writable,
+          # so install it into a folder of its own and put that first on the PATH.
+          npm install --prefix "$RUNNER_TEMP/npm" npm@^11.5.1
+          export PATH="$RUNNER_TEMP/npm/node_modules/.bin:$PATH"
+          npm --version
           # A pre-release (0.1.0-beta.1) goes to its own dist-tag, so `latest` keeps the last stable version.
           version=$(node -p "require('./dist/npm/pane-ade/package.json').version")
           case "$version" in
