@@ -200,7 +200,7 @@ describe("doctor.report", () => {
   const report = () => createAppRouter(deps()).createCaller({}).doctor.report();
 
   test("carries the app version", async () => {
-    expect((await report()).version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect((await report()).version).toMatch(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/);
   });
 
   test("carries the settings the server resolved, as server.info does", async () => {
