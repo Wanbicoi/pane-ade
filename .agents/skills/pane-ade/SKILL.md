@@ -1,37 +1,14 @@
 ---
 
 name: pane-ade
-description: Install, set up, run and customize pane-ade, the personal agentic development environment. Use to install it, start or daemonise it, drive a running server with `pane-ade ctl`, troubleshoot it, scaffold or replace a pane, eject a built-in as a reference, or install a pane from a marketplace index.
+description: Operate a running pane-ade, the personal agentic development environment: drive it with `pane-ade ctl`, read its state, troubleshoot it, scaffold or replace a pane, eject a built-in as a reference, or install a pane from a marketplace index. Use when asked to change or read pane-ade, or when `PANE_ADE=1` is set.
 ---
 
 # pane-ade
 
 pane-ade is a local server with a browser UI: panes (terminal, editor, explorer, agent chat and more) in a layout, backed by one SQLite database. Its CLI is `pane-ade`. Run `pane-ade --help` for the full list; this skill covers the branches an agent meets.
 
-## Install
-
-Preferred: the release binary, Linux or macOS. It checks the download against the release's `SHA256SUMS`.
-
-1. Run `curl -fsSL https://raw.githubusercontent.com/Wanbicoi/pane-ade/main/scripts/release/install.sh | sh`. Done when it prints `installed` and the path.
-2. Run `pane-ade --version`. Done when it prints a version.
-
-- On Windows, download `pane-ade-windows-x64.exe` from the release page by hand.
-- When no release exists yet, install from source instead (below).
-
-Install from source:
-
-1. Run `bun --version`. Done when it prints 1.4.4, the `packageManager` in the repo's `package.json`.
-2. Run `git clone https://github.com/Wanbicoi/pane-ade.git && cd pane-ade`. Done when `package.json` is there.
-3. Run `bun install && bun run build`. Done when it exits 0.
-4. Run `bun run pane-ade`. Done when it prints `open <url>` and `curl -s <url>` answers.
-
-## Set up
-
-- The config file is `~/.config/pane-ade/config.json`. It is optional; without it the defaults apply. The commented example is `docs/examples/pane-ade.example.json` in the repo.
-- A workspace may add `pane-ade.json` and `pane-ade.local.json` in its root. Both merge over the global config.
-- Background service: run `pane-ade daemon enable`. Done when `pane-ade daemon status` reports it running.
-- Verify: run `pane-ade ctl call doctor.report`. Done when no pane lists a load error.
-- Keep the config folder under git. `pane-ade new` makes it a repo.
+If `pane-ade` is not on the `PATH`, stop and tell the user to install it. The install steps are in the pane-ade repo at `docs/install.md`.
 
 ## Locate and inspect
 

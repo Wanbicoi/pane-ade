@@ -32,6 +32,7 @@ Read the row whose trigger matches, and open a deeper file only when its own tri
 | Generated              | `docs/gen/behavior-tree/README.md`               | you need current behavior                                                 |
 |                        | `docs/gen/config.md`                             | you add or read a config key                                              |
 |                        | `docs/gen/css-hooks/`                            | you need the list of theme hooks                                          |
-| User help              | `docs/examples/`                                 | you need a config, theme or user-pane example                             |
+| User help              | `docs/install.md`                                | you install or set up pane-ade for a user                                 |
+|                        | `docs/examples/`                                 | you need a config, theme or user-pane example                             |
 | History & backlog      | `docs/plans/`                                    | you need why a past decision was made; plans are not current behavior     |
 |                        | `docs/TODO.md`                                   | you pick up unfinished work                                               |
