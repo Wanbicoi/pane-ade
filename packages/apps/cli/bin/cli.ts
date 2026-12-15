@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { loadPaneAdeConfig, writeStarterConfig } from "@pane-ade/composition/server";
 import { errorMessage, PaneAdeError, VERSION } from "@pane-ade/core";
+import { readRawConfig } from "@pane-ade/core/config";
+import { linkHostPackages } from "@pane-ade/loader";
 import { loadPanes, run } from "@pane-ade/server";
 import { CTL_HELP, runCtl } from "./ctl.ts";
 import { runDaemon } from "./daemon.ts";
@@ -206,6 +208,9 @@ async function main(): Promise<void> {
     const written = writeStarterConfig();
     if (written) console.log(`wrote a starter config to ${written}`);
   }
+  // NOTE: The config folder's copy of the host packages (the SDK a user pane imports) comes from this
+  // binary. Writing it at every start replaces a copy an older build left behind.
+  linkHostPackages(readRawConfig({ path: flags.config }).dir);
   const panes = await loadPanes({ path: flags.config, safeMode: flags.safe });
 
   // @call core.load-config Resolve configuration
