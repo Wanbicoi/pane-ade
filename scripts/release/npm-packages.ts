@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /*
  * Lays out the npm packages of a release, the OpenCode way: `pane-ade` is a Node launcher, and
- * one `@pane-ade/cli-<os>-<arch>` package per platform carries the compiled binary, chosen by
+ * one `@wanbicoi/cli-<os>-<arch>` package per platform carries the compiled binary, chosen by
  * npm through `os` and `cpu`. `npm i -g pane-ade` and `bun add -g pane-ade` then need no Bun.
  *
  *   bun scripts/release/npm-packages.ts [<out-dir>]   (default dist/npm; reads dist/bin)
@@ -23,7 +23,7 @@ import { join, resolve } from "node:path";
 const ROOT = resolve(import.meta.dir, "../..");
 const BIN_DIR = join(ROOT, "dist", "bin");
 const OUT = resolve(process.argv[2] ?? join(ROOT, "dist", "npm"));
-const SCOPE = "@pane-ade";
+const SCOPE = "@wanbicoi";
 
 const TARGETS = [
   { os: "linux", cpu: "x64" },

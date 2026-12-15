@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // The `pane-ade` npm package's entry: runs the binary of the platform package that npm installed
-// (`@pane-ade/cli-<os>-<arch>`, an optional dependency). Signals and the exit code pass through.
+// (`@wanbicoi/cli-<os>-<arch>`, an optional dependency). Signals and the exit code pass through.
 const childProcess = require("node:child_process");
 
 const names = { linux: "linux", darwin: "darwin", win32: "windows" };
 const os = names[process.platform];
-const packageName = `@pane-ade/cli-${os}-${process.arch}`;
+const packageName = `@wanbicoi/cli-${os}-${process.arch}`;
 const file = os === "windows" ? "pane-ade.exe" : "pane-ade";
 
 let binary;
