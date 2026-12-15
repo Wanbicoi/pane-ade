@@ -154,11 +154,6 @@ export const ALLOWED_WORDS: readonly KernelVocabularyException[] = [
   },
   {
     file: "packages/kernel/loader/src/config-folder.ts",
-    value: "agents",
-    reason: "agent guide for the external coding agent, not the agents pane",
-  },
-  {
-    file: "packages/kernel/loader/src/config-folder.ts",
     value: "git",
     reason:
       "the git executable and repositories (config folder, marketplace, worktrees), not the git pane",

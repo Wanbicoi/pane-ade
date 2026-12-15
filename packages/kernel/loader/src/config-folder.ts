@@ -13,7 +13,7 @@ diagnostics.log
 ${basename(localConfigPath("."))}
 `;
 
-/** @public Shared with the repo skill `.agents/skills/pane-ade-ctl/SKILL.md`; a test keeps them equal. */
+/** @public The `pane-ade ctl` section of the config folder's guide. */
 export function ctlGuide(): string {
   return ctlGuideText;
 }

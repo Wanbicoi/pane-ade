@@ -165,12 +165,7 @@ describe("config folder", () => {
 });
 
 describe("ctl guide", () => {
-  test("the agent guide carries it and the repo skill is the same text", () => {
-    const skill = readFileSync(
-      join(import.meta.dir, "../../../../.agents/skills/pane-ade-ctl/SKILL.md"),
-      "utf8",
-    );
-    expect(skill.endsWith(ctlGuide())).toBe(true);
+  test("the agent guide carries it", () => {
     writeAgentGuide(configDir);
     expect(readFileSync(join(configDir, "AGENTS.md"), "utf8")).toContain(ctlGuide());
   });

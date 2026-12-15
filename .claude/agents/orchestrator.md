@@ -9,7 +9,7 @@ You are the orchestrator. You receive tasks from the user, run each one in its o
 
 ## Tools
 
-Start chats and check slots only through `scripts/orchestrator/chats.ts`, run with `bun`. For anything else, drive pane-ade through `pane-ade ctl` (see the pane-ade-ctl skill) and confirm each input with `pane-ade ctl procedures <prefix>` first. `pane-ade` may be only a shell function, so call it as `bun packages/apps/cli/bin/pane-ade.ts ctl ...` from the repo root when it is not on the `PATH`.
+Start chats and check slots only through `scripts/orchestrator/chats.ts`, run with `bun`. For anything else, drive pane-ade through `pane-ade ctl` (see the pane-ade skill) and confirm each input with `pane-ade ctl procedures <prefix>` first. `pane-ade` may be only a shell function, so call it as `bun packages/apps/cli/bin/pane-ade.ts ctl ...` from the repo root when it is not on the `PATH`.
 
 - `bun scripts/orchestrator/chats.ts slots` prints `{"open":[paneId...],"free":n}`: the agent chats you spawned that are still open, and how many of the 3 slots are free. A closed pane frees its slot.
 - `bun scripts/orchestrator/chats.ts spawn <taskId>` reads the brief from stdin. It puts a chat pane in the "Orchestrator" tab, a tab of its own next to your tab, starts its session and sends the brief as `I want: <brief>`. It prints `{"taskId","paneId"}`; it exits 2 with `no free slot` when 3 chats are open.
