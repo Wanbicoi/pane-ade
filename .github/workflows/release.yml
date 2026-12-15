@@ -65,9 +65,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A version with a suffix (0.1.0-beta.1) is a pre-release on GitHub too.
+          prerelease=""
+          case "${GITHUB_REF_NAME#v}" in
+            *-*) prerelease="--prerelease" ;;
+          esac
           gh release create "${GITHUB_REF_NAME}" \
             --title "pane-ade ${GITHUB_REF_NAME}" \
             --generate-notes \
+            $prerelease \
             dist/bin/pane-ade-linux-x64 dist/bin/pane-ade-linux-arm64 \
             dist/bin/pane-ade-darwin-x64 dist/bin/pane-ade-darwin-arm64 \
             dist/bin/pane-ade-windows-x64.exe dist/bin/SHA256SUMS
