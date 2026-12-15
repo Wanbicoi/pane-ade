@@ -21,7 +21,8 @@
     "docs/examples/**",
     ".agents/skills/**/scripts/**",
     ".claude/skills/**/scripts/**",
-    ".claude/worktrees/**"
+    ".claude/worktrees/**",
+    "scripts/release/launcher.cjs"
   ],
   "workspaces": {
     ".": {
