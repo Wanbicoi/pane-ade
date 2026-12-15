@@ -80,6 +80,7 @@
       "name": "@pane-ade/composition",
       "version": "0.1.0",
       "dependencies": {
+        "@pane-ade/config": "workspace:*",
         "@pane-ade/core": "workspace:*",
         "@pane-ade/db": "workspace:*",
         "@pane-ade/layout": "workspace:*",

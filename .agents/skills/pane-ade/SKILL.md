@@ -77,3 +77,4 @@ A marketplace is a git repository (`index.json` at its root). Everything from it
 - `<config>/AGENTS.md` is written by `new` and `eject`, not on first start.
 - `ctl` and `doctor.report` need a running server. `pane-ade daemon status` is the only offline check.
 - The CLI has no command to read or write config. Edit the JSON file, then restart or check `doctor.report`.
+- A theme `css` is either a file path or `built-in:<style>/<name>` for a theme pane-ade ships (for example `built-in:tui/rose-pine`); the example config lists them.

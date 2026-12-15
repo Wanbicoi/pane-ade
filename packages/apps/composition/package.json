@@ -15,6 +15,7 @@
     "typecheck": "bun check"
   },
   "dependencies": {
+    "@pane-ade/config": "workspace:*",
     "@pane-ade/core": "workspace:*",
     "@pane-ade/db": "workspace:*",
     "@pane-ade/panes-acp": "workspace:*",

@@ -7,6 +7,7 @@ import {
   type Theme,
 } from "@pane-ade/core";
 import type { DoctorFacts } from "@pane-ade/protocol";
+import { BUNDLED_THEMES } from "./bundled-themes.gen.ts";
 
 // NOTE: Generous on purpose: one theme file styles every pane, built-in and user-written, and the
 // server already serves any file a local caller asks for. The cap only stops a wrong path.
@@ -55,7 +56,22 @@ function themeForScheme(config: PaneAdeConfig, scheme: ColorScheme): LoadedTheme
 
 // @unit config.theme-paths List every configured theme file, pane add-ons included
 export function themePaths(config: PaneAdeConfig): string[] {
-  return themes(config).flatMap((theme) => [theme.css, ...theme.addons]);
+  return themes(config)
+    .flatMap((theme) => [theme.css, ...theme.addons])
+    .filter((path) => !path.startsWith(BUILT_IN_PREFIX));
+}
+
+// NOTE: A built-in theme is text the binary carries, so it has no file to watch or to stat.
+const BUILT_IN_PREFIX = "built-in:";
+
+/** The css of one path: a built-in theme's text, or a file's text, or null when it is missing. */
+function themeSource(path: string): { text: string; mtime: number } | null {
+  if (path.startsWith(BUILT_IN_PREFIX)) {
+    const text = BUNDLED_THEMES[path.slice(BUILT_IN_PREFIX.length)];
+    return text === undefined ? null : { text, mtime: 0 };
+  }
+  if (!existsSync(path)) return null;
+  return { text: readFileSync(path, "utf8"), mtime: statSync(path).mtimeMs };
 }
 
 // @unit config.read-custom-css Read the theme file for a color scheme
@@ -75,14 +91,14 @@ export function readCustomCss(
       ? themes(config).find((theme) => theme.name === themeName)
       : undefined;
   const theme = named ?? themeForScheme(config, scheme);
-  if (!theme || !existsSync(theme.css)) return null;
+  if (!theme || themeSource(theme.css) === null) return null;
   let css = "";
   let mtime = 0;
   for (const path of [theme.css, ...theme.addons]) {
-    if (!existsSync(path)) continue;
-    const stat = statSync(path);
-    css += `${css === "" ? "" : "\n"}${readFileSync(path, "utf8")}`;
-    mtime = Math.max(mtime, stat.mtimeMs);
+    const source = themeSource(path);
+    if (source === null) continue;
+    css += `${css === "" ? "" : "\n"}${source.text}`;
+    mtime = Math.max(mtime, source.mtime);
     if (css.length > MAX_CSS_BYTES) throw new PaneAdeError(`theme css exceeds 1MB: ${theme.css}`);
   }
   return { css, mtime };
@@ -97,7 +113,7 @@ export function themeReport(config: PaneAdeConfig): DoctorFacts["themes"] {
     name: theme.name,
     scheme: theme.scheme,
     css: theme.css,
-    exists: existsSync(theme.css),
+    exists: themeSource(theme.css) !== null,
     addons: theme.addons,
     active: active.has(theme.name),
   }));

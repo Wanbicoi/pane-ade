@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { loadPaneAdeConfig } from "@pane-ade/composition/server";
+import { loadPaneAdeConfig, writeStarterConfig } from "@pane-ade/composition/server";
 import { errorMessage, PaneAdeError, VERSION } from "@pane-ade/core";
 import { loadPanes, run } from "@pane-ade/server";
 import { CTL_HELP, runCtl } from "./ctl.ts";
@@ -188,6 +188,12 @@ async function main(): Promise<void> {
 
   // NOTE: User panes add pane types, commands, and config sections, so they load
   // before the config is validated.
+  // NOTE: A first run with no config file gets the starter (the example config), styled with the
+  // bundled themes; an explicit --config is never written.
+  if (flags.config === undefined) {
+    const written = writeStarterConfig();
+    if (written) console.log(`wrote a starter config to ${written}`);
+  }
   const panes = await loadPanes({ path: flags.config, safeMode: flags.safe });
 
   // @call core.load-config Resolve configuration

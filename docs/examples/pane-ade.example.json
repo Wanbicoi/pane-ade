@@ -3,54 +3,54 @@
   "dev": { "eval": false },
   "ui": {
     "themes": [
-      { "name": "rose-pine-dawn", "css": "./themes/tui/rose-pine-dawn.css", "scheme": "light" },
-      { "name": "rose-pine", "css": "./themes/tui/rose-pine.css", "scheme": "dark" },
-      { "name": "monokai-pro", "css": "./themes/tui/monokai-pro.css", "scheme": "dark" },
+      { "name": "rose-pine-dawn", "css": "built-in:tui/rose-pine-dawn", "scheme": "light" },
+      { "name": "rose-pine", "css": "built-in:tui/rose-pine", "scheme": "dark" },
+      { "name": "monokai-pro", "css": "built-in:tui/monokai-pro", "scheme": "dark" },
       {
         "name": "monokai-pro-classic",
-        "css": "./themes/tui/monokai-pro-classic.css",
+        "css": "built-in:tui/monokai-pro-classic",
         "scheme": "dark"
       },
       {
         "name": "monokai-pro-octagon",
-        "css": "./themes/tui/monokai-pro-octagon.css",
+        "css": "built-in:tui/monokai-pro-octagon",
         "scheme": "dark"
       },
       {
         "name": "monokai-pro-machine",
-        "css": "./themes/tui/monokai-pro-machine.css",
+        "css": "built-in:tui/monokai-pro-machine",
         "scheme": "dark"
       },
       {
         "name": "monokai-pro-ristretto",
-        "css": "./themes/tui/monokai-pro-ristretto.css",
+        "css": "built-in:tui/monokai-pro-ristretto",
         "scheme": "dark"
       },
       {
         "name": "monokai-pro-spectrum",
-        "css": "./themes/tui/monokai-pro-spectrum.css",
+        "css": "built-in:tui/monokai-pro-spectrum",
         "scheme": "dark"
       },
-      { "name": "catppuccin-latte", "css": "./themes/tui/catppuccin-latte.css", "scheme": "light" },
+      { "name": "catppuccin-latte", "css": "built-in:tui/catppuccin-latte", "scheme": "light" },
       {
         "name": "catppuccin-frappe",
-        "css": "./themes/tui/catppuccin-frappe.css",
+        "css": "built-in:tui/catppuccin-frappe",
         "scheme": "dark"
       },
       {
         "name": "catppuccin-macchiato",
-        "css": "./themes/tui/catppuccin-macchiato.css",
+        "css": "built-in:tui/catppuccin-macchiato",
         "scheme": "dark"
       },
-      { "name": "catppuccin-mocha", "css": "./themes/tui/catppuccin-mocha.css", "scheme": "dark" },
+      { "name": "catppuccin-mocha", "css": "built-in:tui/catppuccin-mocha", "scheme": "dark" },
       {
         "name": "minimal-light",
-        "css": "./themes/minimal/shadcn-neutral-light.css",
+        "css": "built-in:minimal/shadcn-neutral-light",
         "scheme": "light"
       },
       {
         "name": "minimal-dark",
-        "css": "./themes/minimal/shadcn-neutral-dark.css",
+        "css": "built-in:minimal/shadcn-neutral-dark",
         "scheme": "dark"
       }
     ],

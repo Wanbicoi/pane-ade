@@ -46,7 +46,7 @@ const themeSchema = z.strictObject({
     .max(1024, "must be at most 1024 characters")
     .meta({
       description:
-        "Path to the theme's CSS file, relative to the config folder. The CSS paints the whole UI, icons included.",
+        "Path to the theme's CSS file, relative to the config folder, or `built-in:<style>/<name>` for a theme pane-ade ships (e.g. `built-in:tui/rose-pine`). The CSS paints the whole UI, icons included.",
     }),
   scheme: schemeSchema.meta({
     description:
@@ -175,6 +175,8 @@ export function loadPaneAdeConfig(
   });
   const ui = uiConfigSection.parse(config.sections.ui) ?? uiSchema.parse(undefined);
   const configured = ui.themes.map((theme) => {
+    // A built-in theme names the bundled css (`built-in:<style>/<name>`), not a file.
+    if (theme.css.startsWith("built-in:")) return theme;
     const expanded = expandTilde(theme.css);
     return { ...theme, css: isAbsolute(expanded) ? expanded : resolve(config.configDir, expanded) };
   });

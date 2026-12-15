@@ -19,7 +19,7 @@ pane-ade is not on npm yet. Three paths:
 
 ## Set up
 
-1. Start with the defaults. The config file `~/.config/pane-ade/config.json` is optional. The commented example is `docs/examples/pane-ade.example.json`.
+1. The first run writes `~/.config/pane-ade/config.json` from the example config, so the app is styled with no setup. Edit it to change themes. The example is `docs/examples/pane-ade.example.json`.
 2. Optional: a workspace may add `pane-ade.json` and `pane-ade.local.json` in its root, merged over the global config.
 3. Optional, background service: run `pane-ade daemon enable`. Done when `pane-ade daemon status` reports it running. Linux needs `sudo loginctl enable-linger $USER` once to start before login.
 4. Verify: run `pane-ade ctl call doctor.report`. Done when no pane lists a load error.

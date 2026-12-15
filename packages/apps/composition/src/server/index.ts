@@ -1,3 +1,4 @@
+export { writeStarterConfig } from "@pane-ade/config";
 export { type Composition, createComposition } from "./composition.ts";
 export * from "./config/index.ts";
 export {

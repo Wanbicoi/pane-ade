@@ -14,6 +14,7 @@ import {
 } from "./workspace-config.ts";
 
 export { readCustomCss, themeReport } from "./custom-css.ts";
+export { writeStarterConfig } from "./starter.ts";
 
 const log = createLogger("config");
 
