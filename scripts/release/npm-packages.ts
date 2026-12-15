@@ -34,7 +34,7 @@ const TARGETS = [
 ] as const;
 
 const version: string = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
-const license = "UNLICENSED";
+const license = "Apache-2.0";
 const repository = { type: "git", url: "git+https://github.com/Wanbicoi/pane-ade.git" };
 
 rmSync(OUT, { recursive: true, force: true });
