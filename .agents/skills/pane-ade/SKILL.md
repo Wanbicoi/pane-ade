@@ -1,7 +1,7 @@
 ---
 
 name: pane-ade
-description: Operate a running pane-ade, the personal agentic development environment: drive it with `pane-ade ctl`, read its state, troubleshoot it, scaffold or replace a pane, eject a built-in as a reference, or install a pane from a marketplace index. Use when asked to change or read pane-ade, or when `PANE_ADE=1` is set.
+description: "Operate a running pane-ade, the personal agentic development environment: drive it with `pane-ade ctl`, read its state, troubleshoot it, scaffold or replace a pane, eject a built-in as a reference, or install a pane from a marketplace index. Use when asked to change or read pane-ade, or when `PANE_ADE=1` is set."
 ---
 
 # pane-ade
