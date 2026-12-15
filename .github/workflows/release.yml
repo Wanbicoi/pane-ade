@@ -23,6 +23,11 @@ jobs:
       - run: bun install --ignore-scripts
       - name: Build every platform (one host, official Bun runtime per target)
         run: bun scripts/build/binary.ts
+      - name: Example user-pane dependencies (the smoke loads them)
+        run: |
+          for pane in docs/examples/user-panes/jira docs/examples/user-panes/tasks; do
+            (cd "$pane" && bun install --ignore-scripts)
+          done
       - name: Smoke the linux-x64 binary (boots, terminals, search, adapter ACP)
         env:
           PANE_ADE_BIN: dist/bin/pane-ade-linux-x64
