@@ -1,0 +1,41 @@
+name: release
+
+# Runs on a version tag (`bun run release` writes it locally; push the tag to publish).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --ignore-scripts
+      - name: Build every platform (one host, official Bun runtime per target)
+        run: bun scripts/build/binary.ts
+      - name: Smoke the linux-x64 binary (boots, terminals, search, adapter ACP)
+        env:
+          PANE_ADE_BIN: dist/bin/pane-ade-linux-x64
+          PANE_ADE_EXAMPLES: docs/examples/user-panes
+        run: bun scripts/test/binary-smoke.ts
+      - name: Checksums for the install script
+        working-directory: dist/bin
+        run: sha256sum pane-ade-* > SHA256SUMS && cat SHA256SUMS
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "pane-ade ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            dist/bin/pane-ade-linux-x64 dist/bin/pane-ade-linux-arm64 \
+            dist/bin/pane-ade-darwin-x64 dist/bin/pane-ade-darwin-arm64 \
+            dist/bin/pane-ade-windows-x64.exe dist/bin/SHA256SUMS
