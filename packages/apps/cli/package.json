@@ -1,0 +1,29 @@
+{
+  "name": "@pane-ade/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "pane-ade": "./bin/pane-ade.ts"
+  },
+  "main": "./bin/pane-ade.ts",
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "@pane-ade/composition": "workspace:*",
+    "@pane-ade/core": "workspace:*",
+    "@pane-ade/loader": "workspace:*",
+    "@pane-ade/panes-acp": "workspace:*",
+    "@pane-ade/panes-agents": "workspace:*",
+    "@pane-ade/panes-explorer": "workspace:*",
+    "@pane-ade/panes-git": "workspace:*",
+    "@pane-ade/panes-terminal": "workspace:*",
+    "@pane-ade/sdk": "workspace:*",
+    "@pane-ade/search": "workspace:*",
+    "@pane-ade/server": "workspace:*",
+    "@trpc/client": "catalog:",
+    "superjson": "catalog:",
+    "zod": "catalog:"
+  }
+}

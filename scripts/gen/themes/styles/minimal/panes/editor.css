@@ -1,0 +1,4 @@
+[data-pane-ade-slot="changed-on-disk"] {
+  border-bottom-color: color-mix(in srgb, var(--pane-ade-color-warning) 40%, transparent);
+  background: color-mix(in srgb, var(--pane-ade-color-warning) 12%, transparent);
+}

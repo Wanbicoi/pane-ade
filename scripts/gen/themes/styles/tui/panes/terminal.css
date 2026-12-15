@@ -1,0 +1,28 @@
+[data-pane-ade-slot="terminal-pane"] {
+  background: var(--pane-ade-terminal-bg);
+}
+
+/* NOTE: a banner along the bottom edge, so the output of a finished process stays readable */
+[data-pane-ade-slot="terminal-exited"] {
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: center;
+  padding: 1ch;
+  pointer-events: none;
+  /* NOTE: above xterm's link layer (z-index 2), which would otherwise take the clicks */
+}
+
+[data-pane-ade-slot="terminal-exited-inner"] {
+  gap: 2ch;
+  padding: 0 1ch;
+  border: 1px solid var(--pane-ade-color-border);
+  border-radius: 0;
+  background: var(--pane-ade-color-surface);
+  pointer-events: auto;
+}
+
+[data-pane-ade-slot="terminal-exited-inner"] > p {
+  margin: 0;
+  color: var(--pane-ade-color-fg-muted);
+  font-size: var(--pane-ade-ui-font-size);
+}

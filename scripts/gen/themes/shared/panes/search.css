@@ -1,0 +1,208 @@
+/* Telescope layout: a large window, the preview on top, then the search box, the results and
+ * the footer. `:has` picks the search window out of the floating layer. The pane is a flex
+ * column, so `order` rearranges it; a style may rearrange it the same way (a row with
+ * `flex-direction: row` puts the preview beside the results). */
+[data-pane-ade-slot="floating-window"]:has([data-pane-ade-slot="search-pane"]) {
+  width: 80%;
+  height: 80%;
+}
+
+/* The window stays at 80%, so the stored size is never shown: it has no grip to change it. */
+[data-pane-ade-slot="floating-window"]:has([data-pane-ade-slot="search-pane"])
+  [data-pane-ade-slot="floating-window-resize"] {
+  display: none;
+}
+
+[data-pane-ade-slot="search-preview"] {
+  order: 1;
+  flex: 3;
+}
+
+[data-pane-ade-slot="search-bar"] {
+  order: 2;
+}
+
+[data-pane-ade-slot="search-results"] {
+  order: 3;
+  flex: 2;
+}
+
+[data-pane-ade-slot="search-footer"] {
+  order: 4;
+}
+
+/* search pane */
+
+[data-pane-ade-slot="search-pane"] {
+  background: var(--pane-ade-color-surface);
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="search-bar"] {
+  min-height: calc(var(--pane-ade-row-h) + var(--pane-ade-space) * 2);
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  color: var(--pane-ade-color-fg-muted);
+}
+
+/* The bar itself is the field, so the input inside it drops its own box. */
+[data-pane-ade-slot="search-bar"] [data-pane-ade-slot="input"] {
+  border: 0;
+  background: transparent;
+  color: var(--pane-ade-color-fg);
+  outline: none;
+}
+
+[data-pane-ade-slot="search-bar"]:focus-within {
+  border-bottom-color: var(--pane-ade-color-focus-ring);
+}
+
+[data-pane-ade-slot="search-count"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-pane-ade-slot="search-results"] {
+  padding: var(--pane-ade-space) 0;
+}
+
+[data-pane-ade-slot="search-results"] [data-pane-ade-slot="empty-hint"],
+[data-pane-ade-slot="search-preview"] [data-pane-ade-slot="empty-hint"] {
+  margin: 0;
+  padding: var(--pane-ade-space-page);
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="search-kind-dot"] {
+  width: calc(var(--pane-ade-space) * 2);
+  height: calc(var(--pane-ade-space) * 2);
+  border-radius: 50%;
+  background: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="search-kind-dot"][data-kind="command"] {
+  background: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="search-kind-dot"][data-kind="workspace"] {
+  background: var(--pane-ade-hue-green);
+}
+
+[data-pane-ade-slot="search-kind-dot"][data-kind="pane"] {
+  background: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="search-kind-dot"][data-kind="file"] {
+  background: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="search-kind-dot"][data-kind="agent"] {
+  background: var(--pane-ade-hue-magenta);
+}
+
+[data-pane-ade-slot="search-title"] {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pane-ade-color-fg);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="search-subtitle"] {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pane-ade-color-fg-muted);
+  font-family: var(--pane-ade-mono-font);
+}
+
+/* The doc promises the key sits flush to the row's right edge; index.css does not place it. */
+[data-pane-ade-slot="search-shortcut"] {
+  margin-left: auto;
+  font-family: var(--pane-ade-mono-font);
+}
+
+[data-pane-ade-slot="search-preview"] {
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  background: var(--pane-ade-color-bg);
+  padding: var(--pane-ade-space) 0;
+  font-family: var(--pane-ade-mono-font);
+  font-size: var(--pane-ade-editor-font-size);
+}
+
+[data-pane-ade-slot="search-footer"] {
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: center;
+  gap: calc(var(--pane-ade-space) * 3);
+  min-height: var(--pane-ade-row-h);
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  border-top: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="search-scope"] {
+  padding: 0 var(--pane-ade-space);
+  border-radius: var(--pane-ade-radius);
+}
+
+[data-pane-ade-slot="search-scope"][aria-current="true"] {
+  background: var(--pane-ade-color-active);
+  color: var(--pane-ade-color-accent);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="search-esc"] {
+  margin-left: auto;
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="search-loading"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="search-preview-line"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+}
+
+[data-pane-ade-slot="search-preview-line"][data-marked="true"] {
+  background: var(--pane-ade-color-active);
+  box-shadow: inset 2px 0 0 var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="search-preview-number"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="comment"] {
+  color: var(--pane-ade-syntax-comment);
+  font-style: italic;
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="keyword"] {
+  color: var(--pane-ade-syntax-keyword);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="string"] {
+  color: var(--pane-ade-syntax-string);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="number"] {
+  color: var(--pane-ade-syntax-number);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="type"],
+[data-pane-ade-slot="search-preview-token"][data-token="tag"] {
+  color: var(--pane-ade-syntax-type);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="function"] {
+  color: var(--pane-ade-syntax-function);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="property"] {
+  color: var(--pane-ade-syntax-property);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="punctuation"],
+[data-pane-ade-slot="search-preview-token"][data-token="meta"] {
+  color: var(--pane-ade-syntax-punctuation);
+}

@@ -1,0 +1,17 @@
+{
+  "name": "pane-ade-pane-todo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "pane-ade": {
+    "id": "todo",
+    "contract": 3,
+    "css": "./todo.css",
+    "capabilities": []
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/react": "^19.2.0",
+    "react": "^19.2.0"
+  }
+}

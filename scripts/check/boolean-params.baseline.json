@@ -1,0 +1,18 @@
+{
+  "packages/apps/server/src/app.ts": 2,
+  "packages/kernel/core/src/color-scheme.ts": 1,
+  "packages/kernel/core/src/layout.ts": 1,
+  "packages/kernel/layout/src/dock.ts": 2,
+  "packages/kernel/layout/src/tree.ts": 3,
+  "packages/kernel/shell/src/layout/LayoutView.tsx": 1,
+  "packages/kernel/shell/src/layout/pane-drag.ts": 1,
+  "packages/kernel/shell/src/layout/WorkspaceLayout.tsx": 1,
+  "packages/kernel/shell/src/search/useSearchPane.ts": 1,
+  "packages/kernel/ui/src/markdown/use-link-patterns.ts": 1,
+  "packages/kernel/ui/src/ui/NotificationStack.tsx": 1,
+  "packages/panes/acp/src/client/api.ts": 1,
+  "packages/panes/acp/src/server/session.ts": 3,
+  "packages/panes/editor/src/client/find-panel.ts": 1,
+  "packages/panes/editor/src/client/markdown/restored-block.ts": 1,
+  "packages/panes/explorer/src/server/source.ts": 2
+}

@@ -1,0 +1,36 @@
+{
+  "name": "@pane-ade/composition",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/shared/index.ts",
+  "types": "./src/shared/index.ts",
+  "exports": {
+    ".": "./src/shared/index.ts",
+    "./server": "./src/server/index.ts",
+    "./client": "./src/client/index.ts",
+    "./css-hooks": "./src/client/css-hooks.ts"
+  },
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "@pane-ade/core": "workspace:*",
+    "@pane-ade/db": "workspace:*",
+    "@pane-ade/panes-acp": "workspace:*",
+    "@pane-ade/panes-agents": "workspace:*",
+    "@pane-ade/panes-editor": "workspace:*",
+    "@pane-ade/search": "workspace:*",
+    "@pane-ade/panes-explorer": "workspace:*",
+    "@pane-ade/panes-git": "workspace:*",
+    "@pane-ade/panes-media": "workspace:*",
+    "@pane-ade/panes-navigator": "workspace:*",
+    "@pane-ade/panes-terminal": "workspace:*",
+    "@pane-ade/panes-web": "workspace:*",
+    "@pane-ade/layout": "workspace:*",
+    "@pane-ade/protocol": "workspace:*",
+    "@pane-ade/sdk": "workspace:*",
+    "@pane-ade/workspace": "workspace:*",
+    "zod": "catalog:"
+  }
+}

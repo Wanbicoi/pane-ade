@@ -1,0 +1,808 @@
+[data-pane-ade-slot="app-shell"] {
+  background: var(--pane-ade-color-bg);
+  color: var(--pane-ade-color-fg);
+  font-size: var(--pane-ade-ui-font-size);
+}
+
+/* 2. Top bar ============================================== */
+/* The top bar is one row, like a lualine statusline: coloured blocks joined
+ * edge to edge on a plain strip. The first entry on the left and the last two
+ * on the right (history back and forward) carry the accent fills; the rest
+ * alternate between two tints. A bar button drops its brackets, since the
+ * block is already its edge. */
+[data-pane-ade-slot="topbar"] {
+  background: var(--pane-ade-color-surface);
+  gap: 0;
+  height: var(--pane-ade-row-h);
+  padding: 0;
+}
+
+[data-pane-ade-slot="topbar-region"] {
+  gap: 0;
+}
+
+/* The bar is flush with the window's edges, a full-width row. The page margin
+ * moves from #pane-ade-main onto the panes beside the bar (its dock level's
+ * inner), so half a row of page separates the bar from them. */
+#pane-ade-main:has([data-pane-ade-slot="topbar"]) {
+  padding: 0;
+}
+
+/* the bar's own pane wrapper: no frame and no body padding */
+[data-pane-ade-slot="pane-host"]:has([data-pane-ade-slot="topbar"]) {
+  border: 0;
+}
+
+[data-pane-ade-slot="card-body"]:has([data-pane-ade-slot="topbar"]),
+[data-pane-ade-slot="pane-body"]:has([data-pane-ade-slot="topbar"]) {
+  padding: 0;
+}
+
+[data-pane-ade-slot="dock-level"]:has(
+    > [data-pane-ade-slot="dock-side"] [data-pane-ade-slot="topbar"]
+  )
+  > [data-pane-ade-slot="dock-inner"] {
+  padding: var(--tui-gutter-y) var(--tui-gutter-x);
+}
+
+[data-pane-ade-slot="bar-entry"] {
+  height: var(--pane-ade-row-h);
+  padding: 0 0.5ch;
+}
+
+[data-pane-ade-slot="topbar-region"][data-region="left"]
+  > [data-pane-ade-slot="bar-entry"]:first-child {
+  font-weight: 700;
+  padding: 0 1ch;
+}
+
+[data-pane-ade-slot="bar-entry"] > [data-pane-ade-slot="button"] {
+  color: inherit;
+}
+
+[data-pane-ade-slot="bar-entry"] > [data-pane-ade-slot="button"]::before,
+[data-pane-ade-slot="bar-entry"] > [data-pane-ade-slot="button"]::after {
+  content: none;
+}
+
+[data-pane-ade-slot="bar-entry"] > [data-pane-ade-slot="button"]:hover {
+  background: var(--pane-ade-color-fg);
+  color: var(--pane-ade-color-bg);
+}
+
+[data-pane-ade-slot="button"] {
+  display: inline-flex;
+  gap: 1ch;
+  border: 0;
+  background: transparent;
+  color: var(--pane-ade-color-fg);
+  border-radius: 0;
+  padding: 0;
+  font: inherit;
+  line-height: var(--pane-ade-row-h);
+  cursor: pointer;
+}
+
+/* NOTE: a text button is a bracketed label: [save]. Keep the button's icon/label
+ * gap, and pull only the brackets across their adjacent flex gap. */
+[data-pane-ade-slot="button"]:not([data-size="icon"])::before {
+  content: "[";
+  color: var(--pane-ade-color-fg-muted);
+  margin-inline-end: -1ch;
+}
+
+[data-pane-ade-slot="button"]:not([data-size="icon"])::after {
+  content: "]";
+  color: var(--pane-ade-color-fg-muted);
+  margin-inline-start: -1ch;
+}
+
+/* hover is an inverse-video block */
+[data-pane-ade-slot="button"]:hover {
+  background: var(--pane-ade-color-fg);
+  color: var(--pane-ade-color-bg);
+}
+
+[data-pane-ade-slot="button"]:hover::before,
+[data-pane-ade-slot="button"]:hover::after {
+  color: inherit;
+}
+
+[data-pane-ade-slot="button"][data-variant="primary"] {
+  background: var(--pane-ade-color-accent);
+  color: var(--pane-ade-color-bg);
+  font-weight: 700;
+}
+
+[data-pane-ade-slot="button"][data-variant="primary"]::before,
+[data-pane-ade-slot="button"][data-variant="primary"]::after {
+  color: inherit;
+}
+
+[data-pane-ade-slot="button"][data-variant="primary"]:hover {
+  background: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="button"][data-size="icon"] {
+  width: 2.5ch;
+  height: var(--pane-ade-row-h);
+  padding: 0;
+}
+
+/* a toggle that is on is an inverse-video block, like hover */
+[data-pane-ade-slot="button"][aria-pressed="true"] {
+  background: var(--pane-ade-color-fg);
+  color: var(--pane-ade-color-bg);
+}
+
+[data-pane-ade-slot="menu-item"][data-checked] > [data-pane-ade-slot="menu-item-icon"] {
+  background: var(--pane-ade-color-fg);
+  color: var(--pane-ade-color-bg);
+}
+
+[data-pane-ade-slot="button"]:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+[data-pane-ade-slot="icon"] {
+  width: var(--pane-ade-icon-size);
+  height: var(--pane-ade-icon-size);
+}
+
+/* NOTE: Icons are pure CSS: the name in data-icon picks a mask from the generated
+ * block at the end of this file. A name with no --icon paints a plain square,
+ * which is the placeholder for an unknown icon. Other icons (the explorer's
+ * file-type SVGs) carry no data-icon and keep their own colours. */
+[data-pane-ade-slot="icon"][data-icon],
+[data-pane-ade-slot="state-icon"] {
+  display: inline-block;
+  width: var(--pane-ade-icon-size);
+  height: var(--pane-ade-icon-size);
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* 5. Panes, splits and floating windows =================== */
+/* cards / panes — TUI: squared chrome, no outline. Panes are tinted blocks on
+ * the page, one cell apart (1ch across, half a row down). The outer margin
+ * lives on #pane-ade-main, the top bar included. */
+[data-pane-ade-slot="app-shell"],
+[data-pane-ade-slot="layout-center"],
+[data-pane-ade-slot="dock-level"] {
+  padding: 0;
+  background: var(--pane-ade-color-bg);
+}
+
+[data-pane-ade-slot="app-shell"][data-shell="mobile"] > #pane-ade-main {
+  padding: 0;
+}
+
+/* split groups contribute no outer padding; the handle IS the gap, one cell
+ * wide (1ch) between side-by-side panes and half a row tall between stacked ones. */
+[data-pane-ade-slot="split-group"] {
+  gap: 0;
+  padding: 0;
+  background: var(--pane-ade-color-bg);
+}
+
+[data-pane-ade-slot="split-handle"] {
+  background: transparent;
+}
+
+[data-pane-ade-slot="split-group"][data-panel-group-direction="horizontal"]
+  > [data-pane-ade-slot="split-handle"] {
+  width: 1ch;
+  min-width: 1ch;
+  flex: 0 0 1ch;
+  cursor: col-resize;
+}
+
+[data-pane-ade-slot="split-group"][data-panel-group-direction="vertical"]
+  > [data-pane-ade-slot="split-handle"] {
+  height: calc(var(--pane-ade-row-h) / 2);
+  min-height: calc(var(--pane-ade-row-h) / 2);
+  flex: 0 0 calc(var(--pane-ade-row-h) / 2);
+  cursor: row-resize;
+}
+
+/* A pane is a surface-tinted block with its title as the first row. The 1px
+ * border is transparent, so the focused pane's pine frame takes no room. */
+[data-pane-ade-slot="card"],
+[data-pane-ade-slot="pane-host"] {
+  background: var(--pane-ade-color-surface);
+  border: 1px solid transparent;
+  border-radius: 0;
+}
+
+/* a maximized pane covers the others on the page's own colour */
+[data-pane-ade-slot="pane-host"][data-maximized="true"] {
+  background: var(--pane-ade-color-bg);
+}
+
+/* NOTE: A card is the pane body, not a second pane: the host frame is the only frame. */
+[data-pane-ade-slot="pane-host"] [data-pane-ade-slot="card"] {
+  background: transparent;
+  border: 0;
+}
+
+[data-pane-ade-slot="pane-host"][data-pane-host] {
+  overflow: visible;
+}
+
+[data-pane-ade-slot="pane-host"][aria-current="true"] {
+  border-color: var(--pane-ade-color-accent);
+}
+
+/* NOTE: floating-window is a positioning shell; the inner pane-host owns the border
+ * (avoids a doubled 2px frame around floated panes). */
+[data-pane-ade-slot="floating-window"] {
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+}
+
+[data-pane-ade-slot="split-panel"],
+[data-pane-ade-slot="dock-side"],
+[data-pane-ade-slot="floating-window"],
+[data-pane-ade-slot="dock-level"],
+[data-pane-ade-slot="dock-inner"],
+[data-pane-ade-slot="layout-center"] {
+  overflow: visible;
+}
+
+/* the title row: one cell tall, inside the pane */
+[data-pane-ade-slot="card-header"] {
+  background: transparent;
+  border-bottom: none;
+  height: var(--pane-ade-row-h);
+  padding: 0 1ch;
+  color: var(--tui-fg-subtle);
+  font-size: var(--pane-ade-ui-font-size);
+  gap: 1ch;
+}
+
+/* 6. Stacks, dock and tabs ================================ */
+/* Stacks, dock strips and drop targets (the headless shell leaves these bare).
+ * A stack's tab strip sits above the pane, with half a row of page between. */
+[data-pane-ade-slot="stack-tabs"] {
+  /* NOTE: Tabs are one continuous strip of cells: no gap between them. */
+  gap: 0;
+  /* A drop between tabs opens a 12px slot. */
+  --pane-ade-drop-gap: 12px;
+  padding: 0 0 calc(var(--pane-ade-row-h) / 2);
+  background: var(--pane-ade-color-bg);
+  /* NOTE: Many tabs scroll instead of squeezing: each keeps its own width. */
+  flex-wrap: nowrap;
+  /* the scrollbar would sit on the pane below */
+  scrollbar-width: none;
+}
+
+/* The half-row gap sits under a top strip only; a bottom strip sits flush. */
+[data-pane-ade-slot="stack"][data-header="bottom"] > [data-pane-ade-slot="stack-tabs"] {
+  padding: 0;
+}
+
+[data-pane-ade-slot="stack"][data-header="left"] > [data-pane-ade-slot="stack-tabs"],
+[data-pane-ade-slot="stack"][data-header="right"] > [data-pane-ade-slot="stack-tabs"] {
+  padding: 4px 10px 4px 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+[data-pane-ade-slot="stack-tab"] {
+  max-width: 160px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 0;
+  /* NOTE: a little lighter than the app background, so an inactive tab reads as a tab */
+  background: var(--pane-ade-color-surface);
+  /* NOTE: subtle alone is 4.0:1 on base, under the 4.5:1 guideline for small text; this mix is 4.9:1 */
+  color: color-mix(in srgb, var(--tui-fg-subtle) 60%, var(--pane-ade-color-fg));
+  border-radius: 0;
+  padding: 0 1ch;
+  font: inherit;
+  line-height: var(--pane-ade-row-h);
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="stack-tab"]:hover {
+  background: var(--pane-ade-color-border);
+  color: var(--pane-ade-color-fg);
+}
+
+/* The active tab is an inverse-video block: solid fill, light text. */
+[data-pane-ade-slot="stack-tab"][aria-selected="true"] {
+  background: var(--pane-ade-color-accent);
+  color: var(--pane-ade-color-bg);
+  font-weight: 700;
+}
+
+[data-pane-ade-slot="stack-tab"][data-dragging] {
+  opacity: 0.45;
+}
+
+[data-pane-ade-slot="dock-strip"] {
+  background: var(--tui-tint);
+}
+
+[data-pane-ade-slot="dock-strip"]:hover {
+  background: var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="dock-drop"] {
+  border: 1px dashed var(--pane-ade-color-fg-muted);
+  border-radius: 0;
+}
+
+[data-pane-ade-slot="dock-drop"][data-over] {
+  background: var(--tui-tint);
+  border-color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="layout-empty"][data-workspace-drop] {
+  border: 1px dashed var(--pane-ade-color-fg-muted);
+  border-radius: 0;
+}
+
+[data-pane-ade-slot="layout-empty"][data-workspace-drop][data-over] {
+  background: var(--tui-tint);
+  border-color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="fallback-bar"] {
+  gap: 1ch;
+  padding: 0 1ch;
+  background: var(--pane-ade-color-raised);
+}
+
+/* the rule between the pane's own buttons and the chrome buttons */
+[data-pane-ade-slot="pane-actions-separator"] {
+  display: inline-block;
+  width: 0;
+  margin-inline: 6px;
+  border-inline-start: 1px solid currentColor;
+  align-self: stretch;
+}
+
+[data-pane-ade-slot="pane-header"] {
+  align-self: stretch;
+  height: var(--pane-ade-row-h);
+  padding: 0 1ch;
+  gap: 1ch;
+  background: var(--pane-ade-color-surface);
+  border: none;
+  color: var(--tui-fg-subtle);
+  font-size: var(--pane-ade-ui-font-size);
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="pane-header"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="pane-host"][aria-current="true"]
+  [data-pane-ade-slot="pane-header"]
+  > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-color-accent);
+}
+
+/* NOTE: Pane actions are always visible: no hover/focus reveal, so the controls
+ * are discoverable without moving the pointer into the pane. */
+[data-pane-ade-slot="card-body"],
+[data-pane-ade-slot="pane-body"] {
+  padding: 4px;
+}
+
+[data-pane-ade-slot="pane-title"],
+[data-pane-ade-slot="editor-path"] {
+  font-weight: 700;
+  font-size: var(--pane-ade-ui-font-size);
+  letter-spacing: 0.01em;
+  color: var(--tui-fg-subtle);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0;
+  margin-left: 0;
+}
+
+[data-pane-ade-slot="pane-title"]::before {
+  content: "[";
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="pane-title"]::after {
+  content: "]";
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="pane-host"][aria-current="true"] [data-pane-ade-slot="pane-title"] {
+  color: var(--pane-ade-color-accent);
+}
+
+/* The panes linked to this one by an open request: an arrow back to the pane that
+ * opened it, and an icon per pane it opened. Icons only; each is coloured by its pane's state. */
+[data-pane-ade-slot="pane-relations"] {
+  gap: 0.5ch;
+}
+
+[data-pane-ade-slot="opened-by-chip"],
+[data-pane-ade-slot="pane-child-chip"] {
+  padding: 0 0.5ch;
+  border: none;
+  background: transparent;
+  color: var(--pane-ade-color-fg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="opened-by-chip"]:hover,
+[data-pane-ade-slot="opened-by-chip"]:focus-visible,
+[data-pane-ade-slot="pane-child-chip"]:hover,
+[data-pane-ade-slot="pane-child-chip"]:focus-visible {
+  background: var(--pane-ade-color-border);
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="opened-by-chip"][data-state="working"],
+[data-pane-ade-slot="pane-child-chip"][data-state="working"] {
+  color: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="opened-by-chip"][data-state="blocked"],
+[data-pane-ade-slot="pane-child-chip"][data-state="blocked"] {
+  color: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="opened-by-chip"][data-state="done"],
+[data-pane-ade-slot="pane-child-chip"][data-state="done"] {
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="opened-by-chip"][data-state="error"],
+[data-pane-ade-slot="pane-child-chip"][data-state="error"] {
+  color: var(--pane-ade-hue-red);
+}
+
+/* mobile view: the phone shell, one pane, the status chips and a bar below */
+[data-pane-ade-slot="mobile-dock"] {
+  padding: 0;
+  background: var(--pane-ade-color-raised);
+}
+
+[data-pane-ade-slot="mobile-chip"] {
+  border: 0;
+  border-radius: 0;
+  padding: 0 1ch;
+  background: var(--tui-tint);
+  color: var(--tui-fg-subtle);
+  font: inherit;
+}
+
+[data-pane-ade-slot="mobile-chip-label"],
+[data-pane-ade-slot="mobile-chip-detail"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-size: 0.85em;
+}
+
+[data-pane-ade-slot="mobile-chip"]:hover {
+  background: var(--pane-ade-color-border);
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="mobile-chip"][data-state="working"] {
+  color: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="mobile-chip"][data-state="blocked"] {
+  color: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="mobile-chip"][data-state="done"] {
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="mobile-chip"][data-state="error"] {
+  color: var(--pane-ade-hue-red);
+}
+
+/* The chip of the pane on screen is an inverse-video block, like the active tab. */
+[data-pane-ade-slot="mobile-chip"][aria-current="true"] {
+  background: var(--pane-ade-color-accent);
+  color: var(--pane-ade-color-bg);
+}
+
+[data-pane-ade-slot="mobile-notice"] {
+  padding: 0 1ch;
+  background: color-mix(in srgb, var(--pane-ade-hue-yellow) 18%, transparent);
+  color: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="mobile-empty"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="mobile-header"] {
+  background: var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="mobile-header-actions"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="mobile-bar"] {
+  background: var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="mobile-sheet"] {
+  background: var(--pane-ade-color-bg);
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="mobile-sheet-header"] {
+  padding: 0 1ch;
+  background: var(--pane-ade-color-raised);
+}
+
+[data-pane-ade-slot="mobile-sheet-title"] {
+  font-size: var(--pane-ade-ui-font-size);
+  font-weight: 700;
+  color: var(--tui-fg-subtle);
+}
+
+[data-pane-ade-slot="mobile-group"] {
+  margin: 0;
+  padding: 0 1ch;
+  font-size: var(--pane-ade-ui-font-size);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="notification"] > [data-pane-ade-slot="icon"] {
+  margin-top: 3px;
+}
+
+[data-pane-ade-slot="notification"][data-severity="error"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-hue-red);
+}
+
+[data-pane-ade-slot="notification"][data-severity="warning"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="notification"][data-severity="info"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="badge"] {
+  border-radius: 0;
+  padding: 0 1ch;
+  font-size: var(--pane-ade-ui-font-size);
+  background: var(--tui-tint);
+  color: var(--tui-fg-subtle);
+}
+
+[data-pane-ade-slot="badge"][data-variant="blocked"] {
+  background: color-mix(in srgb, var(--pane-ade-hue-yellow) 18%, transparent);
+  color: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="badge"][data-variant="working"] {
+  background: color-mix(in srgb, var(--pane-ade-hue-cyan) 18%, transparent);
+  color: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="badge"][data-variant="done"] {
+  background: color-mix(in srgb, var(--pane-ade-color-accent) 15%, transparent);
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="badge"][data-variant="error"] {
+  background: color-mix(in srgb, var(--pane-ade-hue-red) 15%, transparent);
+  color: var(--pane-ade-hue-red);
+}
+
+[data-pane-ade-slot="list-item"] {
+  gap: 1ch;
+  border-radius: 0;
+  padding: 0 1ch;
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="list-item"]:hover {
+  background: var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="list-item"][aria-selected="true"],
+[data-pane-ade-slot="list-item"][aria-current="true"] {
+  background: var(--pane-ade-color-accent);
+  color: var(--pane-ade-color-bg);
+}
+
+/* inside a selected block every label takes the block's light text */
+[data-pane-ade-slot="list-item"][aria-selected="true"] *,
+[data-pane-ade-slot="list-item"][aria-current="true"] * {
+  color: inherit;
+}
+
+/* NOTE: A badge is the one label that must not inherit: its own light fill would
+ * swallow the block's light text. Paint it as the inverse of the block instead
+ * — a light chip with the row colour on it (`cmd` on a hovered search result,
+ * `question` on the focused agent's row). */
+[data-pane-ade-slot="list-item"][aria-selected="true"] [data-pane-ade-slot="badge"],
+[data-pane-ade-slot="list-item"][aria-current="true"] [data-pane-ade-slot="badge"] {
+  background: var(--pane-ade-color-bg);
+  color: var(--pane-ade-color-fg);
+}
+
+/* NOTE: the active-workspace check in the top bar menu; other rows keep its space */
+[data-pane-ade-slot="icon"][data-visible="false"] {
+  visibility: hidden;
+}
+
+[data-pane-ade-slot="list-item-button"]:has(> [data-pane-ade-slot="state-icon"]) {
+  align-items: flex-start;
+}
+
+[data-pane-ade-slot="count"] {
+  margin-left: auto;
+  color: var(--tui-fg-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the run-task and add-workspace buttons span the pane, like a form submit row */
+
+[data-pane-ade-slot="keymap-overlay"] {
+  background: color-mix(in srgb, var(--pane-ade-color-fg) 20%, transparent);
+}
+
+[data-pane-ade-slot="keymap-dialog"] {
+  background: var(--pane-ade-color-surface);
+  border: 1px solid var(--pane-ade-color-border);
+  border-radius: 0;
+  padding: 1ch;
+}
+
+[data-pane-ade-slot="keymap-hints"] {
+  background: var(--pane-ade-color-surface);
+  border: 1px solid var(--pane-ade-color-border);
+  border-radius: 0;
+  padding: 1ch;
+}
+
+/* The selection toolbar: a one-row strip of actions under the selected text,
+ * or a sheet along the bottom on a phone. The shell sets left/top when it floats. */
+[data-pane-ade-slot="selection-toolbar"] {
+  gap: 1ch;
+  padding: 0 1ch;
+  background: var(--pane-ade-color-surface);
+  border: 1px solid var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="selection-toolbar"][data-placement="sheet"] {
+  border-width: 1px 0 0;
+  padding: 1ch;
+  padding-bottom: calc(1ch + env(safe-area-inset-bottom));
+}
+
+[data-pane-ade-slot="selection-note"] {
+  gap: 0.5ch;
+  width: min(60ch, calc(100vw - 4ch));
+  padding: 0.5ch 0;
+}
+
+[data-pane-ade-slot="selection-toolbar"][data-placement="sheet"]
+  [data-pane-ade-slot="selection-note"] {
+  width: 100%;
+}
+
+[data-pane-ade-slot="selection-note-head"] {
+  gap: 1ch;
+  color: var(--tui-fg-subtle);
+  font-weight: 700;
+}
+
+[data-pane-ade-slot="selection-note-cite"] {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pane-ade-color-fg-muted);
+  font-weight: 400;
+}
+
+[data-pane-ade-slot="selection-note-text"] {
+  resize: vertical;
+  padding: 0 1ch;
+  background: var(--pane-ade-color-raised);
+  color: var(--pane-ade-color-fg);
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  line-height: var(--pane-ade-row-h);
+}
+
+[data-pane-ade-slot="selection-note-text"]:focus-visible {
+  outline: none;
+  background: var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="selection-note-actions"] {
+  gap: 1ch;
+}
+
+/* state hooks the pane audit added: row buttons, loading, error banners */
+[data-pane-ade-slot="list-item-button"] {
+  gap: 1ch;
+  width: 100%;
+  background: transparent;
+  cursor: inherit;
+}
+
+[data-pane-ade-slot="layout-error"] {
+  border: 1px solid var(--pane-ade-hue-red);
+  color: var(--pane-ade-hue-red);
+  font-size: var(--pane-ade-ui-font-size);
+  padding: 0 1ch;
+}
+
+/* Slots the shell leaves bare: titles, paths, counts and small forms. */
+[data-pane-ade-slot="dot"] {
+  flex-shrink: 0;
+  width: 1ch;
+  height: 1ch;
+  background: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="workspace-head"] {
+  gap: 1ch;
+}
+
+[data-pane-ade-slot="workspace-name"],
+[data-pane-ade-slot="search-title"],
+[data-pane-ade-slot="keymap-title"] {
+  color: var(--pane-ade-color-fg);
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="keymap-title"] {
+  text-transform: uppercase;
+}
+
+[data-pane-ade-slot="keymap-keys"] {
+  color: var(--pane-ade-color-accent);
+  font-family: var(--pane-ade-mono-font);
+  font-weight: 700;
+}
+
+[data-pane-ade-slot="keymap-command"] {
+  color: var(--pane-ade-color-fg);
+  font-family: var(--pane-ade-mono-font);
+}
+
+/* The editor's body is a column: the host fills it and the notice sits last,
+ * stuck to the bottom edge like a TUI status line. */
+[data-pane-ade-slot="card-body"]:has(> [data-pane-ade-slot="editor-host"]) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+[data-pane-ade-slot="loading-mark"] {
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="loading-label"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="loading-dots"] {
+  color: var(--pane-ade-color-fg-muted);
+}

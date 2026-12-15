@@ -1,0 +1,97 @@
+/* Styling for the todo pane. package.json lists it as the pane's css, so every theme takes it.
+ * The Add and delete buttons, both inputs and the done box use the shared `button`, `input` and
+ * `checkbox` slots, and the rows and their list use the shared `list-item` and `list` slots, so
+ * any theme that styles those styles them here too; this file only lays the pane out, with the
+ * theme's tokens and fallbacks, so it suits any theme, light or dark. */
+[data-pane-ade-slot="todo"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pane-ade-row-h, 1.5rem);
+  padding: calc(var(--pane-ade-space, 4px) * 2) calc(var(--pane-ade-space, 4px) * 2);
+  box-sizing: border-box;
+  /* The pane body clips overflow, so the pane fills it and the list scrolls inside. */
+  height: 100%;
+  min-height: 0;
+}
+[data-pane-ade-slot="todo-form"] {
+  flex-shrink: 0;
+}
+[data-pane-ade-slot="todo-form"],
+[data-pane-ade-slot="todo"] [data-pane-ade-slot="list-item"] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+}
+[data-pane-ade-slot="todo-form"] > [data-pane-ade-slot="input"],
+[data-pane-ade-slot="todo"] [data-pane-ade-slot="list-item"] > [data-pane-ade-slot="input"] {
+  flex: 1;
+  min-width: 0;
+}
+[data-pane-ade-slot="todo-groups"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pane-ade-row-h, 1.5rem);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+[data-pane-ade-slot="todo-group"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pane-ade-space, 4px);
+}
+[data-pane-ade-slot="todo-title"]:focus-visible {
+  outline: 2px solid var(--pane-ade-color-focus-ring, currentColor);
+  outline-offset: 2px;
+}
+[data-pane-ade-slot="todo-group-title"] {
+  margin: 0;
+  font: inherit;
+  font-weight: bold;
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+[data-pane-ade-slot="todo-date"] {
+  flex-shrink: 0;
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+/* The list keeps the shared list's padding and the rows keep the shared row's hover and
+ * padding, so a todo row looks like an agents row. */
+[data-pane-ade-slot="todo-groups"] [data-pane-ade-slot="list"] {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  list-style: none;
+}
+[data-pane-ade-slot="todo-title"] {
+  flex: 1;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: text;
+}
+/* A finished todo fades and is struck through. */
+[data-pane-ade-slot="todo"]
+  [data-pane-ade-slot="list-item"][data-done="true"]
+  [data-pane-ade-slot="todo-title"] {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+[data-pane-ade-slot="todo-empty"],
+[data-pane-ade-slot="todo-loading"] {
+  margin: 0;
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+/* Dragging: the dragged row dims and the row a drop would land before shows a line above it. The
+ * list shows a line below its last row when the drop would put the todo last. */
+[data-pane-ade-slot="todo"] [data-pane-ade-slot="list-item"][data-dragging="true"] {
+  opacity: 0.4;
+}
+[data-pane-ade-slot="todo"] [data-pane-ade-slot="list-item"][data-drop="before"] {
+  box-shadow: inset 0 2px 0 currentColor;
+}
+[data-pane-ade-slot="todo-groups"] [data-pane-ade-slot="list"][data-drop="end"] {
+  box-shadow: inset 0 -2px 0 currentColor;
+}

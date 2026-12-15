@@ -1,0 +1,2410 @@
+/* NOTE: Structural CSS only — no colors, borders, padding visuals.
+ * All visuals come from custom CSS (ui.themes) via /api/custom-css.
+ * This file provides layout/position/overflow so the app is usable headless. */
+
+/* Layout sits in the pane-ade.structure layer; a theme stays outside every layer, so any
+ * rule of a theme wins over the layout whatever its specificity, and a theme never has to
+ * repeat a layout property to keep it. A declaration marked !important here is a hidden state
+ * the app depends on, and no theme can override it. The phone's touch target is a variable a
+ * theme sets. The example themes put their shared base in
+ * pane-ade.shared, above the layout and below the style's own rules. */
+@layer pane-ade.structure, pane-ade.shared;
+
+@layer pane-ade.structure {
+  /* The phone's touch target: the bar, the dock chips and the transcript's controls. A theme
+   * sets the variable to fit its own box; `:where` keeps this default at zero specificity. */
+  :where(:root) {
+    --pane-ade-touch-size: 32px;
+  }
+
+  /* NOTE: border-box everywhere (Tailwind preflight used to provide this).
+   * Without it, 100%-sized slots (pane-host, panels) grow by their own
+   * border/padding and their outer borders get clipped by overflow:hidden. */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  /* NOTE: A phone browser inflates text it thinks is too small to read; xterm would
+   * then measure its cells from the inflated size and draw a giant terminal. */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    overflow: hidden;
+  }
+
+  #pane-ade-main {
+    position: relative;
+    min-height: 0;
+    flex: 1;
+  }
+
+  [data-pane-ade-slot="visually-hidden"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  [data-pane-ade-slot="loading-screen"] {
+    display: grid;
+    height: 100%;
+    place-content: center;
+    place-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    text-align: center;
+  }
+
+  [data-pane-ade-slot="loading-mark"] {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  [data-pane-ade-slot="loading-dots"] {
+    display: flex;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+  }
+
+  [data-pane-ade-slot="loading-dots"] > span {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.2;
+    animation: pane-ade-loading-pulse 1.2s ease-in-out infinite;
+  }
+
+  [data-pane-ade-slot="loading-dots"] > span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  [data-pane-ade-slot="loading-dots"] > span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  [data-pane-ade-slot="loading-label"] {
+    margin: 0;
+    font-size: 11px;
+    opacity: 0.6;
+  }
+
+  @keyframes pane-ade-loading-pulse {
+    0%,
+    80%,
+    100% {
+      opacity: 0.2;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+
+  /* a running agent's icon, a loader wherever it appears (a tool call, the action summary) and a live or working terminal's dot turn, whatever the OS motion setting says:
+   the turn is the only sign that work is running; a theme overrides it with `animation: none` */
+
+  [data-pane-ade-slot="state-icon"] {
+    display: inline-block;
+    flex: none;
+  }
+
+  [data-pane-ade-slot="list-item-button"] > [data-pane-ade-slot="state-icon"] {
+    flex-shrink: 0;
+  }
+  [data-pane-ade-slot="terminal-status-dot"] {
+    flex-shrink: 0;
+  }
+  [data-pane-ade-slot="state-icon"][data-state="working"],
+  [data-pane-ade-slot="state-icon"][data-state="partial"],
+  [data-icon="loader-circle"],
+  [data-pane-ade-slot="terminal-status-dot"][data-state="live"],
+  [data-pane-ade-slot="terminal-status-dot"][data-state="working"] {
+    animation: pane-ade-spin 1s linear infinite;
+  }
+
+  @keyframes pane-ade-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  [data-pane-ade-slot="layout-empty"] {
+    display: grid;
+    height: 100%;
+    place-items: center;
+  }
+
+  [data-pane-ade-slot="dock"] {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    position: relative;
+  }
+
+  [data-pane-ade-slot="dock-level"] {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  [data-pane-ade-slot="dock-level"][data-side="top"],
+  [data-pane-ade-slot="dock-level"][data-side="bottom"] {
+    flex-direction: column;
+  }
+  [data-pane-ade-slot="dock-level"][data-side="left"],
+  [data-pane-ade-slot="dock-level"][data-side="right"] {
+    flex-direction: row;
+  }
+
+  [data-pane-ade-slot="dock-inner"] {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="layout-center"] {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="layout-center"] [data-pane-ade-slot="layout-empty"] {
+    height: 100%;
+  }
+
+  /* Maximize covers the whole window and the dock stays mounted. While something is maximized the
+   * dock hides every bar except the one that holds it, which then lifts over the window. */
+  [data-pane-ade-slot="dock"][data-maximized]
+    [data-pane-ade-slot="dock-side"]:not(:has([data-maximized="true"])),
+  [data-pane-ade-slot="dock"][data-maximized] [data-pane-ade-slot="dock-resize"],
+  [data-pane-ade-slot="dock"][data-maximized] [data-pane-ade-slot="dock-strip"],
+  [data-pane-ade-slot="dock"][data-maximized] [data-pane-ade-slot="dock-drop"] {
+    display: none !important;
+  }
+
+  /* The maximized pane or layout tab lifts over the window itself, wherever it sits: its siblings
+   * in the same split stay mounted underneath and are covered. */
+  [data-pane-ade-slot="layout-center"] [data-pane-ade-slot="stack"][data-maximized],
+  [data-pane-ade-slot="layout-center"]
+    [data-pane-ade-slot="pane-host"][data-maximized="true"]:not(
+      [data-pane-ade-slot="stack"][data-maximized] *
+    ),
+  [data-pane-ade-slot="dock-side"] [data-pane-ade-slot="stack"][data-maximized],
+  [data-pane-ade-slot="dock-side"]
+    [data-pane-ade-slot="pane-host"][data-maximized="true"]:not(
+      [data-pane-ade-slot="stack"][data-maximized] *
+    ) {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    min-height: 0;
+    background: var(--pane-ade-app-bg, Canvas);
+  }
+
+  /* The strip's right end: maximize and close sit together, always at the end of the strip. */
+  [data-pane-ade-slot="stack-maximize"],
+  [data-pane-ade-slot="stack-close"] {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  [data-pane-ade-slot="stack-maximize"] + [data-pane-ade-slot="stack-close"] {
+    margin-left: 0;
+  }
+
+  /* A left or right strip stacks its labelled buttons at its foot, both on the left edge. */
+  [data-pane-ade-slot="stack"][data-header="left"]
+    > [data-pane-ade-slot="stack-tabs"]
+    > [data-pane-ade-slot="stack-maximize"],
+  [data-pane-ade-slot="stack"][data-header="right"]
+    > [data-pane-ade-slot="stack-tabs"]
+    > [data-pane-ade-slot="stack-maximize"] {
+    margin-left: 0;
+  }
+
+  /* Each labelled button fills the strip's width, so its hover and press cover the whole row. */
+  [data-pane-ade-slot="stack"][data-header="left"]
+    > [data-pane-ade-slot="stack-tabs"]
+    > [data-pane-ade-slot]
+    > [data-pane-ade-slot="button"],
+  [data-pane-ade-slot="stack"][data-header="right"]
+    > [data-pane-ade-slot="stack-tabs"]
+    > [data-pane-ade-slot]
+    > [data-pane-ade-slot="button"] {
+    width: 100%;
+    justify-content: center;
+  }
+
+  [data-pane-ade-slot="dock-side"] {
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="dock-drop"] {
+    flex-shrink: 0;
+  }
+  [data-pane-ade-slot="dock-drop"][data-side="left"],
+  [data-pane-ade-slot="dock-drop"][data-side="right"] {
+    width: 24px;
+  }
+  [data-pane-ade-slot="dock-drop"][data-side="top"],
+  [data-pane-ade-slot="dock-drop"][data-side="bottom"] {
+    height: 24px;
+    width: 100%;
+  }
+
+  /*
+   * The arrange guide: a schematic of the layout over the dock, placed on each surface where the real
+   * one sits (the box is measured and set inline). Panes stay mounted under it. A frame owns a ring
+   * on each side its parent does not cover, as padding in the schematic; its zones lie in the ring.
+   */
+  [data-pane-ade-slot="arrange-guide"] {
+    --arrange-ring: calc(var(--pane-ade-space, 4px) * 5);
+    position: absolute;
+    inset: 0;
+    /* Under the floating layer (30), so the picker a click on a zone opens shows over the guide. */
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  [data-pane-ade-slot="arrange-surface"] {
+    position: absolute;
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    pointer-events: auto;
+  }
+
+  [data-pane-ade-slot="arrange-frame"] {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+  }
+  [data-pane-ade-slot="arrange-frame"][data-rings~="left"] {
+    padding-left: var(--arrange-ring);
+  }
+  [data-pane-ade-slot="arrange-frame"][data-rings~="right"] {
+    padding-right: var(--arrange-ring);
+  }
+  [data-pane-ade-slot="arrange-frame"][data-rings~="top"] {
+    padding-top: var(--arrange-ring);
+  }
+  [data-pane-ade-slot="arrange-frame"][data-rings~="bottom"] {
+    padding-bottom: var(--arrange-ring);
+  }
+  [data-pane-ade-slot="arrange-frame"][data-type="fixed"] {
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-pane-ade-slot="arrange-split"] {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+  }
+  [data-pane-ade-slot="arrange-split"][data-dir="vertical"] {
+    flex-direction: column;
+  }
+
+  [data-pane-ade-slot="arrange-box"] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  [data-pane-ade-slot="arrange-box"][data-header="bottom"] {
+    flex-direction: column-reverse;
+  }
+  [data-pane-ade-slot="arrange-box"][data-header="left"] {
+    flex-direction: row;
+  }
+  [data-pane-ade-slot="arrange-box"][data-header="right"] {
+    flex-direction: row-reverse;
+  }
+
+  [data-pane-ade-slot="arrange-strip"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+  [data-pane-ade-slot="arrange-strip"] > [role="tablist"] {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+  }
+  [data-pane-ade-slot="arrange-strip"][data-orientation="vertical"] {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 120px;
+  }
+  [data-pane-ade-slot="arrange-grip"] {
+    flex-shrink: 0;
+    cursor: grab;
+  }
+
+  [data-pane-ade-slot="arrange-main"] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  [data-pane-ade-slot="arrange-header"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    height: 32px;
+    user-select: none;
+    cursor: grab;
+  }
+
+  [data-pane-ade-slot="arrange-body"] {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: stretch;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  [data-pane-ade-slot="arrange-body"] > span {
+    align-self: center;
+  }
+
+  [data-pane-ade-slot="arrange-zone"] {
+    position: absolute;
+    z-index: 3;
+    box-sizing: border-box;
+    pointer-events: auto;
+  }
+  [data-pane-ade-slot="arrange-zone"][data-disabled] {
+    pointer-events: none;
+  }
+  [data-pane-ade-slot="arrange-zone"][data-kind="slot"] {
+    position: relative;
+    flex: 0 0 var(--arrange-ring);
+    z-index: auto;
+  }
+  [data-pane-ade-slot="arrange-zone"]:not(
+    [data-kind="inner"],
+    [data-kind="center"]
+  )[data-side="left"] {
+    left: 0;
+    top: var(--arrange-ring);
+    bottom: var(--arrange-ring);
+    width: var(--arrange-ring);
+  }
+  [data-pane-ade-slot="arrange-zone"]:not(
+    [data-kind="inner"],
+    [data-kind="center"]
+  )[data-side="right"] {
+    right: 0;
+    top: var(--arrange-ring);
+    bottom: var(--arrange-ring);
+    width: var(--arrange-ring);
+  }
+  [data-pane-ade-slot="arrange-zone"]:not(
+    [data-kind="inner"],
+    [data-kind="center"]
+  )[data-side="top"] {
+    top: 0;
+    left: var(--arrange-ring);
+    right: var(--arrange-ring);
+    height: var(--arrange-ring);
+  }
+  [data-pane-ade-slot="arrange-zone"]:not(
+    [data-kind="inner"],
+    [data-kind="center"]
+  )[data-side="bottom"] {
+    bottom: 0;
+    left: var(--arrange-ring);
+    right: var(--arrange-ring);
+    height: var(--arrange-ring);
+  }
+  /* A slot is a flex item between two groups, not a ring along a frame's edge. */
+  [data-pane-ade-slot="arrange-zone"][data-kind="slot"][data-side] {
+    inset: auto;
+    width: auto;
+    height: auto;
+  }
+  [data-pane-ade-slot="arrange-zone"][data-kind="slot"][data-side="right"] {
+    flex-basis: var(--arrange-ring);
+  }
+  /* A ring of a frame deep in the tree is a thin edge until the pointer reaches it. */
+  [data-pane-ade-slot="arrange-zone"][data-collapsed][data-side="left"],
+  [data-pane-ade-slot="arrange-zone"][data-collapsed][data-side="right"] {
+    width: calc(var(--pane-ade-space, 4px));
+    top: 0;
+    bottom: 0;
+  }
+  [data-pane-ade-slot="arrange-zone"][data-collapsed][data-side="top"],
+  [data-pane-ade-slot="arrange-zone"][data-collapsed][data-side="bottom"] {
+    height: calc(var(--pane-ade-space, 4px));
+    left: 0;
+    right: 0;
+  }
+  [data-pane-ade-slot="arrange-zone"][data-collapsed][data-side="left"]:hover,
+  [data-pane-ade-slot="arrange-zone"][data-collapsed][data-side="right"]:hover {
+    width: var(--arrange-ring);
+  }
+  [data-pane-ade-slot="arrange-zone"][data-collapsed][data-side="top"]:hover,
+  [data-pane-ade-slot="arrange-zone"][data-collapsed][data-side="bottom"]:hover {
+    height: var(--arrange-ring);
+  }
+  /* The inner ring and the middle sit over the group's body. */
+  [data-pane-ade-slot="arrange-zone"][data-kind="inner"][data-side="left"] {
+    left: 0;
+    top: var(--arrange-ring);
+    bottom: var(--arrange-ring);
+    width: var(--arrange-ring);
+  }
+  [data-pane-ade-slot="arrange-zone"][data-kind="inner"][data-side="right"] {
+    right: 0;
+    top: var(--arrange-ring);
+    bottom: var(--arrange-ring);
+    width: var(--arrange-ring);
+  }
+  [data-pane-ade-slot="arrange-zone"][data-kind="inner"][data-side="top"] {
+    top: 0;
+    left: var(--arrange-ring);
+    right: var(--arrange-ring);
+    height: var(--arrange-ring);
+  }
+  [data-pane-ade-slot="arrange-zone"][data-kind="inner"][data-side="bottom"] {
+    bottom: 0;
+    left: var(--arrange-ring);
+    right: var(--arrange-ring);
+    height: var(--arrange-ring);
+  }
+  [data-pane-ade-slot="arrange-zone"][data-kind="center"] {
+    inset: 30%;
+  }
+
+  [data-pane-ade-slot="arrange-ghost"] {
+    position: fixed;
+    z-index: 60;
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+
+  [data-pane-ade-slot="dock-strip"] {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  [data-pane-ade-slot="dock-strip"][data-side="left"],
+  [data-pane-ade-slot="dock-strip"][data-side="right"] {
+    width: 10px;
+  }
+
+  [data-pane-ade-slot="dock-strip"][data-side="top"],
+  [data-pane-ade-slot="dock-strip"][data-side="bottom"] {
+    height: 10px;
+    width: 100%;
+  }
+
+  /* A theme sizes the handle with --pane-ade-dock-resize and lets it lie over the padding on
+   * both sides with --pane-ade-dock-resize-overlap, so the handle need not add a gap of its own. */
+  [data-pane-ade-slot="dock-resize"] {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+  }
+
+  [data-pane-ade-slot="dock-resize"][data-side="left"],
+  [data-pane-ade-slot="dock-resize"][data-side="right"] {
+    width: var(--pane-ade-dock-resize, 5px);
+    margin-inline: calc(var(--pane-ade-dock-resize-overlap, 0px) * -1);
+    cursor: col-resize;
+  }
+
+  [data-pane-ade-slot="dock-resize"][data-side="top"],
+  [data-pane-ade-slot="dock-resize"][data-side="bottom"] {
+    height: var(--pane-ade-dock-resize, 5px);
+    width: 100%;
+    margin-block: calc(var(--pane-ade-dock-resize-overlap, 0px) * -1);
+    cursor: row-resize;
+  }
+
+  [data-pane-ade-slot="pane-host"] {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    outline: none;
+    position: relative;
+  }
+
+  [data-pane-ade-slot="pane-header"][data-draggable] {
+    cursor: grab;
+  }
+
+  [data-pane-ade-slot="pane-host"][data-dragging] {
+    opacity: 0.5;
+  }
+
+  [data-pane-ade-slot="pane-header"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    height: 32px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  [data-pane-ade-slot="pane-body"] {
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* skip painting every pane's content while a split, dock or pane drag reflows the layout */
+  [data-pane-ade-slot="pane-body"][data-resizing="true"] > * {
+    visibility: hidden;
+  }
+
+  [data-pane-ade-slot="pane-actions"] {
+    order: 2;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) / 2);
+    flex: none;
+  }
+
+  /* The `...` trigger shows when the config collapses a group (`data-collapsed`) or when the
+   * inline buttons overflow the header (`data-overflow`, set by the header overflow hook). An
+   * overflowing row hides its inline buttons and separator. */
+  [data-pane-ade-slot="button"][data-menu-trigger] {
+    display: none !important;
+  }
+
+  [data-pane-ade-slot="pane-actions"][data-collapsed]
+    > [data-pane-ade-slot="button"][data-menu-trigger],
+  [data-pane-ade-slot="pane-actions"][data-overflow]
+    > [data-pane-ade-slot="button"][data-menu-trigger] {
+    display: inline-flex !important;
+  }
+
+  [data-pane-ade-slot="pane-actions"][data-overflow] > :not([data-menu-trigger]) {
+    display: none !important;
+  }
+
+  /* Only the title shrinks. Relations, badges and the icon keep their width, so the room the
+   * overflow check measures does not change with whether the buttons are showing. */
+  [data-pane-ade-slot="pane-header"] > :not([data-pane-ade-slot="pane-title"]) {
+    flex: none;
+  }
+
+  /* The title gives up width first and sits after the relation icons, so the opener and opened-pane
+   * icons stay visible in a narrow header instead of being clipped at its right edge. */
+  [data-pane-ade-slot="pane-header"] > [data-pane-ade-slot="pane-title"] {
+    order: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-pane-ade-slot="topbar"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 3);
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="topbar-region"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 3);
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="topbar-region"][data-region="left"],
+  [data-pane-ade-slot="topbar-region"][data-region="right"] {
+    flex: 1 1 0;
+  }
+
+  [data-pane-ade-slot="topbar-region"][data-region="right"] {
+    justify-content: flex-end;
+  }
+
+  [data-pane-ade-slot="bar-entry"] {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="bar-entry"]:empty {
+    display: none !important;
+  }
+
+  [data-pane-ade-slot="floating-layer"] {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  /* FloatingLayer sets the size, the offset of the window's center from the layer's center and
+   * the stacking order as variables, so a theme sizes a window with a plain width and height.
+   * The window holds a layout tree, so its one child fills it. */
+  [data-pane-ade-slot="floating-window"] {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: var(--pane-ade-float-z, 0);
+    width: var(--pane-ade-float-w);
+    height: var(--pane-ade-float-h);
+    transform: translate(
+      calc(-50% + var(--pane-ade-float-dx, 0px)),
+      calc(-50% + var(--pane-ade-float-dy, 0px))
+    );
+    display: flex;
+    flex-direction: column;
+    max-width: calc(100% - var(--pane-ade-space, 4px) * 8);
+    max-height: calc(100% - var(--pane-ade-space, 4px) * 8);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    outline: none;
+    pointer-events: auto;
+  }
+
+  [data-pane-ade-slot="floating-window"] > :not([data-pane-ade-slot^="floating-window-"]) {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* A thin strip on the frame's top edge, over the content, that drags the window. */
+  [data-pane-ade-slot="floating-window-handle"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    height: var(--pane-ade-space, 4px);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  /* A grip in the bottom-right corner that resizes the window. */
+  [data-pane-ade-slot="floating-window-resize"] {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    width: calc(var(--pane-ade-space, 4px) * 4);
+    height: calc(var(--pane-ade-space, 4px) * 4);
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+
+  [data-pane-ade-slot="card"] {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="card-header"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    height: 32px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  [data-pane-ade-slot="card-body"] {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+  }
+
+  /* NOTE: lists: a column of rows; content shrinks inside the row, never the row */
+  [data-pane-ade-slot="list"] {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-pane-ade-slot="list-item"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+  }
+
+  /* NOTE: Rows are buttons (or hold one), so the browser's button chrome is reset
+   * structurally; custom CSS only styles the row. */
+  [data-pane-ade-slot="list-item-button"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  /* NOTE: A pane's other agents (subagents, worktrees) stay out of the list; a theme shows them again. */
+  [data-pane-ade-slot="list-item"][data-sub] {
+    display: none;
+  }
+
+  [data-pane-ade-slot="terminal-main"],
+  [data-pane-ade-slot="agent-main"] {
+    flex: 1;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="terminal-title"],
+  [data-pane-ade-slot="terminal-cwd"],
+  [data-pane-ade-slot="terminal-status"],
+  [data-pane-ade-slot="agent-app"],
+  [data-pane-ade-slot="agent-title"] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-pane-ade-slot="terminal-cwd"] {
+    margin: 0;
+  }
+
+  [data-pane-ade-slot="terminal-status"] {
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="agent-head"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+  }
+
+  [data-pane-ade-slot="agent-head"] > [data-pane-ade-slot="agent-app"] {
+    flex: 1;
+  }
+
+  /* NOTE: The title takes its own line; the badges wrap beneath it. */
+  [data-pane-ade-slot="agent-head"] > [data-pane-ade-slot="agent-title"] {
+    flex: 1 1 100%;
+  }
+
+  [data-pane-ade-slot="web-pane"] {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="web-bar"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="web-bar"] input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="web-frame"] {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    border: 0;
+    background: transparent;
+  }
+
+  [data-pane-ade-slot="web-hint"] {
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="menu-positioner"] {
+    z-index: 50;
+  }
+
+  [data-pane-ade-slot="menu-popup"] {
+    min-width: 160px;
+    outline: none;
+  }
+
+  [data-pane-ade-slot="menu-item"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+
+  [data-pane-ade-slot="menu-item-icon"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  .xterm {
+    height: 100%;
+  }
+
+  /* NOTE: app shell: column flex so #pane-ade-main fills the viewport */
+  [data-pane-ade-slot="app-shell"] {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  /* A phone's address bar and keyboard change the viewport: follow the visible one. */
+  @supports (height: 100dvh) {
+    html,
+    body,
+    #root {
+      height: 100dvh;
+    }
+  }
+
+  /* mobile view: a column of the status strip, one pane, and the bar */
+  [data-pane-ade-slot="mobile-shell"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* The dock sits under the pane: the chips, then the bar. Touch targets are --pane-ade-touch-size. */
+  [data-pane-ade-slot="mobile-dock"] {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-width: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  [data-pane-ade-slot="workspace-mobile"] {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+
+  [data-pane-ade-slot="mobile-chips"] {
+    display: flex;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  [data-pane-ade-slot="mobile-chips"]:empty {
+    display: none !important;
+  }
+
+  [data-pane-ade-slot="mobile-chip"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pane-ade-space, 4px);
+    flex-shrink: 0;
+    width: 26ch;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  [data-pane-ade-slot="mobile-chip-text"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="mobile-chip-title"],
+  [data-pane-ade-slot="mobile-chip-label"],
+  [data-pane-ade-slot="mobile-chip-detail"] {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-pane-ade-slot="mobile-body"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  [data-pane-ade-slot="mobile-body"] > [data-pane-ade-slot="pane-host"] {
+    flex: 1;
+    min-height: 0;
+  }
+
+  [data-pane-ade-slot="mobile-notice"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  [data-pane-ade-slot="mobile-notice"] > span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="mobile-notice"] > button {
+    min-width: var(--pane-ade-touch-size);
+    min-height: var(--pane-ade-touch-size);
+  }
+
+  [data-pane-ade-slot="mobile-header"] {
+    display: flex;
+    align-items: center;
+    gap: var(--pane-ade-space, 4px);
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="mobile-header-actions"] {
+    display: flex;
+    align-items: center;
+    gap: var(--pane-ade-space, 4px);
+    margin-left: auto;
+  }
+
+  [data-pane-ade-slot="mobile-header"] > [data-pane-ade-slot="pane-title"] {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-pane-ade-slot="mobile-header"] button {
+    min-width: var(--pane-ade-touch-size);
+    min-height: var(--pane-ade-touch-size);
+  }
+
+  [data-pane-ade-slot="mobile-empty"] {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    text-align: center;
+  }
+
+  [data-pane-ade-slot="mobile-bar"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pane-ade-space, 4px);
+    flex-shrink: 0;
+  }
+
+  /* In the dock a chip is one line: the pane's badge (an agent's state icon,
+   * the same one the desktop row shows) and the title, tinted by the pane's state.
+   * The agent's name and the detail line are left out. */
+  [data-pane-ade-slot="mobile-dock"] [data-pane-ade-slot="mobile-chip"] {
+    width: auto;
+    max-width: 22ch;
+    min-height: var(--pane-ade-touch-size);
+  }
+
+  [data-pane-ade-slot="mobile-dock"] [data-pane-ade-slot="mobile-chip-label"],
+  [data-pane-ade-slot="mobile-dock"] [data-pane-ade-slot="mobile-chip-detail"] {
+    display: none !important;
+  }
+
+  [data-pane-ade-slot="mobile-bar"] > button,
+  [data-pane-ade-slot="mobile-chip"] {
+    min-width: var(--pane-ade-touch-size);
+    min-height: var(--pane-ade-touch-size);
+  }
+
+  [data-pane-ade-slot="mobile-row-title"] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-pane-ade-slot="mobile-row-title"] {
+    flex: 1;
+  }
+
+  [data-pane-ade-slot="mobile-sheet"] li,
+  [data-pane-ade-slot="mobile-sheet"] button {
+    min-height: var(--pane-ade-touch-size);
+  }
+
+  [data-pane-ade-slot="mobile-sheet"] {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    overflow: auto;
+  }
+
+  [data-pane-ade-slot="mobile-sheet-header"] {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+  }
+
+  [data-pane-ade-slot="mobile-sheet-title"] {
+    flex: 1;
+    margin: 0;
+  }
+
+  [data-pane-ade-slot="mobile-preview"] {
+    display: flex;
+    justify-content: center;
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  [data-pane-ade-slot="mobile-preview-frame"] {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 390px;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="stack"] {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    min-height: 0;
+    min-width: 0;
+  }
+  [data-pane-ade-slot="stack"][data-header="bottom"] {
+    flex-direction: column-reverse;
+  }
+  [data-pane-ade-slot="stack"][data-header="left"] {
+    flex-direction: row;
+  }
+  [data-pane-ade-slot="stack"][data-header="right"] {
+    flex-direction: row-reverse;
+  }
+  [data-pane-ade-slot="stack"] > [data-pane-ade-slot="pane-host"] {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
+  [data-pane-ade-slot="stack"] > [data-pane-ade-slot="stack-nested"] {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="stack-tabs"] {
+    display: flex;
+    flex-direction: row;
+    flex: none;
+  }
+
+  /* The tabs scroll in their list, so the strip's buttons stay at its end however many tabs there are.
+   * The arrange guide's strip scrolls the same way, with no scrollbar taking a line of the strip. */
+  [data-pane-ade-slot="stack-tabs"] > [role="tablist"],
+  [data-pane-ade-slot="arrange-strip"] > [role="tablist"] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  [data-pane-ade-slot="stack"][data-header="left"] > [data-pane-ade-slot="stack-tabs"],
+  [data-pane-ade-slot="stack"][data-header="right"] > [data-pane-ade-slot="stack-tabs"] {
+    flex-direction: column;
+  }
+
+  [data-pane-ade-slot="stack"][data-header="left"]
+    > [data-pane-ade-slot="stack-tabs"]
+    > [role="tablist"],
+  [data-pane-ade-slot="stack"][data-header="right"]
+    > [data-pane-ade-slot="stack-tabs"]
+    > [role="tablist"],
+  [data-pane-ade-slot="arrange-strip"][data-orientation="vertical"] > [role="tablist"] {
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* NOTE: split layout (react-resizable-panels) needs definite heights */
+  [data-pane-ade-slot="split-group"] {
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* NOTE: Panels are flex items; without min-width:0 their automatic minimum
+   * (min-content) overrides react-resizable-panels' minSize, so wide content
+   * (CodeMirror's unwrapped lines, form inputs) sets the real floor. */
+  [data-pane-ade-slot="split-panel"] {
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* NOTE: terminal + editor hosts must fill pane-body or xterm/codemirror collapse */
+  [data-pane-ade-slot="terminal-pane"] {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+  }
+
+  [data-pane-ade-slot="terminal-host"] {
+    height: 100%;
+    width: 100%;
+  }
+
+  [data-pane-ade-slot="terminal-exited"] {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    z-index: 3;
+  }
+
+  [data-pane-ade-slot="editor-host"] {
+    height: 100%;
+  }
+
+  [data-pane-ade-slot="editor-host"][data-hidden="true"] {
+    display: none !important;
+  }
+
+  [data-pane-ade-slot="diff-host"] {
+    height: 100%;
+  }
+
+  [data-pane-ade-slot="diff-host"] .cm-editor {
+    height: 100%;
+  }
+
+  [data-pane-ade-slot="diff-note"] {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="review-all"] {
+    height: 100%;
+    overflow: auto;
+  }
+
+  [data-pane-ade-slot="review-section"] {
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="review-section-header"] {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    padding: calc(var(--pane-ade-space, 4px) / 2) calc(var(--pane-ade-space, 4px) * 2);
+  }
+
+  /* NOTE: A section's editor takes the height of its diff; the column scrolls, not each editor. */
+  [data-pane-ade-slot="review-section"] [data-pane-ade-slot="diff-host"],
+  [data-pane-ade-slot="review-section"] [data-pane-ade-slot="diff-host"] .cm-editor {
+    height: auto;
+  }
+
+  [data-pane-ade-slot="review-status"] {
+    flex-shrink: 0;
+    width: 1ch;
+  }
+
+  /* A file's patch is a table of its changed hunks. Its columns are fixed so a long line wraps
+   * inside its cell; a pane that does not wrap lets the table grow and scrolls the section. */
+  [data-pane-ade-slot="patch-diff"] {
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  [data-pane-ade-slot="patch-diff"] .diff {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  [data-pane-ade-slot="patch-diff"][data-wrap="true"] .diff-code {
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  [data-pane-ade-slot="patch-diff"]:not([data-wrap="true"]) .diff {
+    table-layout: auto;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  [data-pane-ade-slot="patch-diff"]:not([data-wrap="true"]) .diff-code {
+    white-space: pre;
+  }
+
+  [data-pane-ade-slot="patch-diff"] .diff-gutter-col {
+    width: 7ch;
+  }
+
+  [data-pane-ade-slot="patch-diff"] .diff td {
+    padding-top: 0;
+    padding-bottom: 0;
+    vertical-align: top;
+  }
+
+  [data-pane-ade-slot="patch-diff"] .diff-gutter {
+    padding: 0 1ch;
+    text-align: right;
+    user-select: none;
+  }
+
+  [data-pane-ade-slot="patch-diff"] .diff-code {
+    padding: 0 0 0 1ch;
+  }
+
+  [data-pane-ade-slot="patch-diff"] .diff-decoration {
+    user-select: none;
+  }
+
+  [data-pane-ade-slot="patch-diff"] .diff-decoration-content {
+    padding: 0;
+  }
+
+  [data-pane-ade-slot="markdown-pane"] {
+    min-height: 0;
+  }
+
+  [data-pane-ade-slot="markdown-body"] {
+    max-width: 86ch;
+    margin: 0 auto;
+    overflow-wrap: anywhere;
+  }
+
+  [data-pane-ade-slot="markdown-body"] pre {
+    overflow-x: auto;
+  }
+
+  [data-pane-ade-slot="markdown-body"] code {
+    font-family: var(--pane-ade-mono-font, ui-monospace, SFMono-Regular, Menlo, monospace);
+  }
+
+  [data-pane-ade-slot="markdown-body"] img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  [data-pane-ade-slot="markdown-body"] table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+
+  /* NOTE: cap each column so long cells wrap instead of stretching the table */
+  [data-pane-ade-slot="markdown-body"] th,
+  [data-pane-ade-slot="markdown-body"] td {
+    max-width: 60ch;
+    overflow-wrap: break-word;
+    vertical-align: top;
+  }
+
+  /* words stay whole, so every column is at least its longest word; a long link or path still wraps */
+  [data-pane-ade-slot="markdown-body"] :is(th, td) :is(a, code) {
+    overflow-wrap: anywhere;
+  }
+
+  /* NOTE: a floor keeps a narrow pane scrolling sideways instead of crushing the columns */
+  [data-pane-ade-slot="markdown-body"] th,
+  [data-pane-ade-slot="markdown-body"] td {
+    min-width: 24ch;
+  }
+
+  /* each header cell anchors the grab strip of its right edge */
+  [data-pane-ade-slot="markdown-body"] th {
+    position: relative;
+  }
+
+  /* a dragged table sizes its columns itself: fixed layout, no caps or floors */
+  [data-pane-ade-slot="markdown-body"] table[data-resized] th,
+  [data-pane-ade-slot="markdown-body"] table[data-resized] td {
+    max-width: none;
+    min-width: 0;
+  }
+
+  /* a header cell with a column edge anchors it, in a markdown table or any ResizableTable */
+  th:has(> [data-pane-ade-slot="column-resize"]) {
+    position: relative;
+  }
+
+  [data-pane-ade-slot="column-resize"] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 6px;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+  }
+
+  /* indent guides: one step per nested list level and per heading section, like an editor */
+  [data-pane-ade-slot="markdown-body"] {
+    --md-indent: 4ch;
+  }
+
+  [data-pane-ade-slot="markdown-body"] ul,
+  [data-pane-ade-slot="markdown-body"] ol {
+    margin-inline-start: 0;
+    padding-inline-start: var(--md-indent);
+  }
+
+  [data-pane-ade-slot="markdown-body"] li > ul,
+  [data-pane-ade-slot="markdown-body"] li > ol,
+  [data-pane-ade-slot="markdown-body"] [data-pane-ade-slot="markdown-section"] {
+    border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  }
+
+  [data-pane-ade-slot="markdown-body"] li > ul,
+  [data-pane-ade-slot="markdown-body"] li > ol {
+    margin-block: 0;
+  }
+
+  [data-pane-ade-slot="markdown-body"] [data-pane-ade-slot="markdown-section"] {
+    padding-inline-start: var(--md-indent);
+  }
+
+  [data-pane-ade-slot="mermaid"] {
+    overflow-x: auto;
+  }
+
+  [data-pane-ade-slot="mermaid"] svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  [data-pane-ade-slot="markdown-error"],
+  [data-pane-ade-slot="markdown-too-large"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+  }
+
+  [data-pane-ade-slot="search-pane"] {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  [data-pane-ade-slot="search-bar"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="search-results"] {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+  }
+
+  /* NOTE: the preview takes the lower half so a narrow pane still shows both */
+  [data-pane-ade-slot="search-preview"] {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    font-family: monospace;
+    white-space: pre;
+  }
+
+  [data-pane-ade-slot="search-preview-line"] {
+    display: flex;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+  }
+
+  [data-pane-ade-slot="search-preview-number"] {
+    flex-shrink: 0;
+    min-width: 4ch;
+    text-align: right;
+    user-select: none;
+  }
+
+  [data-pane-ade-slot="explorer-pane"] {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  [data-pane-ade-slot="explorer-toolbar"] {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  [data-pane-ade-slot="explorer-range"] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-pane-ade-slot="explorer-tree"] {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    outline: none;
+  }
+
+  [data-pane-ade-slot="explorer-row"] {
+    display: flex;
+    align-items: center;
+    gap: var(--pane-ade-space, 4px);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    outline: none;
+  }
+
+  [data-pane-ade-slot="explorer-row"][aria-selected="true"] {
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+  }
+
+  [data-pane-ade-slot="explorer-indent"] {
+    width: calc(var(--explorer-depth, 0) * 12px);
+    align-self: stretch;
+    flex-shrink: 0;
+    margin-right: calc(var(--pane-ade-space, 4px) * -1);
+    /* Guides sit on each ancestor's caret center: 12px cadence, 6px into it. */
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0 6px,
+      currentColor 6px 7px,
+      transparent 7px 12px
+    );
+    opacity: 0.15;
+  }
+
+  [data-pane-ade-slot="icon"] {
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="icon"][data-icon] {
+    display: inline-block;
+  }
+
+  [data-pane-ade-slot="explorer-row"] [data-pane-ade-slot="icon"] {
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="explorer-caret"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="explorer-label"] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-pane-ade-slot="explorer-change"] {
+    padding-left: calc(var(--pane-ade-space, 4px) * 2);
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  [data-pane-ade-slot="explorer-trailing"] {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) / 2);
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="explorer-note"] {
+    white-space: nowrap;
+  }
+
+  [data-pane-ade-slot="explorer-error"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    white-space: nowrap;
+  }
+
+  [data-pane-ade-slot="explorer-state"] {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    text-align: center;
+  }
+
+  [data-pane-ade-slot="unknown-pane"],
+  [data-pane-ade-slot="error-boundary"],
+  [data-pane-ade-slot="markdown-loading"],
+  [data-pane-ade-slot="markdown-empty"] {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    text-align: center;
+  }
+
+  [data-pane-ade-slot="entry-error"] {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  [data-pane-ade-slot="keymap-overlay"] {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+  }
+
+  /* NOTE: structural layout only; colors and chrome belong to the theme */
+  [data-pane-ade-slot="keymap-dialog"] {
+    display: flex;
+    flex-direction: column;
+    max-width: 90vw;
+    max-height: 80vh;
+  }
+
+  [data-pane-ade-slot="keymap-header"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+  }
+
+  [data-pane-ade-slot="keymap-body"] {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* Structural only: the hints never take the pointer, so the pane under them keeps its input. */
+  [data-pane-ade-slot="keymap-hints"] {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 30;
+    max-width: 40vw;
+    max-height: 60vh;
+    overflow-y: auto;
+    pointer-events: none;
+  }
+
+  [data-pane-ade-slot="keymap-keys"] {
+    flex: 0 0 16ch;
+  }
+
+  [data-pane-ade-slot="keymap-command"] {
+    flex: 1;
+  }
+
+  [data-pane-ade-slot="media-open-form"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+  }
+
+  [data-pane-ade-slot="media-open-form"] input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="media-stage"] {
+    position: relative;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    place-items: center;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+
+  [data-pane-ade-slot="media-stage"][data-hidden="true"] {
+    display: none !important;
+  }
+
+  [data-pane-ade-slot="media-frame"] {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  [data-pane-ade-slot="media-frame"] > [data-pane-ade-slot="media"] {
+    position: relative;
+    display: block;
+  }
+
+  [data-pane-ade-slot="media-frame"][data-sized="true"] > [data-pane-ade-slot="media"] {
+    width: 100%;
+    height: 100%;
+  }
+
+  [data-pane-ade-slot="media-checkerboard"] {
+    position: absolute;
+    inset: 0;
+    background-image: conic-gradient(
+      from 90deg at 50% 50%,
+      currentColor 25%,
+      transparent 0 50%,
+      currentColor 0 75%,
+      transparent 0
+    );
+    background-size: 16px 16px;
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  [data-pane-ade-slot="media-stage"][data-video="true"] > [data-pane-ade-slot="media"] {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  [data-pane-ade-slot="media-loading"],
+  [data-pane-ade-slot="media-hint"] {
+    display: block;
+  }
+
+  [data-pane-ade-slot="media-error"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+  }
+
+  /* NOTE: Notifications: a bottom-right default. Custom CSS can move the stack by
+   * overriding this rule; keep positioning out of inline styles. */
+  [data-pane-ade-slot="notification-stack"] {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    width: min(420px, calc(100vw - 32px));
+    pointer-events: none;
+  }
+
+  [data-pane-ade-slot="notification"] {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--pane-ade-space, 4px) * 2);
+    pointer-events: auto;
+    overflow-wrap: anywhere;
+  }
+
+  [data-pane-ade-slot="notification"] > [data-pane-ade-slot="icon"] {
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="notification-body"] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--pane-ade-space, 4px);
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="notification-message"] {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-pane-ade-slot="notification-details"],
+  [data-pane-ade-slot="notification-action"],
+  [data-pane-ade-slot="notification-dismiss"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-pane-ade-slot="notification-details"] {
+    align-self: flex-start;
+  }
+
+  [data-pane-ade-slot="notification-details-body"] {
+    margin: 0;
+    max-height: 40vh;
+    overflow: auto;
+    white-space: pre-wrap;
+  }
+
+  [data-pane-ade-slot="notification-count"] {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-pane-ade-slot="notification-action"],
+  [data-pane-ade-slot="notification-dismiss"] {
+    flex-shrink: 0;
+  }
+
+  /* agent chat on a narrow pane (a phone, or any pane under 520px): one settings button, an
+   * icon-only send, thumb-size controls and the question pinned above the composer */
+  [data-pane-ade-slot="acp-pane"] {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  [data-pane-ade-slot="acp-config-pickers"] {
+    display: contents;
+  }
+
+  /* room after the last line, so the end of the chat can scroll up away from the composer */
+  [data-pane-ade-slot="acp-transcript-end"] {
+    flex-shrink: 0;
+    height: min(20vh, 8em);
+  }
+
+  [data-pane-ade-slot="acp-note"][data-kind="empty"] {
+    flex: 1;
+  }
+
+  [data-pane-ade-slot="button"] {
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-pane-ade-slot="workspace-add"] > [data-pane-ade-slot="button"] {
+    flex: 1;
+  }
+
+  @container (max-width: 520px) {
+    /* A permission has long answers ("Yes, and allow ..."): stack them, each a full-width row. */
+    [data-pane-ade-slot="acp-permission"] [data-pane-ade-slot="acp-permission-options"] {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    [data-pane-ade-slot="acp-permission"] [data-pane-ade-slot="acp-permission-options"] > button {
+      min-height: var(--pane-ade-touch-size);
+      height: auto;
+      white-space: normal;
+    }
+
+    /* the transcript's action rows are thumb-size too */
+    [data-pane-ade-slot="acp-activity-summary"],
+    [data-pane-ade-slot="acp-activity-row"] {
+      min-height: var(--pane-ade-touch-size);
+    }
+
+    [data-pane-ade-slot="acp-question-choice"] {
+      min-height: var(--pane-ade-touch-size);
+      width: 100%;
+    }
+
+    [data-pane-ade-slot="acp-question"]
+      [data-pane-ade-slot="acp-permission-options"]
+      > [data-pane-ade-slot="button"] {
+      flex: 1;
+      min-height: var(--pane-ade-touch-size);
+    }
+
+    /* the transcript's own controls: each a touch-size target, the jump dots included */
+    [data-pane-ade-slot="acp-history-item"] {
+      min-width: var(--pane-ade-touch-size);
+      min-height: var(--pane-ade-touch-size);
+    }
+
+    [data-pane-ade-slot="acp-queue-item"] > [data-pane-ade-slot="button"],
+    [data-pane-ade-slot="acp-composer-image"] > [data-pane-ade-slot="button"],
+    [data-pane-ade-slot="acp-scroll-bottom"] > [data-pane-ade-slot="button"],
+    [data-pane-ade-slot="acp-tool-body"] > [data-pane-ade-slot="button"] {
+      min-width: var(--pane-ade-touch-size);
+      min-height: var(--pane-ade-touch-size);
+    }
+
+    [data-pane-ade-slot="acp-thought-summary"],
+    [data-pane-ade-slot="acp-question-summary"] {
+      min-height: var(--pane-ade-touch-size);
+    }
+  }
+
+  /* The composer's second line: the config row scrolls sideways when the pane is narrow, and
+   * stop and send stay at its end. The same on the phone and on the desktop. */
+  [data-pane-ade-slot="acp-composer-bar"] {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: var(--pane-ade-space, 4px);
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-composer-bar"] > [data-pane-ade-slot="button"] {
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="acp-config"] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    /* no scrollbar taking a line of the row: it scrolls by trackpad, shift-wheel or touch */
+    scrollbar-width: none;
+  }
+
+  /* shell: bars, stacks, docks, chips, menus */
+  [data-pane-ade-slot="fallback-bar"] {
+    display: flex;
+    align-items: center;
+  }
+
+  /* A split handle is one gutter, the space a theme sets between two panes. */
+  [data-pane-ade-slot="split-handle"] {
+    flex: 0 0 var(--pane-ade-gutter, 4px);
+  }
+
+  [data-pane-ade-slot="stack-tab"] {
+    flex: none;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="pane-relations"] {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+
+  [data-pane-ade-slot="opened-by-chip"],
+  [data-pane-ade-slot="pane-child-chip"] {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  [data-pane-ade-slot="dot"] {
+    display: inline-block;
+    flex: none;
+  }
+
+  [data-pane-ade-slot="workspace-main"] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="workspace-head"] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-pane-ade-slot="workspace-name"] {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="workspace-path"] {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="workspace-add"] {
+    display: flex;
+  }
+
+  [data-pane-ade-slot="keymap-title"] {
+    flex: 1;
+  }
+
+  [data-pane-ade-slot="selection-toolbar"] {
+    position: fixed;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+  }
+
+  [data-pane-ade-slot="selection-toolbar"][data-placement="sheet"] {
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  [data-pane-ade-slot="selection-note"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-pane-ade-slot="selection-note-head"] {
+    display: flex;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="selection-note-cite"] {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="selection-note-text"] {
+    min-height: calc(var(--pane-ade-row-h) * 3);
+  }
+
+  [data-pane-ade-slot="selection-note-actions"] {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* bar entries */
+  [data-pane-ade-slot="pane-agent"] {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+
+  /* shared primitives */
+
+  [data-pane-ade-slot="checkbox"] {
+    display: inline-block;
+  }
+
+  /* acp pane */
+
+  [data-pane-ade-slot="acp-composer"] {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  /* the box takes its own line; the composer's second line (the config row and the buttons) takes the next */
+  [data-pane-ade-slot="acp-composer"] > [data-pane-ade-slot="input"] {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-transcript-frame"] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+  }
+
+  [data-pane-ade-slot="acp-transcript"] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  [data-pane-ade-slot="acp-thought-summary"] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-pane-ade-slot="acp-activity"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-pane-ade-slot="acp-activity-summary"] {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-activity-stat"] {
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="acp-history"] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    overflow-y: auto;
+  }
+
+  [data-pane-ade-slot="acp-history-item"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  [data-pane-ade-slot="acp-activity-preview"] {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-queue"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-pane-ade-slot="acp-queue-item"] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-pane-ade-slot="acp-scroll-bottom"] {
+    position: absolute;
+    bottom: calc(var(--pane-ade-space) * 2);
+    left: 50%;
+  }
+
+  [data-pane-ade-slot="acp-activity-list"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-pane-ade-slot="acp-activity-row"] {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-activity-body"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-pane-ade-slot="acp-diff"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-pane-ade-slot="acp-tool-title"] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-pane-ade-slot="acp-question"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-pane-ade-slot="acp-question-field"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-pane-ade-slot="acp-question-options"] {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-question-choice"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  [data-pane-ade-slot="acp-question-choice"][data-described="true"] {
+    flex-basis: 100%;
+  }
+
+  [data-pane-ade-slot="acp-permission-options"] {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  [data-pane-ade-slot="acp-question-summary"] {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-question-summary-text"] {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="acp-question-asked"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-pane-ade-slot="acp-menu"] {
+    flex-basis: 100%;
+    overflow-y: auto;
+  }
+
+  [data-pane-ade-slot="acp-menu-hint"] {
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="acp-composer-images"] {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+
+  [data-pane-ade-slot="acp-composer-image"] {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  [data-pane-ade-slot="acp-message-image"] {
+    display: block;
+  }
+
+  [data-pane-ade-slot="acp-image-open"] {
+    display: block;
+  }
+
+  [data-pane-ade-slot="acp-permission"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* agents pane */
+  [data-pane-ade-slot="agents-error"] > [data-pane-ade-slot="error-message"] {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* doctor pane */
+  [data-pane-ade-slot="doctor"] {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  [data-pane-ade-slot="doctor-header"] {
+    display: flex;
+    align-items: center;
+    min-height: var(--pane-ade-row-h);
+  }
+
+  [data-pane-ade-slot="doctor-summary"] {
+    flex: 1;
+  }
+
+  [data-pane-ade-slot="doctor-section"] {
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="doctor-row"] {
+    display: flex;
+    min-height: var(--pane-ade-row-h);
+  }
+
+  [data-pane-ade-slot="doctor-label"] {
+    flex: 0 0 16ch;
+  }
+
+  [data-pane-ade-slot="doctor-value"] {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* editor pane */
+  [data-pane-ade-slot="pane-kind"] {
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="file-open-form"] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-pane-ade-slot="file-open-form"] [data-pane-ade-slot="input"] {
+    flex: 1;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="editor-path"] {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="changed-on-disk"] {
+    display: flex;
+    align-items: center;
+  }
+
+  /* explorer pane */
+  [data-pane-ade-slot="explorer-sync"] {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* markdown pane */
+  [data-pane-ade-slot="markdown-path"] {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* navigator pane */
+  [data-pane-ade-slot="navigator-row"] {
+    align-items: center;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="navigator-label"] {
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="navigator-kind"] {
+    flex-shrink: 0;
+  }
+
+  /* search pane */
+  [data-pane-ade-slot="search-bar"] [data-pane-ade-slot="input"] {
+    flex: 1;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="search-count"] {
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="search-kind-dot"] {
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="search-title"] {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="search-subtitle"] {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="search-shortcut"] {
+    flex-shrink: 0;
+  }
+
+  [data-pane-ade-slot="search-footer"] {
+    display: flex;
+  }
+
+  [data-pane-ade-slot="search-loading"] {
+    flex-shrink: 0;
+  }
+
+  /* terminal pane */
+
+  [data-pane-ade-slot="terminal-exited-inner"] {
+    display: flex;
+    align-items: center;
+  }
+
+  /* workspaces pane */
+  [data-pane-ade-slot="workspace-main"] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="workspace-head"] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-pane-ade-slot="workspace-name"] {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="workspace-path"] {
+    overflow: hidden;
+  }
+
+  [data-pane-ade-slot="workspace-add"] {
+    display: flex;
+  }
+}

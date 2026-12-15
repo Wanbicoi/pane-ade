@@ -1,0 +1,66 @@
+/* panes pane: one row per terminal pane */
+
+[data-pane-ade-slot="terminal-status-dot"] {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pane-ade-color-fg-muted);
+}
+
+/* index.css spins a live or working dot, so those are an open ring: a turning
+ * full disc would look still */
+[data-pane-ade-slot="terminal-status-dot"][data-state="live"],
+[data-pane-ade-slot="terminal-status-dot"][data-state="working"] {
+  border: 2px solid var(--pane-ade-color-info);
+  border-top-color: transparent;
+  background: transparent;
+}
+
+[data-pane-ade-slot="terminal-status-dot"][data-state="blocked"],
+[data-pane-ade-slot="terminal-status-dot"][data-state="dirty"] {
+  background: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="terminal-status-dot"][data-state="done"] {
+  background: var(--pane-ade-color-success);
+}
+
+[data-pane-ade-slot="terminal-status-dot"][data-state="error"] {
+  background: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="terminal-title"] {
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="terminal-cwd"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-family: var(--pane-ade-mono-font);
+}
+
+[data-pane-ade-slot="terminal-status"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="terminal-status"][data-state="starting"] {
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="terminal-status"][data-state="running"] {
+  color: var(--pane-ade-color-success);
+}
+
+[data-pane-ade-slot="terminal-status"][data-state="exited"] {
+  color: var(--pane-ade-color-danger);
+}
+
+/* the close button stays quiet until its row is pointed at or focused */
+[data-pane-ade-slot="list-item"][data-pane-id] > [data-pane-ade-slot="button"] {
+  opacity: 0.5;
+}
+
+[data-pane-ade-slot="list-item"][data-pane-id]:hover > [data-pane-ade-slot="button"],
+[data-pane-ade-slot="list-item"][data-pane-id]:focus-within > [data-pane-ade-slot="button"] {
+  opacity: 1;
+}

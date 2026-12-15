@@ -1,0 +1,39 @@
+[data-pane-ade-slot="agent-app"],
+[data-pane-ade-slot="agent-title"] {
+  color: var(--pane-ade-color-fg);
+  font-size: var(--pane-ade-ui-font-size);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="agents-group"] {
+  margin-bottom: 4px;
+}
+
+[data-pane-ade-slot="agents-group-title"] {
+  margin: 8px 0 2px;
+  color: var(--pane-ade-color-fg-muted);
+  font-size: var(--pane-ade-ui-font-size);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="empty-hint"],
+[data-pane-ade-slot="unknown-hint"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-size: var(--pane-ade-ui-font-size);
+  padding: calc(var(--pane-ade-row-h) * 1) 1ch;
+  text-align: center;
+}
+
+[data-pane-ade-slot="agents-error"] {
+  color: var(--pane-ade-hue-red);
+  font-size: var(--pane-ade-ui-font-size);
+}
+
+[data-pane-ade-slot="error-message"],
+[data-pane-ade-slot="link-error"],
+[data-pane-ade-slot="entry-error"],
+[data-pane-ade-slot="explorer-error"] {
+  margin: 0;
+  color: var(--pane-ade-hue-red);
+  font-size: var(--pane-ade-ui-font-size);
+}

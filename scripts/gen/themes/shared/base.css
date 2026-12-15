@@ -1,0 +1,79 @@
+/* The shared base: a plain look that paints every slot from the palette's roles and
+ * hues, so a style holds only the rules where it differs. Flat surfaces, 1px borders,
+ * square corners, the system fonts.
+ *
+ * Every value a style is likely to change is a variable here, set in :where(:root)
+ * so a style's or a palette's :root wins over it without a fight:
+ * - shape: --pane-ade-radius, --pane-ade-border-w, --pane-ade-shadow
+ * - rhythm: --pane-ade-space (the spacing unit), --pane-ade-space-group (between groups),
+ *   --pane-ade-space-section (between sections), --pane-ade-space-page (a page or empty state), --pane-ade-row-h (one row of text
+ *   or one control), --pane-ade-icon-size
+ * - type: --pane-ade-ui-font, --pane-ade-mono-font and their sizes
+ * - state tints: --pane-ade-color-hover, --pane-ade-color-active, --pane-ade-tint-status
+ * - focus: --pane-ade-focus-width, --pane-ade-focus-offset
+ * - code colours: --pane-ade-syntax-*, from the hues; a palette may set any of them */
+
+:where(:root) {
+  --pane-ade-ui-font:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --pane-ade-mono-font:
+    "JetBrains Mono", "JetBrainsMono Nerd Font", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  --pane-ade-ui-font-size: 14px;
+  --pane-ade-editor-font-size: 13px;
+  /* unitless: xterm reads it with parseInt */
+  --pane-ade-terminal-font-size: 13;
+
+  --pane-ade-radius: 0;
+  --pane-ade-border-w: 1px;
+  --pane-ade-shadow: 0 4px 16px color-mix(in srgb, var(--pane-ade-color-shadow) 24%, transparent);
+  --pane-ade-space: 4px;
+  /* gaps inside a group use --pane-ade-space multiples (8px, 12px); the space between
+   * groups of rows or blocks is --pane-ade-space-group, and between major sections
+   * --pane-ade-space-section */
+  --pane-ade-space-group: calc(var(--pane-ade-space) * 6);
+  --pane-ade-space-section: calc(var(--pane-ade-space) * 8);
+  /* a whole page of content, or an empty state: roomier than a box */
+  --pane-ade-space-page: calc(var(--pane-ade-space) * 4);
+  /* the space between two panes and around them, the same across a split, beside a dock and
+   * at the window's edge: one spacing unit, unless a style wants roomier panes */
+  --pane-ade-gutter: var(--pane-ade-space);
+  /* a dock's resize handle is a gutter wide and lies over the half gutters beside it */
+  --pane-ade-dock-resize: var(--pane-ade-gutter);
+  --pane-ade-dock-resize-overlap: calc(var(--pane-ade-gutter) / 2);
+  --pane-ade-row-h: 24px;
+  --pane-ade-icon-size: 14px;
+
+  --pane-ade-color-hover: color-mix(in srgb, var(--pane-ade-color-fg) 8%, transparent);
+  --pane-ade-color-active: color-mix(in srgb, var(--pane-ade-color-accent) 16%, transparent);
+  /* how strong a danger, warning or success tint is over the background */
+  --pane-ade-tint-status: 15%;
+  /* the keyboard focus ring: its width and its offset from the slot's edge */
+  --pane-ade-focus-width: 2px;
+  --pane-ade-focus-offset: -2px;
+
+  --pane-ade-app-bg: var(--pane-ade-color-bg);
+
+  --pane-ade-syntax-comment: var(--pane-ade-color-fg-muted);
+  --pane-ade-syntax-keyword: var(--pane-ade-color-accent);
+  --pane-ade-syntax-string: var(--pane-ade-hue-yellow);
+  --pane-ade-syntax-number: var(--pane-ade-hue-red);
+  --pane-ade-syntax-type: var(--pane-ade-hue-cyan);
+  --pane-ade-syntax-function: var(--pane-ade-hue-magenta);
+  --pane-ade-syntax-property: var(--pane-ade-hue-magenta);
+  --pane-ade-syntax-punctuation: var(--pane-ade-color-fg-muted);
+}
+
+/* The browser's own selection is a saturated system blue; the palette's selection tint
+ * keeps the text readable, and the text keeps its own colour, so syntax colours survive. */
+::selection {
+  background: var(--pane-ade-color-selection);
+  color: inherit;
+}
+
+body {
+  background: var(--pane-ade-color-bg);
+  color: var(--pane-ade-color-fg);
+  font-family: var(--pane-ade-ui-font);
+  font-size: var(--pane-ade-ui-font-size);
+}

@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "incremental": false,
+    "paths": {
+      "@pane-ade/contracts/agents": ["../../packages/panes/agents/src/shared/contract/index.ts"],
+      "@pane-ade/contracts/terminal": ["../../packages/panes/terminal/src/shared/contract/index.ts"]
+    }
+  },
+  "include": ["user-panes/*/src"]
+}

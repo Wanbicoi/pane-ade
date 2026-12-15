@@ -1,0 +1,144 @@
+/* Styling for the agent-kanban pane. package.json lists it as the pane's css, so every theme
+ * takes it. Buttons, inputs and badges use the shared slots; this file only lays the board out and
+ * shows the drag and ended states, with the theme's tokens and fallbacks, so it suits any theme. */
+[data-pane-ade-slot="agent-kanban"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+  padding: calc(var(--pane-ade-space, 4px) * 2) calc(var(--pane-ade-space, 4px) * 2);
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+}
+[data-pane-ade-slot="agent-kanban-form"] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+  flex-shrink: 0;
+}
+[data-pane-ade-slot="agent-kanban-form"] > [data-pane-ade-slot="input"] {
+  flex: 1;
+  min-width: 0;
+}
+/* A column's add-item form sits on the column's bottom border; it takes the cards' side inset and
+ * a gap below, so the input never touches the border. */
+[data-pane-ade-slot="agent-kanban-column"] > [data-pane-ade-slot="agent-kanban-form"] {
+  padding: 0 calc(var(--pane-ade-space, 4px) * 2) calc(var(--pane-ade-space, 4px) * 2);
+}
+[data-pane-ade-slot="agent-kanban-columns"] {
+  display: flex;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+}
+/* Adds a column: a narrow strip after the last one, as tall as the columns beside it. */
+/* A normal icon button, only as tall as the columns beside it. */
+[data-pane-ade-slot="agent-kanban-add-column"] {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  align-self: stretch;
+}
+[data-pane-ade-slot="agent-kanban-add-column"] > [data-pane-ade-slot="button"] {
+  height: 100%;
+}
+[data-pane-ade-slot="agent-kanban-column"] {
+  display: flex;
+  flex-direction: column;
+  /* The width is the user's: an inline style from the drag handle, 240px until they drag. */
+  flex: none;
+  position: relative;
+  box-sizing: border-box;
+  min-height: 0;
+  border: var(--pane-ade-border-w, 1px) solid;
+  border-color: var(--pane-ade-color-border, color-mix(in srgb, currentColor 25%, transparent));
+}
+[data-pane-ade-slot="agent-kanban-column"][data-drop] {
+  border-color: currentColor;
+}
+/* The drag handle on a column's right edge: a thin strip that lights up on hover and focus. */
+[data-pane-ade-slot="agent-kanban-resizer"] {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 1;
+}
+[data-pane-ade-slot="agent-kanban-resizer"]:hover,
+[data-pane-ade-slot="agent-kanban-resizer"]:focus-visible {
+  background: currentColor;
+  opacity: 0.4;
+  outline: none;
+}
+[data-pane-ade-slot="agent-kanban-column-head"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5ch;
+  padding: 0 calc(var(--pane-ade-space, 4px) * 2);
+  flex-shrink: 0;
+}
+[data-pane-ade-slot="agent-kanban-column-title"] {
+  flex: 1;
+  margin: 0;
+  /* A heading, but it should read like the pane header text, not a browser default h3. */
+  font: inherit;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-pane-ade-slot="agent-kanban-column-head"] > [data-pane-ade-slot="input"] {
+  flex: 1;
+  min-width: 0;
+}
+[data-pane-ade-slot="agent-kanban-cards"] {
+  list-style: none;
+  margin: 0;
+  padding: calc(var(--pane-ade-space, 4px) * 2) calc(var(--pane-ade-space, 4px) * 2);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+  flex: 1;
+  min-height: 3rem;
+  overflow-y: auto;
+}
+/* A card is a `list-item` like a row of the agents pane, so a theme draws its state, title,
+ * app and progress as it does there; these rules only add the drag marks and the notes. */
+[data-pane-ade-slot="list-item"][data-card] {
+  flex-wrap: wrap;
+  cursor: grab;
+}
+[data-pane-ade-slot="list-item"][data-card][data-dragging] {
+  opacity: 0.4;
+}
+[data-pane-ade-slot="list-item"][data-card][data-drop="before"] {
+  box-shadow: 0 -2px 0 currentColor;
+}
+[data-pane-ade-slot="agent-kanban-notes"] {
+  flex-basis: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0 calc(var(--pane-ade-space, 4px) * 2) var(--pane-ade-space, 4px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--pane-ade-space, 4px);
+}
+[data-pane-ade-slot="agent-kanban-note"],
+[data-pane-ade-slot="agent-kanban-note-form"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5ch;
+}
+[data-pane-ade-slot="agent-kanban-note"] > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-pane-ade-slot="agent-kanban-note-form"] > [data-pane-ade-slot="input"] {
+  flex: 1;
+  min-width: 0;
+}

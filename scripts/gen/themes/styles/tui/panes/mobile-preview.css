@@ -1,0 +1,10 @@
+/* The desktop's preview of the mobile view: a phone-sized frame on the pane's surface. */
+[data-pane-ade-slot="mobile-preview"] {
+  padding: 4px;
+  background: var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="mobile-preview-frame"] {
+  border: 1px solid var(--pane-ade-color-border);
+  background: var(--pane-ade-color-bg);
+}

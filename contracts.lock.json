@@ -1,0 +1,26 @@
+{
+  "acp": {
+    "version": "4.4",
+    "hash": "3b03aa2cd32bbe8c09efd6fa6716e7c928743b2f611961cb6e4c232cf425997c"
+  },
+  "agents": {
+    "version": "1.1",
+    "hash": "8053820fc2dd8773c4593504f2de098fd96128d99dac0e78a196764ad7e3e83d"
+  },
+  "explorer": {
+    "version": "2.1",
+    "hash": "1e5ce0d2ec0dd784551426ba09305485ed3523ab4dd3c078e887f4e29e231d1c"
+  },
+  "git": {
+    "version": "4.0",
+    "hash": "43a14b3e01e3ac1d4a8c71680cdd5b532c0608748b89366f54434870c0a887d2"
+  },
+  "terminal": {
+    "version": "4.0",
+    "hash": "8a89a910425bbf8f7249d6b36a736f2f955b0234941b55ec71744c4e6ee10080"
+  },
+  "kernel": {
+    "version": "5.3",
+    "hash": "11e8cf0e20f6597700e55ed892889e72a3926cd67f1e74884d3b8156ab1bf13a"
+  }
+}

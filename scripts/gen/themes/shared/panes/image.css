@@ -1,0 +1,51 @@
+/* image pane */
+
+[data-pane-ade-slot="media-open-form"] {
+  padding: calc(var(--pane-ade-space) * 2);
+}
+
+[data-pane-ade-slot="media-hint"],
+[data-pane-ade-slot="media-loading"] {
+  margin: 0;
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="media-stage"] {
+  background: var(--pane-ade-color-bg);
+}
+
+[data-pane-ade-slot="media-filename"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pane-ade-color-fg);
+  font-family: var(--pane-ade-mono-font);
+}
+
+[data-pane-ade-slot="media-meta"] {
+  flex-shrink: 0;
+  color: var(--pane-ade-color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The checkerboard draws in currentColor; index.css sets its pattern and opacity. */
+[data-pane-ade-slot="media-checkerboard"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="media-frame"][data-sized="true"] {
+  outline: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="media-error"] {
+  margin: 0;
+  padding: calc(var(--pane-ade-space) * 2);
+  color: var(--pane-ade-color-danger);
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-danger) var(--pane-ade-tint-status),
+    transparent
+  );
+}

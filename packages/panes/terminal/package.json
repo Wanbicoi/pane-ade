@@ -1,0 +1,39 @@
+{
+  "name": "@pane-ade/panes-terminal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/shared/index.ts",
+  "types": "./src/shared/index.ts",
+  "exports": {
+    ".": "./src/shared/index.ts",
+    "./contract": "./src/shared/contract/index.ts",
+    "./conformance": "./src/conformance/index.ts",
+    "./server": "./src/server/index.ts",
+    "./child": "./src/server/child.ts",
+    "./client": "./src/client/index.tsx",
+    "./css-hooks": "./src/client/css-hooks.tsx"
+  },
+  "scripts": {
+    "typecheck": "bun check -p tsconfig.json && bun check -p tsconfig.client.json"
+  },
+  "dependencies": {
+    "@pane-ade/sdk": "workspace:*",
+    "@pane-ade/ui": "workspace:*",
+    "@xterm/addon-clipboard": "^0.1.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/addon-webgl": "^0.18.0",
+    "@xterm/xterm": "^5.5.0",
+    "kysely": "catalog:",
+    "kysely-bun-sqlite": "catalog:",
+    "zod": "catalog:",
+    "zustand": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "react": "catalog:"
+  }
+}

@@ -1,0 +1,23 @@
+[data-pane-ade-slot="markdown-body"] blockquote {
+  border-left-width: 2px;
+}
+
+[data-pane-ade-slot="markdown-link"]:focus-visible {
+  border-radius: calc(var(--pane-ade-radius) / 2);
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
+}
+
+[data-pane-ade-slot="link-error"] {
+  background: color-mix(in srgb, var(--pane-ade-color-danger) 12%, transparent);
+}
+
+/* a flat bordered note, without the thick left bar */
+[data-pane-ade-slot="mermaid-error"] {
+  border-color: color-mix(in srgb, var(--pane-ade-color-danger) 40%, transparent);
+  border-left-width: var(--pane-ade-border-w);
+}
+
+[data-pane-ade-slot="mermaid-error-title"] {
+  font-weight: 500;
+}

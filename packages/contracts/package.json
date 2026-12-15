@@ -1,0 +1,19 @@
+{
+  "name": "@pane-ade/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "bun check -p tsconfig.json"
+  },
+  "dependencies": {
+    "@pane-ade/panes-acp": "workspace:*",
+    "@pane-ade/panes-agents": "workspace:*",
+    "@pane-ade/panes-explorer": "workspace:*",
+    "@pane-ade/panes-git": "workspace:*",
+    "@pane-ade/panes-terminal": "workspace:*"
+  }
+}

@@ -1,0 +1,11 @@
+# Work lands on main by fast-forward from a worktree branch, never by a commit on main itself.
+if [ "$(git symbolic-ref --short -q HEAD)" = "main" ] && [ -z "$ALLOW_MAIN_COMMIT" ]; then
+  echo "pre-commit: commit on a worktree branch and fast-forward main (ALLOW_MAIN_COMMIT=1 overrides)" >&2
+  exit 1
+fi
+
+bunx lint-staged
+
+if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.(ts|tsx)$|tsconfig.*\.json$'; then
+  bun run verify:commit
+fi

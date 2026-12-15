@@ -1,0 +1,65 @@
+/* title: shadcn Neutral Light
+ * scheme: light
+ * A palette: the colours every style reads. docs:themes appends this :root to each
+ * style's own, so one palette yields one theme per style.
+ * Roles from shadcn/ui's neutral base colour (https://ui.shadcn.com/colors); shadcn has no
+ * ANSI colours, so the hues are Tailwind's 600 shades, readable on white. */
+:root {
+  /* Hues: six named colours, close to the palette's ANSI ones. */
+  --pane-ade-hue-red: #dc2626;
+  --pane-ade-hue-yellow: #ca8a04;
+  --pane-ade-hue-green: #16a34a;
+  --pane-ade-hue-cyan: #0891b2;
+  --pane-ade-hue-blue: #2563eb;
+  --pane-ade-hue-magenta: #c026d3;
+  /* Roles: what each colour is for. Every style reads these. */
+  --pane-ade-color-bg: #fafafa;
+  --pane-ade-color-surface: #ffffff;
+  --pane-ade-color-raised: #ffffff;
+  --pane-ade-color-fg: #0a0a0a;
+  --pane-ade-color-fg-muted: #737373;
+  --pane-ade-color-border: #e5e5e5;
+  --pane-ade-color-accent: #171717;
+  --pane-ade-color-accent-fg: #fafafa;
+  --pane-ade-color-danger: #e7000b;
+  --pane-ade-color-warning: var(--pane-ade-hue-yellow);
+  --pane-ade-color-success: var(--pane-ade-hue-green);
+  --pane-ade-color-info: var(--pane-ade-hue-blue);
+  --pane-ade-color-selection: color-mix(in srgb, var(--pane-ade-hue-blue) 22%, transparent);
+  --pane-ade-color-focus-ring: #a1a1a1;
+  /* what a shadow darkens with; black on both schemes */
+  --pane-ade-color-shadow: #000000;
+  --pane-ade-editor-indent-guide: #e5e5e5;
+  --pane-ade-editor-indent-guide-active: #a1a1a1;
+  --pane-ade-editor-gutter: #a1a1a1;
+  --pane-ade-terminal-bg: #ffffff;
+  --pane-ade-terminal-fg: #0a0a0a;
+  --pane-ade-terminal-cursor: #0a0a0a;
+  --pane-ade-terminal-cursor-accent: #ffffff;
+  --pane-ade-terminal-selection: #d4d4d4;
+  --pane-ade-terminal-black: #0a0a0a;
+  --pane-ade-terminal-red: var(--pane-ade-hue-red);
+  --pane-ade-terminal-green: var(--pane-ade-hue-green);
+  --pane-ade-terminal-yellow: var(--pane-ade-hue-yellow);
+  --pane-ade-terminal-blue: var(--pane-ade-hue-blue);
+  --pane-ade-terminal-magenta: var(--pane-ade-hue-magenta);
+  --pane-ade-terminal-cyan: var(--pane-ade-hue-cyan);
+  --pane-ade-terminal-white: #a3a3a3;
+  --pane-ade-terminal-bright-black: #737373;
+  --pane-ade-terminal-bright-red: #ef4444;
+  --pane-ade-terminal-bright-green: #22c55e;
+  --pane-ade-terminal-bright-yellow: #eab308;
+  --pane-ade-terminal-bright-blue: #3b82f6;
+  --pane-ade-terminal-bright-magenta: #d946ef;
+  --pane-ade-terminal-bright-cyan: #06b6d4;
+  --pane-ade-terminal-bright-white: #d4d4d4;
+  --pane-ade-md-bg: #ffffff;
+  --pane-ade-md-text: #0a0a0a;
+  --pane-ade-md-heading: #0a0a0a;
+  --pane-ade-md-link: #2563eb;
+  --pane-ade-md-muted: #737373;
+  --pane-ade-md-border: #e5e5e5;
+  --pane-ade-md-code-bg: #f5f5f5;
+  --pane-ade-md-code-text: #0a0a0a;
+  --pane-ade-md-blockquote-border: #d4d4d4;
+}

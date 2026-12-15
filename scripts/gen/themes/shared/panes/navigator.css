@@ -1,0 +1,80 @@
+/* navigator pane: the history graph, a line from each place to the one it came from */
+
+/* The lanes SVG is pinned to the graph's top edge inline, so top padding would shift
+ * the rows off their dots; only the bottom gets room. */
+[data-pane-ade-slot="navigator-graph"] {
+  padding-bottom: calc(var(--pane-ade-space) * 2);
+}
+
+[data-pane-ade-slot="navigator-row"] {
+  gap: calc(var(--pane-ade-space) * 2);
+  padding-inline-end: calc(var(--pane-ade-space) * 2);
+  border: 0;
+  background: transparent;
+  color: var(--pane-ade-color-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="navigator-row"]:hover {
+  background: var(--pane-ade-color-hover);
+}
+
+[data-pane-ade-slot="navigator-row"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+[data-pane-ade-slot="navigator-row"][aria-current] {
+  background: var(--pane-ade-color-active);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="navigator-row"][data-state="unavailable"] {
+  color: var(--pane-ade-color-fg-muted);
+  text-decoration: line-through;
+}
+
+[data-pane-ade-slot="navigator-label"] {
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="navigator-kind"] {
+  margin-inline-start: auto;
+  color: var(--pane-ade-color-fg-muted);
+  font-weight: 400;
+}
+
+[data-pane-ade-slot="navigator-edge"] {
+  fill: none;
+  stroke: var(--pane-ade-color-fg-muted);
+  stroke-dasharray: 2 3;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+[data-pane-ade-slot="navigator-edge"][data-state="current"] {
+  stroke: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="navigator-edge"][data-state="unavailable"] {
+  opacity: 0.5;
+}
+
+[data-pane-ade-slot="navigator-node"] {
+  fill: var(--pane-ade-color-surface);
+  stroke: var(--pane-ade-color-fg-muted);
+  stroke-width: 1.5;
+}
+
+[data-pane-ade-slot="navigator-node"][data-state="current"] {
+  fill: var(--pane-ade-color-accent);
+  stroke: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="navigator-node"][data-state="unavailable"] {
+  stroke: var(--pane-ade-color-danger);
+}

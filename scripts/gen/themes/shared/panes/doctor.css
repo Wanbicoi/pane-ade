@@ -1,0 +1,99 @@
+/* doctor pane: sections of label and value rows; warn and error colour the row */
+
+/* index.css lays out nothing of this pane, so the base gives it its column */
+[data-pane-ade-slot="doctor"] {
+  gap: calc(var(--pane-ade-space) * 4);
+  height: 100%;
+  padding: var(--pane-ade-space);
+  box-sizing: border-box;
+}
+
+[data-pane-ade-slot="doctor-header"] {
+  gap: calc(var(--pane-ade-space) * 2);
+}
+
+[data-pane-ade-slot="doctor-summary"] {
+  min-width: 0;
+  color: var(--pane-ade-color-fg);
+  font-weight: 600;
+}
+
+/* the rows' <dl> carries no slot */
+[data-pane-ade-slot="doctor-section"] > dl {
+  margin: 0;
+}
+
+[data-pane-ade-slot="doctor-section-title"] {
+  margin: 0 0 var(--pane-ade-space);
+  padding-bottom: var(--pane-ade-space);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  color: var(--pane-ade-color-fg);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="doctor-section"][data-state="warn"]
+  > [data-pane-ade-slot="doctor-section-title"] {
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="doctor-section"][data-state="error"]
+  > [data-pane-ade-slot="doctor-section-title"] {
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="doctor-row"] {
+  gap: calc(var(--pane-ade-space) * 4);
+  align-items: baseline;
+}
+
+/* a tinted row keeps its text off the tint's edge */
+[data-pane-ade-slot="doctor-row"][data-level] {
+  padding-inline: calc(var(--pane-ade-space) * 2);
+}
+
+[data-pane-ade-slot="doctor-row"][data-level="warn"] {
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-warning) var(--pane-ade-tint-status),
+    transparent
+  );
+}
+
+[data-pane-ade-slot="doctor-row"][data-level="error"] {
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-danger) var(--pane-ade-tint-status),
+    transparent
+  );
+}
+
+[data-pane-ade-slot="doctor-label"] {
+  color: var(--pane-ade-color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+[data-pane-ade-slot="doctor-value"] {
+  margin: 0;
+  color: var(--pane-ade-color-fg);
+  font-family: var(--pane-ade-mono-font);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+[data-pane-ade-slot="doctor-row"][data-level="warn"] > [data-pane-ade-slot="doctor-value"] {
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="doctor-row"][data-level="error"] > [data-pane-ade-slot="doctor-value"] {
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="doctor-message"] {
+  margin: 0;
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="doctor-message"][data-state="error"] {
+  color: var(--pane-ade-color-danger);
+}

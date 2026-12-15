@@ -1,0 +1,274 @@
+/* Markdown pane: the rendered document, its states and its mermaid diagrams. The
+ * markdown-body rules also paint agent chat messages, which render through it. */
+
+[data-pane-ade-slot="markdown-path"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-family: var(--pane-ade-mono-font);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="markdown-loading"],
+[data-pane-ade-slot="markdown-empty"] {
+  margin: 0;
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="markdown-pane"] {
+  padding: var(--pane-ade-space-page);
+}
+
+[data-pane-ade-slot="markdown-body"] {
+  color: var(--pane-ade-md-text);
+  line-height: 1.6;
+}
+
+[data-pane-ade-slot="markdown-body"] :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.4em 0 0.6em;
+  color: var(--pane-ade-md-heading);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+[data-pane-ade-slot="markdown-body"] > :first-child {
+  margin-top: 0;
+}
+
+[data-pane-ade-slot="markdown-body"] h1 {
+  padding-bottom: calc(var(--pane-ade-space) * 1.5);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-md-border);
+  font-size: 1.4em;
+}
+
+[data-pane-ade-slot="markdown-body"] h2 {
+  font-size: 1.2em;
+}
+
+[data-pane-ade-slot="markdown-body"] h3 {
+  font-size: 1.1em;
+}
+
+[data-pane-ade-slot="markdown-body"] :is(h5, h6) {
+  color: var(--pane-ade-md-muted);
+}
+
+[data-pane-ade-slot="markdown-body"] :is(p, blockquote, pre, table) {
+  margin: 0 0 1em;
+}
+
+[data-pane-ade-slot="markdown-body"] :is(ul, ol):not(li > *) {
+  margin: 0 0 1em;
+}
+
+[data-pane-ade-slot="markdown-body"] a,
+[data-pane-ade-slot="markdown-body"] button[data-target-path] {
+  color: var(--pane-ade-md-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* a file link is a button; drop the browser's button chrome so it reads as a link */
+[data-pane-ade-slot="markdown-body"] button[data-target-path] {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="markdown-body"] code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-md-code-bg);
+  color: var(--pane-ade-md-code-text);
+  font-size: 0.92em;
+}
+
+[data-pane-ade-slot="markdown-body"] pre {
+  padding: calc(var(--pane-ade-space) * 3);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-md-border);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-md-code-bg);
+  line-height: 1.45;
+}
+
+[data-pane-ade-slot="markdown-body"] pre code {
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+[data-pane-ade-slot="markdown-body"] blockquote {
+  margin-inline: 0;
+  padding-left: calc(var(--pane-ade-space) * 3);
+  border-left: 3px solid var(--pane-ade-md-blockquote-border);
+  color: var(--pane-ade-md-muted);
+}
+
+[data-pane-ade-slot="markdown-body"] hr {
+  margin: 1.5em 0;
+  border: 0;
+  border-top: var(--pane-ade-border-w) solid var(--pane-ade-md-border);
+}
+
+[data-pane-ade-slot="markdown-body"] :is(th, td) {
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-md-border);
+  text-align: left;
+}
+
+[data-pane-ade-slot="markdown-body"] th {
+  background: var(--pane-ade-md-code-bg);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="markdown-body"] img {
+  border-radius: var(--pane-ade-radius);
+}
+
+[data-pane-ade-slot="markdown-body"] input[type="checkbox"] {
+  margin-inline-end: var(--pane-ade-space);
+  accent-color: var(--pane-ade-color-accent);
+}
+
+/* highlight.js token classes, mapped onto the shared code colours */
+[data-pane-ade-slot="markdown-body"] :is(.hljs-comment, .hljs-quote) {
+  color: var(--pane-ade-syntax-comment);
+  font-style: italic;
+}
+
+[data-pane-ade-slot="markdown-body"]
+  :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag) {
+  color: var(--pane-ade-syntax-keyword);
+}
+
+[data-pane-ade-slot="markdown-body"]
+  :is(.hljs-string, .hljs-regexp, .hljs-template-tag, .hljs-char) {
+  color: var(--pane-ade-syntax-string);
+}
+
+[data-pane-ade-slot="markdown-body"] :is(.hljs-number, .hljs-symbol, .hljs-bullet) {
+  color: var(--pane-ade-syntax-number);
+}
+
+[data-pane-ade-slot="markdown-body"] :is(.hljs-type, .hljs-built_in, .hljs-meta) {
+  color: var(--pane-ade-syntax-type);
+}
+
+[data-pane-ade-slot="markdown-body"] :is(.hljs-title, .hljs-section, .hljs-name) {
+  color: var(--pane-ade-syntax-function);
+}
+
+[data-pane-ade-slot="markdown-body"]
+  :is(.hljs-attr, .hljs-attribute, .hljs-property, .hljs-selector-class, .hljs-selector-id) {
+  color: var(--pane-ade-syntax-property);
+}
+
+[data-pane-ade-slot="markdown-body"] :is(.hljs-punctuation, .hljs-operator) {
+  color: var(--pane-ade-syntax-punctuation);
+}
+
+[data-pane-ade-slot="markdown-body"] .hljs-deletion {
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="markdown-body"] .hljs-addition {
+  color: var(--pane-ade-color-success);
+}
+
+[data-pane-ade-slot="markdown-body"] .hljs-emphasis {
+  font-style: italic;
+}
+
+[data-pane-ade-slot="markdown-body"] .hljs-strong {
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="markdown-image-missing"] {
+  color: var(--pane-ade-md-muted);
+  font-style: italic;
+}
+
+[data-pane-ade-slot="mermaid-loading"] {
+  margin: 0 0 1em;
+  color: var(--pane-ade-md-muted);
+}
+
+[data-pane-ade-slot="markdown-link"] {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pane-ade-md-link);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="markdown-link"]:hover {
+  text-decoration-thickness: 2px;
+}
+
+[data-pane-ade-slot="markdown-link"]:focus-visible {
+  outline: 2px solid var(--pane-ade-color-focus-ring);
+  outline-offset: 1px;
+}
+
+[data-pane-ade-slot="column-resize"]:hover,
+[data-pane-ade-slot="column-resize"]:focus-visible {
+  background: var(--pane-ade-color-accent);
+  outline: none;
+}
+
+[data-pane-ade-slot="markdown-too-large"],
+[data-pane-ade-slot="markdown-error"] {
+  padding: calc(var(--pane-ade-space) * 2);
+}
+
+/* the error text sits on one row with its button here */
+[data-pane-ade-slot="markdown-too-large"] > [data-pane-ade-slot="error-message"],
+[data-pane-ade-slot="markdown-error"] > [data-pane-ade-slot="error-message"] {
+  margin: 0;
+}
+
+[data-pane-ade-slot="link-error"] {
+  margin: 0;
+  padding: calc(var(--pane-ade-space) * 2);
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-danger) var(--pane-ade-tint-status),
+    transparent
+  );
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="mermaid"] {
+  margin: 0 0 1em;
+  text-align: center;
+}
+
+[data-pane-ade-slot="mermaid-error"] {
+  margin: 0 0 1em;
+  padding: calc(var(--pane-ade-space) * 2);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-md-border);
+  border-left: 3px solid var(--pane-ade-color-danger);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-md-code-bg);
+}
+
+[data-pane-ade-slot="mermaid-error"] pre {
+  margin: var(--pane-ade-space-group) 0;
+  padding: 0;
+  border: 0;
+  overflow-x: auto;
+  color: var(--pane-ade-md-muted);
+}
+
+[data-pane-ade-slot="mermaid-error-title"] {
+  margin: 0;
+  color: var(--pane-ade-color-danger);
+  font-weight: 600;
+}

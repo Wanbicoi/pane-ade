@@ -1,0 +1,34 @@
+{
+  "name": "@pane-ade/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "@pane-ade/composition": "workspace:*",
+    "@pane-ade/config": "workspace:*",
+    "@pane-ade/contracts": "workspace:*",
+    "@pane-ade/core": "workspace:*",
+    "@pane-ade/db": "workspace:*",
+    "@pane-ade/host": "workspace:*",
+    "@pane-ade/layout": "workspace:*",
+    "@pane-ade/loader": "workspace:*",
+    "@pane-ade/protocol": "workspace:*",
+    "@pane-ade/sdk": "workspace:*",
+    "@pane-ade/workspace": "workspace:*",
+    "@trpc/client": "catalog:",
+    "@trpc/server": "catalog:",
+    "pathe": "catalog:",
+    "superjson": "catalog:"
+  },
+  "devDependencies": {
+    "kysely": "catalog:"
+  }
+}

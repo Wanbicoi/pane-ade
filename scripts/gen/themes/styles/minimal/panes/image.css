@@ -1,0 +1,5 @@
+/* the media-* slots here also paint the video pane */
+
+[data-pane-ade-slot="media-error"] {
+  background: color-mix(in srgb, var(--pane-ade-color-danger) 12%, transparent);
+}

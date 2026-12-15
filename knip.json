@@ -1,0 +1,66 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "includeEntryExports": true,
+  "ignoreBinaries": ["check"],
+  "ignoreDependencies": [
+    "@pane-ade/sdk",
+    "@pane-ade/ui",
+    "@types/react",
+    "react",
+    "kysely-codegen",
+    "@testing-library/dom",
+    "@testing-library/react",
+    "@testing-library/user-event",
+    "happy-dom"
+  ],
+  "ignore": [
+    "**/*.{test,spec}.{ts,tsx,js,jsx}",
+    "**/test-support.ts",
+    "packages/panes/terminal/src/client/env.d.ts",
+    "packages/kernel/db/src/schema.generated.ts",
+    "docs/examples/**",
+    ".agents/skills/**/scripts/**",
+    ".claude/skills/**/scripts/**",
+    ".claude/worktrees/**"
+  ],
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/**/*.ts", "scripts/dev/*.mjs"],
+      "ignore": ["scripts/check/dependency-cruiser.cjs"],
+      "ignoreDependencies": ["dependency-cruiser", "kysely"]
+    },
+    "packages/apps/server": {
+      "entry": ["src/dev.ts"],
+      "ignoreDependencies": ["@pane-ade/contracts", "@trpc/client", "superjson", "kysely"]
+    },
+    "packages/apps/client": {
+      "entry": ["css-hooks/render.tsx"],
+      "ignoreDependencies": ["@codemirror/view"]
+    },
+    "packages/apps/cli": {
+      "entry": ["bin/compiled.ts"],
+      "ignoreDependencies": ["pane-ade"]
+    },
+    "packages/kernel/loader": {
+      "ignoreDependencies": ["react-dom"]
+    },
+    "packages/kernel/layout": {
+      "ignoreDependencies": ["zod", "kysely"]
+    },
+    "packages/kernel/workspace": {
+      "ignoreDependencies": ["@pane-ade/host"]
+    },
+    "packages/kernel/host": {
+      "entry": ["src/helper-main.ts"]
+    },
+    "packages/panes/tasks": {
+      "entry": ["src/server/child.ts"]
+    },
+    "packages/panes/acp": {
+      "ignoreDependencies": [
+        "@agentclientprotocol/claude-agent-acp",
+        "@agentclientprotocol/codex-acp"
+      ]
+    }
+  }
+}

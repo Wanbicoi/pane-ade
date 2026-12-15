@@ -1,0 +1,466 @@
+/* Shared primitives: buttons, toggles, checkboxes, inputs, badges, cards, lists, menus,
+ * error boundaries, notifications and icons. */
+
+/* icon: shared/icons.css sets the glyph in --icon per data-icon; it is painted here as
+ * a mask in currentColor. An icon with no data-icon (the explorer's file-type SVGs)
+ * keeps its own colours. */
+[data-pane-ade-slot="icon"] {
+  width: var(--pane-ade-icon-size);
+  height: var(--pane-ade-icon-size);
+}
+
+[data-pane-ade-slot="icon"][data-icon] {
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* a hidden icon keeps its space, so rows with and without one line up */
+[data-pane-ade-slot="icon"][data-visible="false"] {
+  visibility: hidden;
+}
+
+/* button */
+[data-pane-ade-slot="button"] {
+  display: inline-flex;
+  gap: calc(var(--pane-ade-space) * 2);
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 3);
+  border: var(--pane-ade-border-w) solid transparent;
+  border-radius: var(--pane-ade-radius);
+  background: transparent;
+  color: var(--pane-ade-color-fg);
+  font: inherit;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="button"]:hover:not(:disabled, [data-disabled]) {
+  background: var(--pane-ade-color-hover);
+}
+
+[data-pane-ade-slot="button"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+[data-pane-ade-slot="button"][data-variant="default"],
+[data-pane-ade-slot="button"][data-variant="secondary"] {
+  background: var(--pane-ade-color-raised);
+  border-color: var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="button"][data-variant="default"]:hover:not(:disabled, [data-disabled]),
+[data-pane-ade-slot="button"][data-variant="secondary"]:hover:not(:disabled, [data-disabled]) {
+  background: color-mix(in srgb, var(--pane-ade-color-fg) 8%, var(--pane-ade-color-raised));
+}
+
+[data-pane-ade-slot="button"][data-variant="outline"] {
+  border-color: var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="button"][data-variant="primary"] {
+  background: var(--pane-ade-color-accent);
+  border-color: var(--pane-ade-color-accent);
+  color: var(--pane-ade-color-accent-fg);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="button"][data-variant="primary"]:hover:not(:disabled, [data-disabled]) {
+  /* toward the page, so the step shows even when the accent is close to the text colour */
+  background: color-mix(in srgb, var(--pane-ade-color-accent) 85%, var(--pane-ade-color-bg));
+}
+
+/* tinted rather than filled, so the label reads on light and dark palettes alike */
+[data-pane-ade-slot="button"][data-variant="destructive"] {
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-danger) var(--pane-ade-tint-status),
+    transparent
+  );
+  border-color: var(--pane-ade-color-danger);
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="button"][data-variant="destructive"]:hover:not(:disabled, [data-disabled]) {
+  background: color-mix(in srgb, var(--pane-ade-color-danger) 25%, transparent);
+}
+
+[data-pane-ade-slot="button"][data-size="xs"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  gap: var(--pane-ade-space);
+}
+
+[data-pane-ade-slot="button"][data-size="icon"] {
+  padding: var(--pane-ade-space);
+}
+
+[data-pane-ade-slot="button"]:disabled,
+[data-pane-ade-slot="button"][data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* toggle: a button that stays pressed */
+[data-pane-ade-slot="button"][aria-pressed="true"],
+[data-pane-ade-slot="button"][aria-pressed="true"] {
+  background: var(--pane-ade-color-active);
+  color: var(--pane-ade-color-accent);
+}
+
+/* a menu item's icon sits in a box, so a checked item can paint it like a pressed button */
+[data-pane-ade-slot="menu-item-icon"] {
+  padding: 3px;
+  border-radius: var(--pane-ade-radius);
+}
+
+[data-pane-ade-slot="menu-item"][data-checked] > [data-pane-ade-slot="menu-item-icon"] {
+  background: var(--pane-ade-color-active);
+  color: var(--pane-ade-color-accent);
+}
+
+/* the tick a checked menu item shows: Base UI mounts the indicator only while it is checked */
+[data-pane-ade-slot="menu-item-indicator"] {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--pane-ade-color-accent);
+}
+
+/* checkbox: Base UI renders no indicator, so the box and its mark are drawn here */
+[data-pane-ade-slot="checkbox"] {
+  flex-shrink: 0;
+  width: var(--pane-ade-icon-size);
+  height: var(--pane-ade-icon-size);
+  padding: 0;
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-fg-muted);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-color-bg);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+[data-pane-ade-slot="checkbox"]:hover:not([data-disabled]) {
+  border-color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="checkbox"][data-checked] {
+  border-color: var(--pane-ade-color-accent);
+  background: var(--pane-ade-color-accent);
+  box-shadow: inset 0 0 0 2px var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="checkbox"][data-indeterminate] {
+  border-color: var(--pane-ade-color-accent);
+  background:
+    linear-gradient(var(--pane-ade-color-accent), var(--pane-ade-color-accent)) center / 60% 2px
+    no-repeat var(--pane-ade-color-bg);
+}
+
+[data-pane-ade-slot="checkbox"]:focus-visible {
+  outline: 2px solid var(--pane-ade-color-focus-ring);
+  outline-offset: 1px;
+}
+
+[data-pane-ade-slot="checkbox"][data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* input */
+[data-pane-ade-slot="input"] {
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-color-bg);
+  color: var(--pane-ade-color-fg);
+  font: inherit;
+}
+
+[data-pane-ade-slot="input"]::placeholder {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="input"]:focus {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+[data-pane-ade-slot="input"][aria-invalid="true"] {
+  border-color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="input"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* badge */
+[data-pane-ade-slot="badge"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pane-ade-space);
+  padding: 0 calc(var(--pane-ade-space) * 1.5);
+  border-radius: var(--pane-ade-radius);
+  background: color-mix(in srgb, var(--pane-ade-color-fg) 10%, transparent);
+  color: var(--pane-ade-color-fg);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="badge"][data-variant="primary"] {
+  background: color-mix(in srgb, var(--pane-ade-color-accent) 15%, transparent);
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="badge"][data-variant="success"] {
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-success) var(--pane-ade-tint-status),
+    transparent
+  );
+  color: var(--pane-ade-color-success);
+}
+
+[data-pane-ade-slot="badge"][data-variant="warning"] {
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-warning) var(--pane-ade-tint-status),
+    transparent
+  );
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="badge"][data-variant="danger"] {
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-danger) var(--pane-ade-tint-status),
+    transparent
+  );
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="badge"][data-variant="muted"] {
+  background: transparent;
+  color: var(--pane-ade-color-fg-muted);
+}
+
+/* card */
+[data-pane-ade-slot="card"] {
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-color-surface);
+  color: var(--pane-ade-color-fg);
+}
+
+/* A card that is a pane's body sits inside the pane's own frame: no second one. */
+[data-pane-ade-slot="pane-body"] > [data-pane-ade-slot="card"] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+[data-pane-ade-slot="card-header"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="card-body"] {
+  color: var(--pane-ade-color-fg);
+}
+
+/* list: its rows sit one unit in from the edges, so a row's tint and radius show */
+[data-pane-ade-slot="list"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pane-ade-space);
+  padding: var(--pane-ade-space);
+}
+
+/* a unit above and below, so a two-line row (a name over a path) keeps off the tint's edges */
+[data-pane-ade-slot="list-item"] {
+  min-height: var(--pane-ade-row-h);
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
+  border-radius: var(--pane-ade-radius);
+}
+
+[data-pane-ade-slot="list-item"]:hover {
+  background: var(--pane-ade-color-hover);
+}
+
+[data-pane-ade-slot="list-item"][aria-current="true"],
+[data-pane-ade-slot="list-item"][aria-selected="true"] {
+  background: var(--pane-ade-color-active);
+  box-shadow: inset 2px 0 0 var(--pane-ade-color-accent);
+}
+
+/* the row's own padding makes up the rest, so a one-line row stays one row tall */
+[data-pane-ade-slot="list-item-button"] {
+  min-height: calc(var(--pane-ade-row-h) - var(--pane-ade-space) * 2);
+}
+
+[data-pane-ade-slot="list-item-button"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+[data-pane-ade-slot="list-item-button"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* dropdown menu */
+[data-pane-ade-slot="menu-popup"] {
+  padding: var(--pane-ade-space);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-color-raised);
+  color: var(--pane-ade-color-fg);
+  box-shadow: var(--pane-ade-shadow);
+}
+
+[data-pane-ade-slot="menu-item"] {
+  min-height: var(--pane-ade-row-h);
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  border-radius: var(--pane-ade-radius);
+}
+
+[data-pane-ade-slot="menu-item"][data-highlighted] {
+  background: var(--pane-ade-color-hover);
+}
+
+[data-pane-ade-slot="menu-item"][data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-pane-ade-slot="menu-separator"] {
+  height: var(--pane-ade-border-w);
+  margin: var(--pane-ade-space) 0;
+  background: var(--pane-ade-color-border);
+}
+
+/* error boundary */
+[data-pane-ade-slot="error-title"] {
+  margin: 0 0 var(--pane-ade-space);
+  color: var(--pane-ade-color-danger);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="error-message"] {
+  margin: 0 0 calc(var(--pane-ade-space) * 2);
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="entry-error"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  color: var(--pane-ade-color-danger);
+}
+
+/* notification */
+[data-pane-ade-slot="notification"] {
+  padding: calc(var(--pane-ade-space) * 2);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-left: 3px solid var(--pane-ade-color-info);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-color-raised);
+  color: var(--pane-ade-color-fg);
+  box-shadow: var(--pane-ade-shadow);
+}
+
+[data-pane-ade-slot="notification"][data-severity="error"] {
+  border-left-color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="notification"][data-severity="warning"] {
+  border-left-color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="notification"][data-severity="success"] {
+  border-left-color: var(--pane-ade-color-success);
+}
+
+[data-pane-ade-slot="notification"] > [data-pane-ade-slot="icon"] {
+  margin-top: calc((var(--pane-ade-row-h) - var(--pane-ade-icon-size)) / 2);
+  color: var(--pane-ade-color-info);
+}
+
+[data-pane-ade-slot="notification"][data-severity="error"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="notification"][data-severity="warning"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="notification"][data-severity="success"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-color-success);
+}
+
+[data-pane-ade-slot="notification-message"] {
+  line-height: var(--pane-ade-row-h);
+  font-weight: 600;
+}
+
+/* These buttons carry their own slot, so the button rules above miss them. */
+[data-pane-ade-slot="notification-details"],
+[data-pane-ade-slot="notification-action"],
+[data-pane-ade-slot="notification-dismiss"] {
+  gap: var(--pane-ade-space);
+  min-height: calc(var(--pane-ade-row-h) - var(--pane-ade-space));
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  border: var(--pane-ade-border-w) solid transparent;
+  border-radius: var(--pane-ade-radius);
+  background: transparent;
+  color: var(--pane-ade-color-fg);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="notification-details"]:hover,
+[data-pane-ade-slot="notification-action"]:hover,
+[data-pane-ade-slot="notification-dismiss"]:hover {
+  background: var(--pane-ade-color-hover);
+}
+
+[data-pane-ade-slot="notification-details"]:focus-visible,
+[data-pane-ade-slot="notification-action"]:focus-visible,
+[data-pane-ade-slot="notification-dismiss"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+[data-pane-ade-slot="notification-details"] {
+  padding: 0;
+  color: var(--pane-ade-color-fg-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+[data-pane-ade-slot="notification-details-body"] {
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
+  border-radius: var(--pane-ade-radius);
+  background: color-mix(in srgb, var(--pane-ade-color-fg) 6%, transparent);
+  color: var(--pane-ade-color-fg-muted);
+  font-family: var(--pane-ade-mono-font);
+}
+
+[data-pane-ade-slot="notification-count"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="notification-action"] {
+  border-color: var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="notification-dismiss"] {
+  min-width: var(--pane-ade-row-h);
+  min-height: var(--pane-ade-row-h);
+  padding: 0;
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="notification-dismiss"]:hover {
+  color: var(--pane-ade-color-fg);
+}

@@ -1,0 +1,34 @@
+{
+  "name": "@pane-ade/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./bar": "./src/bar.ts",
+    "./changelog": "./src/changelog.ts",
+    "./commands": "./src/commands.ts",
+    "./config": "./src/config.ts",
+    "./dock": "./src/dock.ts",
+    "./errors": "./src/errors.ts",
+    "./keymap": "./src/keymap.ts",
+    "./layout": "./src/layout.ts",
+    "./local-host": "./src/local-host.ts",
+    "./logger": "./src/logger.ts",
+    "./mobile-view": "./src/mobile-view.ts",
+    "./types": "./src/types.ts",
+    "./pane": "./src/pane.ts",
+    "./panes": "./src/panes.ts",
+    "./schema": "./src/schema.ts",
+    "./surface": "./src/surface.ts"
+  },
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "pathe": "catalog:",
+    "zod": "catalog:"
+  }
+}

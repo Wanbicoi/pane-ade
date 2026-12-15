@@ -1,0 +1,10 @@
+/* diff pane; review reuses diff-host and diff-note */
+
+[data-pane-ade-slot="diff-note"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-pane-ade-slot="diff-host"] {
+  background: var(--pane-ade-color-bg);
+}

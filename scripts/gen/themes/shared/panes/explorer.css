@@ -1,0 +1,166 @@
+/* explorer pane: a toolbar over the file tree */
+
+[data-pane-ade-slot="explorer-toolbar"] {
+  min-height: var(--pane-ade-row-h);
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="explorer-range"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-family: var(--pane-ade-mono-font);
+}
+
+[data-pane-ade-slot="explorer-sync"] {
+  gap: var(--pane-ade-space);
+  color: var(--pane-ade-color-fg-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="explorer-sync"][data-state="warning"] {
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="explorer-sync"][data-state="detached"] {
+  color: var(--pane-ade-color-info);
+}
+
+[data-pane-ade-slot="explorer-sync"][data-state="error"] {
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="explorer-sync"] > [data-pane-ade-slot="icon"] {
+  width: var(--pane-ade-icon-size);
+  height: var(--pane-ade-icon-size);
+}
+
+[data-pane-ade-slot="explorer-tree"] {
+  padding-block: var(--pane-ade-space);
+}
+
+/* index.css draws a currentColor outline on the roving row; the base shows it as a
+ * selection, and as the focus ring only while the tree holds the keyboard */
+[data-pane-ade-slot="explorer-row"] {
+  min-height: var(--pane-ade-row-h);
+  padding-inline: calc(var(--pane-ade-space) * 2);
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="explorer-row"]:hover {
+  background: var(--pane-ade-color-hover);
+}
+
+[data-pane-ade-slot="explorer-row"][aria-selected="true"] {
+  background: var(--pane-ade-color-active);
+  outline-color: transparent;
+}
+
+[data-pane-ade-slot="explorer-tree"]:focus-within
+  [data-pane-ade-slot="explorer-row"][aria-selected="true"] {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+[data-pane-ade-slot="explorer-row"][data-restored="true"] {
+  background: color-mix(in srgb, var(--pane-ade-color-accent) 30%, transparent);
+}
+
+@keyframes pane-ade-explorer-restored {
+  from {
+    background: color-mix(in srgb, var(--pane-ade-color-accent) 50%, transparent);
+  }
+
+  to {
+    background: var(--pane-ade-color-active);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-pane-ade-slot="explorer-row"][data-restored="true"] {
+    animation: pane-ade-explorer-restored 1.5s ease-out forwards;
+  }
+}
+
+/* a file-type icon is an SVG with no data-icon; glyph icons keep the shared size */
+[data-pane-ade-slot="explorer-row"] > [data-pane-ade-slot="icon"]:not([data-icon]) {
+  width: var(--pane-ade-icon-size);
+  height: var(--pane-ade-icon-size);
+}
+
+[data-pane-ade-slot="explorer-caret"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="explorer-row"][data-kind="symlink-file"] > [data-pane-ade-slot="icon"],
+[data-pane-ade-slot="explorer-row"][data-kind="symlink-dir"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-color-info);
+}
+
+[data-pane-ade-slot="explorer-row"][data-kind="symlink-broken"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="explorer-row"][data-kind="symlink-broken"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="explorer-row"][data-kind="symlink-broken"]
+  > [data-pane-ade-slot="explorer-label"] {
+  text-decoration: line-through;
+}
+
+[data-pane-ade-slot="explorer-change"] {
+  font-family: var(--pane-ade-mono-font);
+}
+
+[data-pane-ade-slot="explorer-change"][data-status="modified"] {
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="explorer-change"][data-status="added"],
+[data-pane-ade-slot="explorer-change"][data-status="untracked"] {
+  color: var(--pane-ade-color-success);
+}
+
+[data-pane-ade-slot="explorer-change"][data-status="deleted"],
+[data-pane-ade-slot="explorer-change"][data-status="conflict"] {
+  color: var(--pane-ade-color-danger);
+}
+
+/* the collapse-level button stays quiet until its row is pointed at or focused */
+[data-pane-ade-slot="button"][data-action="collapse-level"] {
+  color: var(--pane-ade-color-fg-muted);
+  opacity: 0.4;
+}
+
+[data-pane-ade-slot="explorer-row"]:hover
+  [data-pane-ade-slot="button"][data-action="collapse-level"],
+[data-pane-ade-slot="explorer-row"]:focus-within
+  [data-pane-ade-slot="button"][data-action="collapse-level"] {
+  opacity: 1;
+}
+
+[data-pane-ade-slot="explorer-note"] {
+  min-height: var(--pane-ade-row-h);
+  padding-block: var(--pane-ade-space);
+  padding-inline-end: calc(var(--pane-ade-space) * 2);
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="explorer-error"] {
+  min-height: var(--pane-ade-row-h);
+  padding-block: var(--pane-ade-space);
+  padding-inline-end: calc(var(--pane-ade-space) * 2);
+  color: var(--pane-ade-color-danger);
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-danger) var(--pane-ade-tint-status),
+    transparent
+  );
+}
+
+[data-pane-ade-slot="explorer-state"] {
+  padding: var(--pane-ade-space-page);
+  color: var(--pane-ade-color-fg-muted);
+}

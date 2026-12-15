@@ -1,0 +1,67 @@
+/* Spacing, muted text and the danger colour come from the theme's tokens, each with a fallback, so
+ * the pane follows any theme, light or dark, and still reads when a theme sets none. */
+
+[data-pane-ade-slot="tasks-pane"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+  padding: 0;
+}
+
+[data-pane-ade-slot="tasks-toolbar"] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+  padding: 0 calc(var(--pane-ade-space, 4px) * 2);
+}
+
+[data-pane-ade-slot="tasks-toolbar"] > [data-pane-ade-slot="button"] {
+  flex: 1;
+}
+
+[data-pane-ade-slot="tasks-state-dot"] {
+  flex: 0 0 auto;
+  width: 1ch;
+  height: 1ch;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+}
+
+[data-pane-ade-slot="tasks-state-dot"][data-state="running"] {
+  opacity: 1;
+}
+
+[data-pane-ade-slot="tasks-name"] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="tasks-source"],
+[data-pane-ade-slot="tasks-status"] {
+  flex: 0 0 auto;
+  font-size: 0.9em;
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="list-item"][data-outcome="failed"] [data-pane-ade-slot="tasks-status"] {
+  font-weight: 600;
+  color: var(--pane-ade-color-danger, inherit);
+}
+
+[data-pane-ade-slot="tasks-error"] {
+  margin: 0;
+  padding: 0 calc(var(--pane-ade-space, 4px) * 2);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="tasks-loading"],
+[data-pane-ade-slot="tasks-empty"] {
+  margin: 0;
+  padding: calc(var(--pane-ade-row-h, 1lh) * 1) calc(var(--pane-ade-space, 4px) * 2);
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+}

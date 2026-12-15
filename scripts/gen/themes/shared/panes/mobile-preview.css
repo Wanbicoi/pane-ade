@@ -1,0 +1,13 @@
+/* mobile-preview pane: the mobile view in a phone-sized frame on the desktop */
+
+[data-pane-ade-slot="mobile-preview"] {
+  padding: calc(var(--pane-ade-space) * 2);
+  background: var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="mobile-preview-frame"] {
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-color-bg);
+  box-shadow: var(--pane-ade-shadow);
+}

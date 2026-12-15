@@ -1,0 +1,38 @@
+{
+  "name": "@pane-ade/panes-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/shared/index.ts",
+  "types": "./src/shared/index.ts",
+  "exports": {
+    ".": "./src/shared/index.ts",
+    "./contract": "./src/shared/contract/index.ts",
+    "./conformance": "./src/conformance/index.ts",
+    "./client": "./src/client/index.tsx",
+    "./server": "./src/server/index.ts",
+    "./child": "./src/server/child.ts",
+    "./css-hooks": "./src/client/css-hooks.tsx"
+  },
+  "scripts": {
+    "typecheck": "bun check -p tsconfig.json && bun check -p tsconfig.client.json"
+  },
+  "dependencies": {
+    "@pane-ade/contracts": "workspace:*",
+    "@pane-ade/sdk": "workspace:*",
+    "@pane-ade/ui": "workspace:*",
+    "@react-symbols/icons": "^1.4.1",
+    "pathe": "catalog:",
+    "picomatch": "^4.0.7",
+    "zod": "catalog:",
+    "zustand": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/picomatch": "^4.0.3",
+    "@types/react": "catalog:",
+    "react": "catalog:"
+  }
+}

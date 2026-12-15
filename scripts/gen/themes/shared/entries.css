@@ -1,0 +1,67 @@
+/* Bar entries: the command buttons and menus of the top bar, and the agent badge. */
+
+/* Command button: bar buttons are quiet until hovered. */
+[data-pane-ade-slot="bar-entry"] > [data-pane-ade-slot="button"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="bar-entry"] > [data-pane-ade-slot="button"]:hover {
+  color: var(--pane-ade-color-fg);
+}
+
+/* a command that is not registered */
+[data-pane-ade-slot="bar-entry"] > [data-pane-ade-slot="button"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Command menu: the popup itself is a shared primitive; its icons stay secondary
+ * until their row is highlighted. */
+[data-pane-ade-slot="menu-popup"] [data-pane-ade-slot="menu-item"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="menu-popup"]
+  [data-pane-ade-slot="menu-item"][data-highlighted]
+  > [data-pane-ade-slot="icon"] {
+  color: inherit;
+}
+
+[data-pane-ade-slot="menu-popup"] > [data-pane-ade-slot="menu-separator"] {
+  margin: var(--pane-ade-space) 0;
+}
+
+/* Agent badge in a pane header: the agent's state icon, then its app name. */
+[data-pane-ade-slot="pane-agent"] {
+  gap: var(--pane-ade-space);
+}
+
+/* The state icon is masked like the icon slot: the glyph comes from data-icon. */
+[data-pane-ade-slot="state-icon"] {
+  width: var(--pane-ade-icon-size);
+  height: var(--pane-ade-icon-size);
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+[data-pane-ade-slot="state-icon"][data-state="working"],
+[data-pane-ade-slot="state-icon"][data-state="partial"] {
+  color: var(--pane-ade-color-info);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="blocked"] {
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="done"] {
+  color: var(--pane-ade-color-success);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="error"] {
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="idle"] {
+  color: var(--pane-ade-color-fg-muted);
+}

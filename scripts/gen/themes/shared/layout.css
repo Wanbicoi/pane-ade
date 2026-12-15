@@ -1,0 +1,756 @@
+/* Layout: the shell around the panes (loading screen, bars, splits, dock, pane chrome,
+ * mobile view, keymap overlay, selection toolbar). */
+
+/* Loading screen */
+[data-pane-ade-slot="loading-mark"] {
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="loading-dots"],
+[data-pane-ade-slot="loading-label"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+/* Shell and fallback bar */
+[data-pane-ade-slot="app-shell"] {
+  background: var(--pane-ade-color-bg);
+  color: var(--pane-ade-color-fg);
+}
+
+/* index.css leaves the fallback bar unlaid, so the row is set here */
+[data-pane-ade-slot="fallback-bar"] {
+  gap: var(--pane-ade-space);
+  min-height: calc(var(--pane-ade-row-h) + var(--pane-ade-space) * 2);
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
+  background: var(--pane-ade-color-surface);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="layout-empty"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="layout-empty"][data-workspace-drop] {
+  border: var(--pane-ade-border-w) dashed var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+}
+
+[data-pane-ade-slot="layout-empty"][data-workspace-drop][data-over] {
+  background: var(--pane-ade-color-active);
+  border-color: var(--pane-ade-color-accent);
+  color: var(--pane-ade-color-fg);
+}
+
+/* The page shows between panes: the dock, the centre and the splits are all page. */
+[data-pane-ade-slot="dock-level"],
+[data-pane-ade-slot="dock-inner"],
+[data-pane-ade-slot="layout-center"],
+[data-pane-ade-slot="split-group"],
+[data-pane-ade-slot="split-panel"],
+[data-pane-ade-slot="stack"] {
+  background: var(--pane-ade-color-bg);
+}
+
+/* Half a gutter around the centre and each dock, so two of them meet one gutter apart, and
+ * the other half around the page, so the window's edge is one gutter too. */
+[data-pane-ade-slot="layout-center"],
+[data-pane-ade-slot="dock-side"] {
+  padding: calc(var(--pane-ade-gutter) / 2);
+}
+
+#pane-ade-main {
+  padding: calc(var(--pane-ade-gutter) / 2);
+}
+
+/* Mobile view */
+[data-pane-ade-slot="mobile-header"] {
+  padding: 0 var(--pane-ade-space);
+  background: var(--pane-ade-color-surface);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="mobile-header-actions"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+/* the phone's single pane fills the view edge to edge */
+[data-pane-ade-slot="pane-host"][data-headerless="true"] {
+  border: 0;
+  border-radius: 0;
+}
+
+[data-pane-ade-slot="mobile-dock"] {
+  background: var(--pane-ade-color-surface);
+  border-top: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="mobile-bar"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+}
+
+[data-pane-ade-slot="mobile-bar"] > [data-pane-ade-slot="button"][data-disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+[data-pane-ade-slot="mobile-notice"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-warning) var(--pane-ade-tint-status),
+    transparent
+  );
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="mobile-empty"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="mobile-chip"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  background: var(--pane-ade-color-bg);
+  color: var(--pane-ade-color-fg);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+  font: inherit;
+  text-align: left;
+}
+
+[data-pane-ade-slot="mobile-chip"]:hover {
+  background: var(--pane-ade-color-hover);
+}
+
+[data-pane-ade-slot="mobile-chip"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+[data-pane-ade-slot="mobile-chip"][aria-current="true"] {
+  background: var(--pane-ade-color-active);
+  border-color: var(--pane-ade-color-accent);
+}
+
+/* the chip's state shows as the colour of its title */
+[data-pane-ade-slot="mobile-chip"][data-state="working"] {
+  color: var(--pane-ade-color-info);
+}
+
+[data-pane-ade-slot="mobile-chip"][data-state="blocked"] {
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="mobile-chip"][data-state="done"] {
+  color: var(--pane-ade-color-success);
+}
+
+[data-pane-ade-slot="mobile-chip"][data-state="error"] {
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="mobile-chip"][data-state="idle"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="mobile-chip-label"],
+[data-pane-ade-slot="mobile-chip-detail"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="mobile-sheet"] {
+  background: var(--pane-ade-color-bg);
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="mobile-sheet-header"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  background: var(--pane-ade-color-surface);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="mobile-sheet-title"] {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="mobile-group"] {
+  margin: 0;
+  padding: calc(var(--pane-ade-space) * 3) calc(var(--pane-ade-space) * 2) var(--pane-ade-space);
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="mobile-sheet"] [data-pane-ade-slot="list"] {
+  border-block: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  background: var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="mobile-sheet"] [data-pane-ade-slot="list-item"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+}
+
+[data-pane-ade-slot="mobile-sheet"] [data-pane-ade-slot="list-item"]:hover {
+  background: var(--pane-ade-color-hover);
+}
+
+[data-pane-ade-slot="mobile-sheet"] [data-pane-ade-slot="list-item"][aria-current="true"] {
+  background: var(--pane-ade-color-active);
+}
+
+[data-pane-ade-slot="mobile-sheet"] [data-pane-ade-slot="list-item-button"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+[data-pane-ade-slot="list-item-button"] > [data-pane-ade-slot="badge"] {
+  margin-left: auto;
+}
+
+/* Unreadable layout */
+[data-pane-ade-slot="layout-error"] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pane-ade-space) * 2);
+  padding: calc(var(--pane-ade-space) * 2);
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-danger) var(--pane-ade-tint-status),
+    transparent
+  );
+  color: var(--pane-ade-color-danger);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-danger);
+  border-radius: var(--pane-ade-radius);
+}
+
+/* Splits: the handle is the page gap between two panes; it shows the accent while
+ * hovered or dragged. index.css gives it no size. */
+[data-pane-ade-slot="split-handle"] {
+  background: transparent;
+  transition: background-color 0.1s;
+}
+
+[data-pane-ade-slot="split-handle"][data-panel-group-direction="horizontal"] {
+  cursor: col-resize;
+}
+
+[data-pane-ade-slot="split-handle"][data-panel-group-direction="vertical"] {
+  cursor: row-resize;
+}
+
+[data-pane-ade-slot="split-handle"]:hover,
+[data-pane-ade-slot="split-handle"][data-resize-handle-state="hover"],
+[data-pane-ade-slot="split-handle"][data-resize-handle-state="drag"] {
+  background: color-mix(in srgb, var(--pane-ade-color-accent) 50%, transparent);
+}
+
+/* Pane chrome */
+[data-pane-ade-slot="pane-host"] {
+  background: var(--pane-ade-color-surface);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+}
+
+[data-pane-ade-slot="pane-host"][aria-current="true"] {
+  border-color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="pane-header"] {
+  padding: 0 var(--pane-ade-space) 0 calc(var(--pane-ade-space) * 2);
+  background: var(--pane-ade-color-surface);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="pane-header"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="pane-host"][aria-current="true"]
+  > [data-pane-ade-slot="pane-header"]
+  > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="pane-title"] {
+  color: var(--pane-ade-color-fg);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="pane-header"] [data-pane-ade-slot="button"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="pane-header"] [data-pane-ade-slot="button"]:hover {
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="pane-body"] {
+  color: var(--pane-ade-color-fg);
+}
+
+/* A window is a small workspace: page background and half a gutter around its layout. */
+[data-pane-ade-slot="floating-window"] {
+  padding: calc(var(--pane-ade-gutter) / 2);
+  background: var(--pane-ade-color-bg);
+  border-radius: var(--pane-ade-radius);
+  box-shadow: var(--pane-ade-shadow);
+}
+
+[data-pane-ade-slot="floating-window-handle"]:hover {
+  background: var(--pane-ade-color-hover);
+}
+
+/* The grip is a corner mark: two hairlines at the window's corner. */
+[data-pane-ade-slot="floating-window-resize"] {
+  border-radius: 0 0 var(--pane-ade-radius) 0;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    var(--pane-ade-color-border) 50%,
+    var(--pane-ade-color-border) 60%,
+    transparent 60%,
+    transparent 75%,
+    var(--pane-ade-color-border) 75%,
+    var(--pane-ade-color-border) 85%,
+    transparent 85%
+  );
+}
+
+[data-pane-ade-slot="floating-window-resize"]:hover {
+  background-color: var(--pane-ade-color-hover);
+}
+
+[data-pane-ade-slot="floating-window-handle"]:focus-visible,
+[data-pane-ade-slot="floating-window-resize"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: calc(var(--pane-ade-focus-width) * -1);
+}
+
+/* Tabs */
+[data-pane-ade-slot="stack-tabs"] {
+  gap: var(--pane-ade-space);
+  padding-bottom: var(--pane-ade-space);
+  scrollbar-width: none;
+}
+
+[data-pane-ade-slot="stack"][data-header="bottom"] > [data-pane-ade-slot="stack-tabs"] {
+  padding: var(--pane-ade-space) 0 0;
+}
+
+[data-pane-ade-slot="stack"][data-header="left"] > [data-pane-ade-slot="stack-tabs"] {
+  padding: 0 var(--pane-ade-space) 0 0;
+}
+
+[data-pane-ade-slot="stack"][data-header="right"] > [data-pane-ade-slot="stack-tabs"] {
+  padding: 0 0 0 var(--pane-ade-space);
+}
+
+[data-pane-ade-slot="stack-tab"] {
+  max-width: 24ch;
+  min-height: var(--pane-ade-row-h);
+  padding: 0 calc(var(--pane-ade-space) * 3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--pane-ade-color-surface);
+  color: var(--pane-ade-color-fg-muted);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="stack-tab"]:hover {
+  background: var(--pane-ade-color-hover);
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="stack-tab"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+[data-pane-ade-slot="stack-tab"][aria-selected="true"] {
+  background: var(--pane-ade-color-active);
+  border-color: var(--pane-ade-color-accent);
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="stack-tab"][data-kind="layout"] {
+  font-style: italic;
+}
+
+[data-pane-ade-slot="stack-tab"][data-dragging] {
+  opacity: 0.5;
+}
+
+/* Pane relations: icon buttons that open the related pane; index.css leaves the
+ * group and its buttons unstyled. */
+[data-pane-ade-slot="pane-relations"] {
+  gap: var(--pane-ade-space);
+}
+
+[data-pane-ade-slot="opened-by-chip"],
+[data-pane-ade-slot="pane-child-chip"] {
+  gap: 2px;
+  min-height: var(--pane-ade-row-h);
+  padding: 0 var(--pane-ade-space);
+  background: transparent;
+  color: var(--pane-ade-color-fg-muted);
+  border: 0;
+  border-radius: var(--pane-ade-radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="opened-by-chip"]:hover,
+[data-pane-ade-slot="pane-child-chip"]:hover {
+  background: var(--pane-ade-color-hover);
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="opened-by-chip"]:focus-visible,
+[data-pane-ade-slot="pane-child-chip"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+[data-pane-ade-slot="opened-by-chip"][data-state="working"],
+[data-pane-ade-slot="pane-child-chip"][data-state="working"] {
+  color: var(--pane-ade-color-info);
+}
+
+[data-pane-ade-slot="opened-by-chip"][data-state="blocked"],
+[data-pane-ade-slot="pane-child-chip"][data-state="blocked"] {
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="opened-by-chip"][data-state="done"],
+[data-pane-ade-slot="pane-child-chip"][data-state="done"] {
+  color: var(--pane-ade-color-success);
+}
+
+[data-pane-ade-slot="opened-by-chip"][data-state="error"],
+[data-pane-ade-slot="pane-child-chip"][data-state="error"] {
+  color: var(--pane-ade-color-danger);
+}
+
+/* Dock drop targets shown while a pane is dragged */
+[data-pane-ade-slot="dock-drop"] {
+  border: var(--pane-ade-border-w) dashed var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+}
+
+[data-pane-ade-slot="dock-drop"][data-over] {
+  background: var(--pane-ade-color-active);
+  border-color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="pane-body"]
+  > [data-pane-ade-slot="card"]
+  > [data-pane-ade-slot="card-header"] {
+  /* the title starts on the text column of the rows below: one unit of inset and a row's
+   * two units of padding */
+  padding: 0 var(--pane-ade-space) 0 calc(var(--pane-ade-space) * 3);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="card-header"] > [data-pane-ade-slot="count"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The workspace rows shown in the layout examples; index.css lays out none of them. */
+[data-pane-ade-slot="dot"] {
+  width: calc(var(--pane-ade-space) * 2);
+  height: calc(var(--pane-ade-space) * 2);
+  border-radius: 50%;
+  background: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="list-item"][aria-current="true"] [data-pane-ade-slot="dot"] {
+  background: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="workspace-head"] {
+  gap: var(--pane-ade-space);
+}
+
+[data-pane-ade-slot="workspace-name"] {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="workspace-path"] {
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pane-ade-color-fg-muted);
+  font-family: var(--pane-ade-mono-font);
+}
+
+/* Collapsed dock side */
+[data-pane-ade-slot="dock-strip"] {
+  background: var(--pane-ade-color-surface);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="dock-strip"]:hover {
+  background: var(--pane-ade-color-active);
+  border-color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="dock-strip"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+/* Keymap help and hints */
+[data-pane-ade-slot="keymap-overlay"] {
+  background: color-mix(in srgb, var(--pane-ade-color-bg) 60%, transparent);
+}
+
+[data-pane-ade-slot="keymap-dialog"],
+[data-pane-ade-slot="keymap-hints"] {
+  gap: calc(var(--pane-ade-space) * 2);
+  padding: calc(var(--pane-ade-space) * 3);
+  background: var(--pane-ade-color-raised);
+  color: var(--pane-ade-color-fg);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+  box-shadow: var(--pane-ade-shadow);
+}
+
+[data-pane-ade-slot="keymap-dialog"] {
+  min-width: min(60ch, 90vw);
+}
+
+[data-pane-ade-slot="keymap-title"] {
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="keymap-meta"] {
+  margin: 0;
+  color: var(--pane-ade-color-fg-muted);
+}
+
+/* keymap rows are a reference, not choices: no hover, no pointer */
+[data-pane-ade-slot="keymap-dialog"] [data-pane-ade-slot="list-item"],
+[data-pane-ade-slot="keymap-hints"] [data-pane-ade-slot="list-item"] {
+  gap: calc(var(--pane-ade-space) * 2);
+  min-height: var(--pane-ade-row-h);
+  cursor: default;
+}
+
+[data-pane-ade-slot="keymap-keys"] {
+  color: var(--pane-ade-color-accent);
+  font-family: var(--pane-ade-mono-font);
+}
+
+[data-pane-ade-slot="keymap-command"] {
+  font-family: var(--pane-ade-mono-font);
+}
+
+[data-pane-ade-slot="keymap-scope"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+/* Selection toolbar: index.css does not place it, so it is placed here; the shell
+ * sets left and top while it floats. */
+[data-pane-ade-slot="selection-toolbar"] {
+  gap: var(--pane-ade-space);
+  padding: var(--pane-ade-space);
+  background: var(--pane-ade-color-raised);
+  color: var(--pane-ade-color-fg);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+  box-shadow: var(--pane-ade-shadow);
+}
+
+[data-pane-ade-slot="selection-toolbar"][data-placement="sheet"] {
+  padding: calc(var(--pane-ade-space) * 2);
+  padding-bottom: calc(var(--pane-ade-space) * 2 + env(safe-area-inset-bottom));
+  border-width: var(--pane-ade-border-w) 0 0;
+  border-radius: 0;
+}
+
+[data-pane-ade-slot="selection-note"] {
+  gap: calc(var(--pane-ade-space) * 2);
+  width: min(60ch, calc(100vw - var(--pane-ade-space) * 8));
+}
+
+[data-pane-ade-slot="selection-toolbar"][data-placement="sheet"]
+  [data-pane-ade-slot="selection-note"] {
+  width: 100%;
+}
+
+[data-pane-ade-slot="selection-note-head"] {
+  gap: calc(var(--pane-ade-space) * 2);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="selection-note-cite"] {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pane-ade-color-fg-muted);
+  font-family: var(--pane-ade-mono-font);
+  font-weight: 400;
+}
+
+[data-pane-ade-slot="selection-note-text"] {
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
+  resize: vertical;
+  background: var(--pane-ade-color-bg);
+  color: var(--pane-ade-color-fg);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+  font: inherit;
+}
+
+[data-pane-ade-slot="selection-note-text"]::placeholder {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="selection-note-text"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+[data-pane-ade-slot="selection-note-actions"] {
+  gap: var(--pane-ade-space);
+}
+
+/* Top bar */
+[data-pane-ade-slot="topbar"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  background: var(--pane-ade-color-surface);
+  color: var(--pane-ade-color-fg);
+}
+
+/* the workspace icons: one button per workspace, the active one filled */
+[data-pane-ade-slot="workspace-icons"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pane-ade-space);
+}
+
+[data-pane-ade-slot="workspace-icon"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pane-ade-space);
+  border: 0;
+  border-radius: var(--pane-ade-radius);
+  background: transparent;
+  color: var(--pane-ade-color-fg-muted);
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="workspace-icon"]:hover {
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="workspace-icon"][data-active] {
+  background: var(--pane-ade-color-active);
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="workspace-icon"] > [data-pane-ade-slot="icon"] {
+  width: var(--pane-ade-icon-size);
+  height: var(--pane-ade-icon-size);
+}
+
+[data-pane-ade-slot="workspace-icon"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+/* the bar's own pane is the bar: no frame around it */
+[data-pane-ade-slot="pane-host"]:has(
+  > [data-pane-ade-slot="pane-body"] [data-pane-ade-slot="topbar"]
+) {
+  border: 0;
+  border-radius: 0;
+}
+
+/* The arrange guide: a schematic of the layout over the dock. A group is a box with a strip, a header
+ * and a body; a zone is a drop target in the ring around it, dashed until the pointer is on it. */
+[data-pane-ade-slot="arrange-surface"] {
+  background: var(--pane-ade-color-bg);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+}
+
+[data-pane-ade-slot="arrange-frame"][data-type="fixed"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="arrange-box"] {
+  background: var(--pane-ade-color-surface);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+}
+
+[data-pane-ade-slot="arrange-strip"] {
+  background: var(--pane-ade-color-bg);
+  gap: calc(var(--pane-ade-space) / 2);
+  padding: calc(var(--pane-ade-space) / 2);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="arrange-box"][data-header="bottom"] > [data-pane-ade-slot="arrange-strip"] {
+  border-top: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-bottom: 0;
+}
+
+[data-pane-ade-slot="arrange-box"][data-header="left"] > [data-pane-ade-slot="arrange-strip"] {
+  border-right: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-bottom: 0;
+}
+
+[data-pane-ade-slot="arrange-box"][data-header="right"] > [data-pane-ade-slot="arrange-strip"] {
+  border-left: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-bottom: 0;
+}
+
+[data-pane-ade-slot="arrange-header"] {
+  padding: 0 var(--pane-ade-space);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="arrange-body"] {
+  background: var(--pane-ade-color-bg);
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="arrange-zone"] {
+  background: color-mix(in srgb, var(--pane-ade-color-accent) 8%, transparent);
+  border: var(--pane-ade-border-w) dashed
+    color-mix(in srgb, var(--pane-ade-color-accent) 45%, transparent);
+  border-radius: var(--pane-ade-radius);
+}
+
+[data-pane-ade-slot="arrange-zone"][data-kind="inner"],
+[data-pane-ade-slot="arrange-zone"][data-kind="center"] {
+  background: color-mix(in srgb, var(--pane-ade-hue-magenta) 8%, transparent);
+  border-color: color-mix(in srgb, var(--pane-ade-hue-magenta) 50%, transparent);
+}
+
+[data-pane-ade-slot="arrange-zone"][data-disabled] {
+  opacity: 0.3;
+}
+
+[data-pane-ade-slot="arrange-zone"]:hover:not([data-disabled]) {
+  background: color-mix(in srgb, var(--pane-ade-color-accent) 40%, transparent);
+  border-style: solid;
+}
+
+[data-pane-ade-slot="arrange-ghost"] {
+  background: color-mix(in srgb, var(--pane-ade-color-accent) 18%, transparent);
+  border: calc(var(--pane-ade-border-w) * 2) solid var(--pane-ade-color-accent);
+  border-radius: var(--pane-ade-radius);
+}

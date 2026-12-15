@@ -1,0 +1,4 @@
+# the API token lives here; keep it out of git
+.env
+# personal config (email, site, saved queries) stays out of git
+pane-ade.local.json

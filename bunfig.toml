@@ -1,0 +1,4 @@
+[test]
+# Register a DOM before any test file loads so component tests can render with
+# Testing Library. The preload keeps Bun's networking globals for server tests.
+preload = ["./scripts/test/setup-dom.ts", "./scripts/test/setup-self-command.ts"]

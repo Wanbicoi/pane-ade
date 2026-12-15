@@ -1,0 +1,3 @@
+# A merge can change dependencies or a generator; the install and its `prepare` script catch up
+# node_modules and the gitignored docs/gen.
+out=$(bun install --frozen-lockfile 2>&1) || echo "warning: bun install failed; run it by hand:" "$out" >&2

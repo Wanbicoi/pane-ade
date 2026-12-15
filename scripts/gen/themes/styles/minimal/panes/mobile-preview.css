@@ -1,0 +1,4 @@
+/* the frame is a surface, not a popover */
+[data-pane-ade-slot="mobile-preview-frame"] {
+  box-shadow: none;
+}

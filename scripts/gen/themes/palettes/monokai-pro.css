@@ -1,0 +1,73 @@
+/* title: Monokai Pro
+ * scheme: dark
+ * A palette: the colours every style reads. docs:themes appends this :root to each
+ * style's own, so one palette yields one theme per style. */
+:root {
+  /* Hues: six named colours, close to the palette's ANSI ones. */
+  --pane-ade-hue-red: #ff6188;
+  --pane-ade-hue-yellow: #ffd866;
+  --pane-ade-hue-green: #a9dc76;
+  --pane-ade-hue-cyan: #78dce8;
+  --pane-ade-hue-blue: #78dce8;
+  --pane-ade-hue-magenta: #ab9df2;
+  /* Roles: what each colour is for. Every style reads these. */
+  --pane-ade-color-bg: #2d2a2e;
+  --pane-ade-color-surface: #221f22;
+  --pane-ade-color-raised: #403e41;
+  --pane-ade-color-fg: #fcfcfa;
+  --pane-ade-color-fg-muted: #727072;
+  --pane-ade-color-border: #5b595c;
+  --pane-ade-color-accent: var(--pane-ade-hue-green);
+  --pane-ade-color-accent-fg: var(--pane-ade-color-bg);
+  --pane-ade-color-danger: var(--pane-ade-hue-red);
+  --pane-ade-color-warning: var(--pane-ade-hue-yellow);
+  --pane-ade-color-success: var(--pane-ade-hue-green);
+  --pane-ade-color-info: var(--pane-ade-hue-cyan);
+  --pane-ade-color-selection: color-mix(in srgb, var(--pane-ade-hue-magenta) 26%, transparent);
+  --pane-ade-color-focus-ring: var(--pane-ade-hue-magenta);
+  /* what a shadow darkens with; black on both schemes */
+  --pane-ade-color-shadow: #000000;
+  /* Code numbers keep the palette's own colour. */
+  --pane-ade-syntax-number: #fc9867;
+  /* The TUI style's own colours, set exactly for this palette. */
+  --tui-fg-subtle: #939293;
+  --tui-tint: #19181a;
+  --pane-ade-editor-indent-guide: var(--pane-ade-color-border);
+  --pane-ade-editor-indent-guide-active: var(--pane-ade-color-fg-muted);
+  --pane-ade-terminal-bg: #2d2a2e;
+  --pane-ade-terminal-fg: #fcfcfa;
+  --pane-ade-terminal-cursor: #fcfcfa;
+  --pane-ade-terminal-cursor-accent: #2d2a2e;
+  /* xterm's default selection is translucent white, which can vanish on the
+   * theme's background. A solid tint keeps the text readable on top of it. */
+  --pane-ade-terminal-selection: #5b595c;
+  /* 16 ANSI slots. Programs address colours by index, so the pane uses the
+   * same palette as the outer terminal; leaving them unset keeps xterm's
+   * built-in (dark) palette. */
+  --pane-ade-terminal-black: var(--pane-ade-color-raised);
+  --pane-ade-terminal-red: var(--pane-ade-hue-red);
+  --pane-ade-terminal-green: var(--pane-ade-hue-green);
+  --pane-ade-terminal-yellow: var(--pane-ade-hue-yellow);
+  --pane-ade-terminal-blue: #78dce8;
+  --pane-ade-terminal-magenta: var(--pane-ade-hue-magenta);
+  --pane-ade-terminal-cyan: var(--pane-ade-hue-cyan);
+  --pane-ade-terminal-white: var(--pane-ade-color-fg);
+  --pane-ade-terminal-bright-black: var(--pane-ade-color-fg-muted);
+  --pane-ade-terminal-bright-red: var(--pane-ade-hue-red);
+  --pane-ade-terminal-bright-green: var(--pane-ade-hue-green);
+  --pane-ade-terminal-bright-yellow: var(--pane-ade-hue-yellow);
+  --pane-ade-terminal-bright-blue: #78dce8;
+  --pane-ade-terminal-bright-magenta: var(--pane-ade-hue-magenta);
+  --pane-ade-terminal-bright-cyan: var(--pane-ade-hue-cyan);
+  --pane-ade-terminal-bright-white: #fcfcfa;
+  --pane-ade-editor-gutter: #727072;
+  --pane-ade-md-bg: #2d2a2e;
+  --pane-ade-md-text: #fcfcfa;
+  --pane-ade-md-heading: #fcfcfa;
+  --pane-ade-md-link: #78dce8;
+  --pane-ade-md-muted: #727072;
+  --pane-ade-md-border: #5b595c;
+  --pane-ade-md-code-bg: color-mix(in srgb, var(--pane-ade-color-fg) 10%, var(--pane-ade-color-bg));
+  --pane-ade-md-code-text: #fcfcfa;
+  --pane-ade-md-blockquote-border: #fc9867;
+}

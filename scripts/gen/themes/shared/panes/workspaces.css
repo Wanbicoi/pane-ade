@@ -1,0 +1,39 @@
+/* workspaces pane: the workspace list and the add button */
+
+[data-pane-ade-slot="list-item"][aria-current="true"] [data-pane-ade-slot="dot"] {
+  background: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="workspace-head"] {
+  gap: var(--pane-ade-space);
+  min-width: 0;
+}
+
+[data-pane-ade-slot="workspace-name"] {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pane-ade-color-fg);
+  font-weight: 600;
+}
+
+/* the check beside the current workspace */
+[data-pane-ade-slot="workspace-head"] > [data-pane-ade-slot="icon"] {
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="workspace-mobile"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="workspace-path"] {
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pane-ade-color-fg-muted);
+  font-family: var(--pane-ade-mono-font);
+}
+
+/* one unit in from the pane's edges, like the rows above; the list's own padding is the gap */
+[data-pane-ade-slot="workspace-add"] {
+  padding: 0 var(--pane-ade-space) var(--pane-ade-space);
+}

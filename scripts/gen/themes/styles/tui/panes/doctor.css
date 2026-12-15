@@ -1,0 +1,71 @@
+/* NOTE: doctor pane: sections of label and value rows; warn and error colour the row */
+[data-pane-ade-slot="doctor"] {
+  height: 100%;
+  gap: var(--pane-ade-row-h);
+  padding: 0 1ch;
+}
+
+[data-pane-ade-slot="doctor-header"] {
+  gap: 1ch;
+}
+
+[data-pane-ade-slot="doctor-summary"] {
+  color: var(--pane-ade-color-fg);
+  font-weight: 700;
+}
+
+[data-pane-ade-slot="doctor-section-title"] {
+  margin: 0;
+  color: var(--pane-ade-color-accent);
+  font-size: inherit;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+[data-pane-ade-slot="doctor-section"][data-state="warn"]
+  > [data-pane-ade-slot="doctor-section-title"] {
+  color: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="doctor-section"][data-state="error"]
+  > [data-pane-ade-slot="doctor-section-title"] {
+  color: var(--pane-ade-hue-red);
+}
+
+[data-pane-ade-slot="doctor-section"] > dl {
+  margin: 0;
+}
+
+[data-pane-ade-slot="doctor-row"] {
+  gap: 2ch;
+}
+
+[data-pane-ade-slot="doctor-label"] {
+  flex: 0 0 14ch;
+  color: var(--pane-ade-color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+[data-pane-ade-slot="doctor-value"] {
+  margin: 0;
+  color: var(--pane-ade-color-fg);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+[data-pane-ade-slot="doctor-row"][data-level="warn"] > [data-pane-ade-slot="doctor-value"] {
+  color: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="doctor-row"][data-level="error"] > [data-pane-ade-slot="doctor-value"] {
+  color: var(--pane-ade-hue-red);
+}
+
+[data-pane-ade-slot="doctor-message"] {
+  margin: 0;
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="doctor-message"][data-state="error"] {
+  color: var(--pane-ade-hue-red);
+}

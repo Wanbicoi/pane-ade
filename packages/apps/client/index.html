@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>pane-ade</title>
+    <!--
+      User pane bundles keep React, @pane-ade/ui and the SDK as bare imports; each
+      resolves to a stub that re-exports the shell's own live module (see
+      src/host.ts). Keep in sync with HOST_MODULES: a loader test checks it.
+    -->
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "/api/user-panes/_host/react.js",
+          "react/jsx-runtime": "/api/user-panes/_host/react__jsx-runtime.js",
+          "react-dom": "/api/user-panes/_host/react-dom.js",
+          "react-dom/client": "/api/user-panes/_host/react-dom__client.js",
+          "@pane-ade/ui": "/api/user-panes/_host/pane-ade__ui.js",
+          "@pane-ade/sdk": "/api/user-panes/_host/pane-ade__sdk.js",
+          "@pane-ade/sdk/client": "/api/user-panes/_host/pane-ade__sdk__client.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

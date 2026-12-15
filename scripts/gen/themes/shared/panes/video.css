@@ -1,0 +1,5 @@
+/* video pane: it shares the media-* slots with the image pane (image.css); only the player differs */
+
+[data-pane-ade-slot="media-stage"][data-video="true"] > [data-pane-ade-slot="media"] {
+  border-radius: var(--pane-ade-radius);
+}

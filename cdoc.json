@@ -1,0 +1,88 @@
+{
+  "participants": [
+    {
+      "path": "packages/apps/cli/bin",
+      "prefix": "cli"
+    },
+    {
+      "path": "packages/kernel/core/src",
+      "prefix": "core"
+    },
+    {
+      "path": "packages/kernel/db/src",
+      "prefix": "db"
+    },
+    {
+      "path": "packages/kernel/workspace/src",
+      "prefix": "workspace"
+    },
+    {
+      "path": "packages/kernel/host/src",
+      "prefix": "host"
+    },
+    {
+      "path": "packages/panes/acp/src",
+      "prefix": "acp"
+    },
+    {
+      "path": "packages/panes/navigator/src",
+      "prefix": "navigator"
+    },
+    {
+      "path": "packages/panes/git/src",
+      "prefix": "git"
+    },
+    {
+      "path": "packages/kernel/search/src",
+      "prefix": "search"
+    },
+    {
+      "path": "packages/kernel/layout/src",
+      "prefix": "layout"
+    },
+    {
+      "path": "packages/panes/terminal/src",
+      "prefix": "terminal"
+    },
+    {
+      "path": "packages/panes/editor/src",
+      "prefix": "editor"
+    },
+    {
+      "path": "packages/panes/media/src",
+      "prefix": "media"
+    },
+    {
+      "path": "packages/panes/explorer/src",
+      "prefix": "explorer"
+    },
+    {
+      "path": "packages/panes/web/src",
+      "prefix": "web"
+    },
+    {
+      "path": "packages/panes/agents/src",
+      "prefix": "agent"
+    },
+    {
+      "path": "packages/kernel/config/src",
+      "prefix": "config"
+    },
+    {
+      "path": "packages/apps/server/src",
+      "prefix": "server"
+    },
+    {
+      "path": "packages/apps/client/src",
+      "prefix": "client"
+    },
+    {
+      "path": "packages/kernel/shell/src",
+      "prefix": "client"
+    },
+    {
+      "path": "packages/kernel/ui/src",
+      "prefix": "ui"
+    }
+  ]
+}

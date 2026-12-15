@@ -1,0 +1,24 @@
+/* Terminal pane: the xterm host and the overlay once the process has exited. */
+
+/* the terminal's own background, so the strip xterm's cell grid leaves free matches it */
+[data-pane-ade-slot="terminal-pane"] {
+  background: var(--pane-ade-terminal-bg, var(--pane-ade-color-bg));
+}
+
+/* The overlay lets clicks and selection through to the finished output; only its
+ * box takes them. It sits above xterm's link layer (z-index 2), which would otherwise
+ * take the clicks on the restart button. */
+[data-pane-ade-slot="terminal-exited"] {
+  pointer-events: none;
+}
+
+[data-pane-ade-slot="terminal-exited-inner"] {
+  gap: calc(var(--pane-ade-space) * 3);
+  padding: calc(var(--pane-ade-space) * 2);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-color-raised);
+  color: var(--pane-ade-color-fg-muted);
+  box-shadow: var(--pane-ade-shadow);
+  pointer-events: auto;
+}

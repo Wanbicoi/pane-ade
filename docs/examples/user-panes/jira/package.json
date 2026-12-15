@@ -1,0 +1,26 @@
+{
+  "name": "pane-ade-pane-jira",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "pane-ade": {
+    "id": "jira",
+    "contract": 3,
+    "css": "./jira.css",
+    "capabilities": [
+      "network",
+      "env.read"
+    ]
+  },
+  "dependencies": {
+    "mdast-util-from-adf": "^2.3.0",
+    "mdast-util-gfm": "^3.1.0",
+    "mdast-util-to-markdown": "2.2.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/react": "^19.2.0",
+    "react": "^19.2.0"
+  }
+}

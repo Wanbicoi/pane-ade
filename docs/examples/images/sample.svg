@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
+  <title>pane-ade sample</title>
+  <rect width="320" height="200" fill="#faf4ed"/>
+  <circle cx="100" cy="100" r="60" fill="#d7827e"/>
+  <rect x="170" y="50" width="100" height="100" rx="12" fill="#286983"/>
+  <text x="160" y="185" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#575279">pane-ade sample</text>
+</svg>

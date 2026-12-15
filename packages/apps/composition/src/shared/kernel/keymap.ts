@@ -1,0 +1,27 @@
+import type { KeyBindingInput } from "@pane-ade/core/keymap";
+
+export const DEFAULT_BINDINGS: Record<string, KeyBindingInput> = {
+  "<leader> /": { command: "search.open", args: { kind: "text" } },
+  "<leader> f f": { command: "search.open", args: { kind: "file" } },
+  "<leader> f w": "search.workspaces",
+  "<leader> s s": "search.selection",
+  "<leader> a s": "acp.quoteSelection",
+  "<leader> -": "pane.splitDown",
+  "<leader> |": "pane.splitRight",
+  "<leader> \\": "pane.splitRight",
+  "<leader> x": "pane.close",
+  "<leader> m": "pane.toggleMax",
+  "<leader> t": "pane.newTerminal",
+  "<leader> i": "pane.newImage",
+  "<leader> c": "tab.new",
+  "<leader> u r": "tab.rename",
+  "<leader> u R": "workspace.rename",
+  "<leader> u t": "theme.try",
+  "<leader> u T": "theme.cycle",
+  "<leader> u m": "shell.toggleMobileView",
+  "<leader> u d": "dock.toggleCollapse",
+  "<leader> ?": "keymap.showHelp",
+  "ctrl+shift+p": "search.open",
+  "alt+a": { command: "search.toggleHidden", scope: "search" },
+  "alt+g": { command: "search.toggleWithin", scope: "search" },
+};

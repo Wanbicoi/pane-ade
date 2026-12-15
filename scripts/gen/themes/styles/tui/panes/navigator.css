@@ -1,0 +1,71 @@
+/* navigator: the history graph, a dotted line from each place to the one it came from */
+[data-pane-ade-slot="navigator-graph"] {
+  padding: 4px 0;
+}
+
+[data-pane-ade-slot="navigator-row"] {
+  background: transparent;
+  border: 0;
+  color: var(--tui-fg-subtle);
+  cursor: pointer;
+  font: inherit;
+  gap: 1ch;
+  text-align: left;
+}
+
+[data-pane-ade-slot="navigator-row"]:hover {
+  background: var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="navigator-row"]:focus-visible {
+  outline: 1px solid var(--pane-ade-color-accent);
+  outline-offset: -1px;
+}
+
+[data-pane-ade-slot="navigator-row"][aria-current] {
+  background: var(--tui-tint);
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="navigator-row"][data-state="unavailable"] {
+  color: var(--pane-ade-color-fg-muted);
+  text-decoration: line-through;
+}
+
+[data-pane-ade-slot="navigator-label"] {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="navigator-kind"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-size: 0.85em;
+  margin-left: auto;
+  padding-right: 1ch;
+}
+
+[data-pane-ade-slot="navigator-edge"] {
+  stroke: var(--pane-ade-color-fg-muted);
+  stroke-dasharray: 2 3;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+[data-pane-ade-slot="navigator-edge"][data-state="current"] {
+  stroke: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="navigator-node"] {
+  fill: var(--pane-ade-color-bg);
+  stroke: var(--tui-fg-subtle);
+  stroke-width: 1.5;
+}
+
+[data-pane-ade-slot="navigator-node"][data-state="current"] {
+  fill: var(--pane-ade-color-accent);
+  stroke: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="navigator-node"][data-state="unavailable"] {
+  stroke: var(--pane-ade-hue-red);
+}

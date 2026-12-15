@@ -1,0 +1,82 @@
+{
+  "name": "pane-ade",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": {
+    "packages": [
+      "packages/*",
+      "packages/*/*"
+    ],
+    "catalog": {
+      "@codemirror/language": "^6.11.0",
+      "@codemirror/state": "^6.5.2",
+      "@codemirror/view": "^6.36.0",
+      "@trpc/client": "^11.28.0",
+      "@trpc/server": "^11.28.0",
+      "@types/bun": "^1.4.4",
+      "@types/react": "^19.2.0",
+      "@types/react-dom": "^19.2.0",
+      "codemirror": "^6.0.2",
+      "kysely": "^0.28.7",
+      "kysely-bun-sqlite": "^0.4.0",
+      "pathe": "^2.0.3",
+      "react": "^19.2.0",
+      "react-dom": "^19.2.0",
+      "superjson": "^2.2.6",
+      "zod": "^4.6.7",
+      "zustand": "^5.0.8"
+    }
+  },
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "pane-ade": "bun packages/apps/cli/bin/pane-ade.ts",
+    "dev": "bun scripts/dev/local.ts --temp-db --config ./docs/examples/pane-ade.example.json",
+    "build": "bun run --cwd packages/apps/client build",
+    "build:host": "bun scripts/build/host.ts",
+    "start": "bun run build && bun run pane-ade",
+    "test": "bun test --isolate",
+    "verify": "bun scripts/verify/verify.ts",
+    "verify:commit": "bun scripts/verify/verify.ts --commit",
+    "verify:full": "bun scripts/verify/verify.ts --full",
+    "fix": "bun scripts/gen/all.ts",
+    "db:migrate": "bun scripts/dev/migrate.ts",
+    "bench:terminal": "bun scripts/live/bench-terminal.ts",
+    "smoke:server": "bun scripts/live/smoke-server.ts",
+    "shots:themes": "bun scripts/live/theme-shots.ts",
+    "release": "bun scripts/release/release.ts",
+    "prepare": "husky && (bun scripts/gen/all.ts --untracked || echo \"warning: docs/gen was not generated; run bun run fix\")"
+  },
+  "lint-staged": {
+    "**/*.{ts,tsx,json,jsonc,md}": [
+      "biome check --write --no-errors-on-unmatched"
+    ]
+  },
+  "devDependencies": {
+    "@pane-ade/composition": "workspace:*",
+    "@pane-ade/core": "workspace:*",
+    "@pane-ade/db": "workspace:*",
+    "@pane-ade/sdk": "workspace:*",
+    "@pane-ade/ui": "workspace:*",
+    "@biomejs/biome": "^2.3.2",
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@iconify-json/lucide": "^1.2.155",
+    "@iconify/utils": "^3.1.7",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.12",
+    "kysely": "catalog:",
+    "@types/bun": "catalog:",
+    "@types/react": "catalog:",
+    "dependency-cruiser": "^18.7.2",
+    "happy-dom": "^21.0.4",
+    "husky": "^9.1.7",
+    "knip": "^5.64.4",
+    "kysely-codegen": "^0.20.0",
+    "lint-staged": "^16.2.6",
+    "pathe": "catalog:",
+    "react": "catalog:",
+    "typescript": "^5.9.3",
+    "zod": "catalog:"
+  }
+}

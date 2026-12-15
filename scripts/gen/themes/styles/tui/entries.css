@@ -1,0 +1,61 @@
+[data-pane-ade-slot="menu-popup"] {
+  background: var(--pane-ade-color-surface);
+  border: 1px solid var(--pane-ade-color-border);
+  border-radius: 0;
+  padding: 0;
+}
+
+[data-pane-ade-slot="menu-item"] {
+  border-radius: 0;
+  line-height: var(--pane-ade-row-h);
+  padding: 0 1ch;
+  font-size: var(--pane-ade-ui-font-size);
+}
+
+[data-pane-ade-slot="menu-item"][data-highlighted] {
+  background: var(--pane-ade-color-accent);
+  color: var(--pane-ade-color-bg);
+  outline: none;
+}
+
+[data-pane-ade-slot="menu-item"][data-disabled] {
+  opacity: 0.4;
+}
+
+[data-pane-ade-slot="menu-separator"] {
+  height: 1px;
+  background: var(--pane-ade-color-border);
+  margin: 0 0;
+}
+
+[data-pane-ade-slot="state-icon"][data-state="working"],
+[data-pane-ade-slot="state-icon"][data-state="partial"] {
+  color: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="blocked"] {
+  color: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="done"] {
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="error"] {
+  color: var(--pane-ade-hue-red);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="idle"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="list-item-button"] > [data-pane-ade-slot="state-icon"] {
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+}
+
+[data-pane-ade-slot="pane-agent"] {
+  gap: 1ch;
+  flex-shrink: 0;
+}

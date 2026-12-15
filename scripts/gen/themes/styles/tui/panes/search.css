@@ -1,0 +1,109 @@
+[data-pane-ade-slot="search-bar"] [data-pane-ade-slot="input"] {
+  border: 0;
+  background: transparent;
+  height: calc(var(--pane-ade-row-h) * 2);
+}
+
+[data-pane-ade-slot="search-kind-dot"][data-kind="command"] {
+  background: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="search-kind-dot"][data-kind="pane"] {
+  background: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="search-kind-dot"][data-kind="agent"] {
+  background: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="search-pane"] {
+  background: var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="search-bar"] {
+  gap: 1ch;
+  background: var(--pane-ade-color-raised);
+  padding: 0 1ch;
+}
+
+[data-pane-ade-slot="search-results"] {
+  padding: 0;
+}
+
+[data-pane-ade-slot="search-preview"] {
+  padding: 0 1ch;
+}
+
+[data-pane-ade-slot="search-preview-number"] {
+  color: var(--tui-fg-subtle);
+}
+
+[data-pane-ade-slot="search-preview-line"][data-marked="true"] {
+  background: var(--tui-tint);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="comment"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-style: italic;
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="keyword"] {
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="string"] {
+  color: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="number"] {
+  color: var(--pane-ade-syntax-number);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="type"],
+[data-pane-ade-slot="search-preview-token"][data-token="tag"] {
+  color: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="function"],
+[data-pane-ade-slot="search-preview-token"][data-token="property"] {
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="search-preview-token"][data-token="punctuation"],
+[data-pane-ade-slot="search-preview-token"][data-token="meta"] {
+  color: var(--tui-fg-subtle);
+}
+
+[data-pane-ade-slot="search-footer"] {
+  gap: 2ch;
+  background: var(--pane-ade-color-raised);
+  padding: 0 1ch;
+  font-size: var(--pane-ade-ui-font-size);
+  color: var(--tui-fg-subtle);
+}
+
+/* NOTE: One cell of padding each side, like a tab header, so the fill never touches the text.
+   The matching negative margin lets the padding sit inside the footer gap, so the
+   text of neighbouring scopes stays one gap apart. */
+[data-pane-ade-slot="search-scope"] {
+  padding: 0 1ch;
+  margin: 0 -1ch;
+}
+
+[data-pane-ade-slot="search-scope"][aria-current="true"] {
+  background: var(--pane-ade-color-accent);
+  color: var(--pane-ade-color-bg);
+  font-weight: 700;
+}
+
+[data-pane-ade-slot="search-shortcut"] {
+  margin-left: auto;
+}
+
+[data-pane-ade-slot="search-count"],
+[data-pane-ade-slot="search-esc"],
+[data-pane-ade-slot="search-loading"] {
+  flex-shrink: 0;
+  color: var(--pane-ade-color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}

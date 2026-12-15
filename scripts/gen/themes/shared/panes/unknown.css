@@ -1,0 +1,14 @@
+/* Unknown pane: shown where a pane's package is not installed. */
+
+[data-pane-ade-slot="unknown-title"] {
+  margin: 0 0 var(--pane-ade-space);
+  color: var(--pane-ade-color-warning);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="unknown-hint"] {
+  max-width: 60ch;
+  margin: 0;
+  padding: 0 var(--pane-ade-space-page);
+  color: var(--pane-ade-color-fg-muted);
+}

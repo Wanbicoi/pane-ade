@@ -1,0 +1,22 @@
+{
+  "name": "@pane-ade/search",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/shared/index.ts",
+  "types": "./src/shared/index.ts",
+  "exports": {
+    ".": "./src/shared/index.ts",
+    "./server": "./src/server/index.ts",
+    "./child": "./src/server/child.ts"
+  },
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "@pane-ade/sdk": "workspace:*",
+    "@vscode/ripgrep": "^1.18.0",
+    "pathe": "catalog:",
+    "zod": "catalog:"
+  }
+}

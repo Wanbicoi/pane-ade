@@ -1,0 +1,14 @@
+/* Web pane: the address bar, the embedded page and the embedding hint. */
+
+[data-pane-ade-slot="web-bar"] {
+  padding: calc(var(--pane-ade-space) * 1.5) calc(var(--pane-ade-space) * 2);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  background: var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="web-hint"] {
+  margin: 0;
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
+  border-top: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  color: var(--pane-ade-color-fg-muted);
+}

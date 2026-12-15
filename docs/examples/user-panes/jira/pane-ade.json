@@ -1,0 +1,7 @@
+{
+  "baseUrl": "https://your-site.atlassian.net",
+  "email": "you@example.com",
+  "savedQueries": [
+    { "name": "My open issues", "jql": "assignee = currentUser() AND resolution = Unresolved" }
+  ]
+}

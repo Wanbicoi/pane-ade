@@ -1,0 +1,24 @@
+{
+  "name": "pane-ade-pane-tasks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "pane-ade": {
+    "id": "tasks",
+    "contract": 3,
+    "requires": [
+      "terminal",
+      "kernel"
+    ],
+    "css": "./tasks.css",
+    "capabilities": []
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/react": "^19.2.0",
+    "react": "^19.2.0"
+  }
+}

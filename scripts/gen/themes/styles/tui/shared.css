@@ -1,0 +1,132 @@
+/* a checkbox is a bracketed cell: [ ] open, [x] checked, [-] mixed */
+[data-pane-ade-slot="checkbox"] {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pane-ade-color-fg);
+  font: inherit;
+  line-height: var(--pane-ade-row-h);
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="checkbox"]::before {
+  content: "[ ]";
+  color: var(--pane-ade-color-fg-muted);
+  white-space: pre;
+}
+
+[data-pane-ade-slot="checkbox"][data-checked]::before {
+  content: "[x]";
+  color: var(--pane-ade-color-accent);
+  font-weight: 700;
+}
+
+[data-pane-ade-slot="checkbox"][data-indeterminate]::before {
+  content: "[-]";
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="checkbox"]:focus-visible {
+  outline: 1px solid var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="checkbox"][data-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* NOTE: notifications: a fixed box at the bottom right, like a status-line message.
+ * The border and icon carry severity; the message is the one bold line. */
+[data-pane-ade-slot="notification-stack"] {
+  width: min(52ch, calc(100vw - 32px));
+  gap: 1ch;
+}
+
+[data-pane-ade-slot="notification"] {
+  background: var(--pane-ade-color-surface);
+  border: 1px solid var(--pane-ade-color-border);
+  border-radius: 0;
+  padding: 1ch;
+}
+
+[data-pane-ade-slot="notification"][data-severity="error"] {
+  border-color: var(--pane-ade-hue-red);
+}
+
+[data-pane-ade-slot="notification"][data-severity="warning"] {
+  border-color: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="notification"][data-severity="info"] {
+  border-color: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="notification-message"] {
+  color: var(--pane-ade-color-fg);
+  font-weight: 700;
+}
+
+[data-pane-ade-slot="notification"][data-severity="warning"]
+  [data-pane-ade-slot="notification-message"],
+[data-pane-ade-slot="notification"][data-severity="info"]
+  [data-pane-ade-slot="notification-message"] {
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="notification-count"] {
+  color: var(--pane-ade-hue-red);
+}
+
+/* NOTE: These buttons carry their own slot, so the `button` rules above miss them:
+ * give them the button baseline (mono font, one cell tall, no UA chrome). */
+[data-pane-ade-slot="notification-details"],
+[data-pane-ade-slot="notification-action"],
+[data-pane-ade-slot="notification-dismiss"] {
+  gap: 1ch;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  padding: 0 1ch;
+  font: inherit;
+  line-height: var(--pane-ade-row-h);
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="notification-details"] {
+  color: var(--tui-fg-subtle);
+}
+
+[data-pane-ade-slot="notification-details-body"] {
+  background: var(--tui-tint);
+  color: var(--tui-fg-subtle);
+  padding: 0 1ch;
+  font-family: var(--pane-ade-mono-font);
+}
+
+[data-pane-ade-slot="notification-action"] {
+  color: var(--pane-ade-color-accent);
+}
+
+/* the close button is the same 2.5ch icon button as the pane actions */
+[data-pane-ade-slot="notification-dismiss"] {
+  width: 2.5ch;
+  height: var(--pane-ade-row-h);
+  padding: 0;
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="notification-dismiss"]:hover {
+  background: var(--pane-ade-color-fg);
+  color: var(--pane-ade-color-bg);
+}
+
+/* NOTE: errors share one colour; the title is the bold line */
+[data-pane-ade-slot="error-title"],
+[data-pane-ade-slot="unknown-title"],
+[data-pane-ade-slot="mermaid-error-title"] {
+  margin: 0;
+  color: var(--pane-ade-hue-red);
+  font-weight: 700;
+}

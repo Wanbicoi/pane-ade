@@ -1,0 +1,49 @@
+[data-pane-ade-slot="terminal-status-dot"],
+[data-pane-ade-slot="search-kind-dot"] {
+  width: 1ch;
+  height: 1ch;
+  border-radius: 0;
+  background: var(--pane-ade-color-fg-muted);
+  flex-shrink: 0;
+}
+
+[data-pane-ade-slot="terminal-status-dot"][data-state="live"],
+[data-pane-ade-slot="terminal-status-dot"][data-state="working"] {
+  background: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="terminal-status-dot"][data-state="dirty"],
+[data-pane-ade-slot="terminal-status-dot"][data-state="blocked"] {
+  background: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="terminal-title"] {
+  color: var(--pane-ade-color-fg);
+  font-size: var(--pane-ade-ui-font-size);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="terminal-cwd"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-family: var(--pane-ade-mono-font);
+  font-size: var(--pane-ade-ui-font-size);
+}
+
+[data-pane-ade-slot="terminal-status"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-size: var(--pane-ade-ui-font-size);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+[data-pane-ade-slot="terminal-status"][data-state="running"] {
+  color: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="terminal-status"][data-state="starting"] {
+  color: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="terminal-status"][data-state="exited"] {
+  color: var(--pane-ade-hue-red);
+}

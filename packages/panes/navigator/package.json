@@ -1,0 +1,30 @@
+{
+  "name": "@pane-ade/panes-navigator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/shared/index.ts",
+  "types": "./src/shared/index.ts",
+  "exports": {
+    ".": "./src/shared/index.ts",
+    "./client": "./src/client/index.tsx",
+    "./server": "./src/server/index.ts",
+    "./css-hooks": "./src/client/css-hooks.tsx"
+  },
+  "scripts": {
+    "typecheck": "bun check -p tsconfig.json && bun check -p tsconfig.client.json"
+  },
+  "dependencies": {
+    "@pane-ade/sdk": "workspace:*",
+    "@pane-ade/ui": "workspace:*",
+    "zod": "catalog:",
+    "zustand": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "react": "catalog:"
+  }
+}

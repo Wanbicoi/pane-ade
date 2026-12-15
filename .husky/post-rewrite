@@ -1,0 +1,5 @@
+# A rebase runs post-checkout only once, on the commit it starts from, then replays the commits
+# without it; the install and its `prepare` script catch up node_modules and the gitignored
+# docs/gen to the rebased tree. An amend ($1 is "amend") leaves the tree as it was.
+[ "$1" = "rebase" ] || exit 0
+out=$(bun install --frozen-lockfile 2>&1) || echo "warning: bun install failed; run it by hand:" "$out" >&2

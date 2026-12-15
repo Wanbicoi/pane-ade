@@ -1,0 +1,31 @@
+{
+  "name": "@pane-ade/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/shared/index.ts",
+  "types": "./src/shared/index.ts",
+  "exports": {
+    ".": "./src/shared/index.ts",
+    "./client": "./src/client/index.ts",
+    "./server": "./src/server/index.ts"
+  },
+  "scripts": {
+    "typecheck": "bun check -p tsconfig.json && bun check -p tsconfig.client.json"
+  },
+  "dependencies": {
+    "@pane-ade/core": "workspace:*",
+    "@pane-ade/protocol": "workspace:*",
+    "@trpc/server": "catalog:",
+    "kysely": "catalog:",
+    "superjson": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "react": "catalog:"
+  }
+}

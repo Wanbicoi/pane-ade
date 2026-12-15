@@ -1,0 +1,92 @@
+/* status notes are flat bordered cards, without the thick left bar */
+[data-pane-ade-slot="acp-error"] {
+  border: var(--pane-ade-border-w) solid
+    color-mix(in srgb, var(--pane-ade-color-danger) 40%, transparent);
+  border-radius: var(--pane-ade-radius);
+  background: color-mix(in srgb, var(--pane-ade-color-danger) 12%, transparent);
+}
+
+[data-pane-ade-slot="acp-message"][data-role="error"] {
+  border-radius: var(--pane-ade-radius);
+  background: color-mix(in srgb, var(--pane-ade-color-danger) 12%, transparent);
+}
+
+[data-pane-ade-slot="acp-permission"] {
+  border-color: color-mix(in srgb, var(--pane-ade-color-warning) 40%, transparent);
+  border-left-width: var(--pane-ade-border-w);
+  background: color-mix(in srgb, var(--pane-ade-color-warning) 12%, transparent);
+}
+
+[data-pane-ade-slot="acp-permission"][data-answered="true"] {
+  border-color: var(--pane-ade-color-border);
+  background: var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="acp-question"][data-outcome="waiting"] {
+  border-color: var(--pane-ade-color-fg-muted);
+  border-left-width: var(--pane-ade-border-w);
+}
+
+[data-pane-ade-slot="acp-tool-title"],
+[data-pane-ade-slot="acp-plan"] > li[data-status="in_progress"],
+[data-pane-ade-slot="acp-question-choice"][aria-pressed="true"] {
+  font-weight: 500;
+}
+
+[data-pane-ade-slot="acp-question-choice"][aria-pressed="true"] {
+  border-color: var(--pane-ade-color-fg-muted);
+}
+
+/* The composer is one field, as in ChatGPT: attached images on top, the text across the full
+ * width, then a row inside the box with the config (usage and pickers) on the left and stop
+ * and send on the right. The box carries the only border and the focus ring. */
+[data-pane-ade-slot="acp-composer"] {
+  align-items: center;
+  gap: var(--pane-ade-space);
+  padding: calc(var(--pane-ade-space) * 2);
+  border-radius: calc(var(--pane-ade-radius) * 2);
+}
+
+[data-pane-ade-slot="acp-composer"]:focus-within {
+  border-color: var(--pane-ade-color-fg-muted);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
+}
+
+[data-pane-ade-slot="acp-composer"] > [data-pane-ade-slot="acp-composer-images"] {
+  order: -2;
+  flex: 1 1 100%;
+}
+
+[data-pane-ade-slot="acp-composer"] > [data-pane-ade-slot="input"] {
+  order: -1;
+  flex: 1 1 100%;
+  padding-inline: var(--pane-ade-space);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+/* full-width rows draw the ring inside, so a scrolling list does not clip it */
+[data-pane-ade-slot="acp-activity-summary"]:focus-visible,
+[data-pane-ade-slot="acp-activity-row"]:focus-visible,
+[data-pane-ade-slot="acp-question-choice"]:focus-visible,
+[data-pane-ade-slot="acp-question-summary"]:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
+}
+
+[data-pane-ade-slot="acp-image-open"]:focus-visible {
+  border-radius: var(--pane-ade-radius);
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
+}
+
+[data-pane-ade-slot="acp-image-open"]:hover > [data-pane-ade-slot="acp-message-image"] {
+  border-color: var(--pane-ade-color-fg-muted);
+}
+
+/* a floating button, not a popover: the hairline alone sets it off */
+[data-pane-ade-slot="acp-scroll-bottom"] {
+  box-shadow: none;
+}

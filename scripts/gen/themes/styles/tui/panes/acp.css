@@ -1,0 +1,678 @@
+/* NOTE: the name never wraps: a long skill name keeps its row, and the hint gives way */
+[data-pane-ade-slot="acp-menu"]
+  [data-pane-ade-slot="list-item-button"]
+  > span:not([data-pane-ade-slot]) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="acp-pane"] {
+  gap: 1ch;
+  height: 100%;
+  padding: 0;
+}
+
+/* the option pickers in the composer's second line; a narrow pane scrolls them instead of clipping */
+[data-pane-ade-slot="acp-config"] {
+  gap: 4px;
+  color: var(--pane-ade-color-fg-muted);
+  font-size: var(--pane-ade-ui-font-size);
+}
+
+/* messages written while the agent works: a quiet list above the composer */
+[data-pane-ade-slot="acp-queue"] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+[data-pane-ade-slot="acp-queue-item"] {
+  border-left: 1px solid var(--pane-ade-color-fg-muted);
+  color: var(--tui-fg-subtle);
+  font-size: var(--pane-ade-ui-font-size);
+  gap: 1ch;
+  padding-left: 1ch;
+}
+
+[data-pane-ade-slot="acp-queue-item"] > span:not([data-pane-ade-slot]) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="acp-transcript"] {
+  gap: 1ch;
+}
+
+[data-pane-ade-slot="acp-scroll-bottom"] {
+  background: var(--pane-ade-color-surface);
+  bottom: 1ch;
+  display: flex;
+  transform: translateX(-50%);
+}
+
+[data-pane-ade-slot="acp-history"] {
+  gap: 1ch;
+  max-height: 100%;
+  pointer-events: none;
+  scrollbar-width: none;
+}
+
+[data-pane-ade-slot="acp-history-item"] {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--pane-ade-ui-font-size);
+  gap: 1ch;
+  justify-content: flex-end;
+  padding: 0;
+  pointer-events: auto;
+}
+
+[data-pane-ade-slot="acp-history-item"]::after {
+  background: var(--pane-ade-color-fg-muted);
+  content: "";
+  height: 1ch;
+  transition: transform 120ms;
+  width: 1ch;
+}
+
+[data-pane-ade-slot="acp-history-item"] > span {
+  background: var(--pane-ade-color-surface);
+  border: 1px solid var(--pane-ade-color-border);
+  display: none;
+  max-width: 30ch;
+  overflow: hidden;
+  padding: 0 1ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="acp-history"]:hover > [data-pane-ade-slot="acp-history-item"]::after {
+  transform: scale(1.8);
+}
+
+[data-pane-ade-slot="acp-history"]:hover > [data-pane-ade-slot="acp-history-item"]:hover > span,
+[data-pane-ade-slot="acp-history-item"]:focus-visible > span {
+  display: block;
+}
+
+[data-pane-ade-slot="acp-history-item"]:hover::after,
+[data-pane-ade-slot="acp-history-item"]:focus-visible::after {
+  background: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="acp-message"] {
+  color: var(--pane-ade-color-fg);
+  font-size: var(--pane-ade-ui-font-size);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+[data-pane-ade-slot="acp-message"][data-role="agent"] {
+  line-height: 1.5;
+  white-space: normal;
+}
+
+[data-pane-ade-slot="acp-message"] p,
+[data-pane-ade-slot="acp-message"] ul,
+[data-pane-ade-slot="acp-message"] ol,
+[data-pane-ade-slot="acp-message"] pre,
+[data-pane-ade-slot="acp-message"] blockquote,
+[data-pane-ade-slot="acp-message"] table {
+  margin: 0 0 1ch;
+  white-space: normal;
+}
+
+[data-pane-ade-slot="acp-message"] > :last-child {
+  margin-bottom: 0;
+}
+
+[data-pane-ade-slot="acp-message"] h1,
+[data-pane-ade-slot="acp-message"] h2,
+[data-pane-ade-slot="acp-message"] h3,
+[data-pane-ade-slot="acp-message"] h4,
+[data-pane-ade-slot="acp-message"] h5,
+[data-pane-ade-slot="acp-message"] h6 {
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 1ch 0 calc(1ch / 2);
+}
+
+[data-pane-ade-slot="acp-message"] > :first-child {
+  margin-top: 0;
+}
+
+[data-pane-ade-slot="acp-message"] li > ul,
+[data-pane-ade-slot="acp-message"] li > ol {
+  margin: 0;
+}
+
+[data-pane-ade-slot="acp-message"] li + li {
+  margin-top: calc(1ch / 4);
+}
+
+[data-pane-ade-slot="acp-message"] code,
+[data-pane-ade-slot="acp-message"] pre {
+  background: var(--pane-ade-md-code-bg);
+  font-family: var(--pane-ade-mono-font);
+}
+
+[data-pane-ade-slot="acp-message"] :not(pre) > code {
+  padding: 0 0.4em;
+}
+
+[data-pane-ade-slot="acp-message"] pre {
+  overflow-x: auto;
+  padding: 0 1ch;
+  white-space: pre;
+}
+
+[data-pane-ade-slot="acp-message"] pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+[data-pane-ade-slot="acp-message"] blockquote {
+  border-left: 1px solid var(--pane-ade-color-border);
+  color: var(--tui-fg-subtle);
+  margin-left: 0;
+  padding-left: 2ch;
+}
+
+[data-pane-ade-slot="acp-message"] blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+[data-pane-ade-slot="acp-message"] table {
+  border-collapse: collapse;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+[data-pane-ade-slot="acp-message"] hr {
+  border: 0;
+  color: var(--pane-ade-color-border);
+  height: var(--pane-ade-row-h);
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="acp-message"] hr::before {
+  content: "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────";
+}
+
+[data-pane-ade-slot="acp-message"] input[type="checkbox"] {
+  margin-right: 0.5em;
+}
+
+/* NOTE: what the user wrote and answered is a tinted block, so it stands out from the agent's text */
+[data-pane-ade-slot="acp-message"][data-role="user"],
+[data-pane-ade-slot="acp-question-answer"] {
+  background: color-mix(in srgb, var(--pane-ade-color-accent) 14%, transparent);
+  padding: 4px 1ch;
+}
+
+[data-pane-ade-slot="acp-message"][data-role="error"] {
+  color: var(--pane-ade-hue-red);
+}
+
+[data-pane-ade-slot="markdown-link"] {
+  background: none;
+  border: 0;
+  color: var(--pane-ade-hue-cyan);
+  font: inherit;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+[data-pane-ade-slot="markdown-link"]:hover,
+[data-pane-ade-slot="markdown-link"]:focus-visible {
+  color: var(--pane-ade-color-accent);
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="acp-question"],
+[data-pane-ade-slot="acp-permission"] {
+  border: 0;
+  background: var(--pane-ade-color-raised);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5ch;
+  padding: 0 1ch;
+}
+
+/* a run of tool calls: one quiet line, and under it a list that opens on a click */
+
+[data-pane-ade-slot="acp-activity-summary"],
+[data-pane-ade-slot="acp-activity-row"] {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--pane-ade-color-fg-muted);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: var(--pane-ade-ui-font-size);
+  gap: 1ch;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+
+[data-pane-ade-slot="acp-activity-summary"] > span:not([data-pane-ade-slot]),
+[data-pane-ade-slot="acp-activity-row"] > span:not([data-pane-ade-slot]) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="acp-activity-summary"]:hover,
+[data-pane-ade-slot="acp-activity-row"]:hover {
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="acp-activity-summary"]:focus-visible,
+[data-pane-ade-slot="acp-activity-row"]:focus-visible {
+  outline: 1px solid var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="acp-activity"][data-live="true"]
+  > [data-pane-ade-slot="acp-activity-summary"] {
+  color: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="acp-activity"][data-failed="true"]
+  > [data-pane-ade-slot="acp-activity-summary"],
+[data-pane-ade-slot="acp-activity-row"][data-status="failed"] {
+  color: var(--pane-ade-hue-red);
+}
+
+[data-pane-ade-slot="acp-activity-stat"] {
+  color: var(--pane-ade-color-fg-muted);
+  margin-left: auto;
+}
+
+[data-pane-ade-slot="acp-activity-stat"] ~ [data-pane-ade-slot="acp-activity-stat"] {
+  margin-left: 0;
+}
+
+[data-pane-ade-slot="acp-activity-list"] {
+  border-left: 1px solid var(--pane-ade-color-border);
+  gap: 0.5ch;
+  list-style: none;
+  margin: 0.5ch 0 0 1ch;
+  padding: 0 0 0 1ch;
+}
+
+[data-pane-ade-slot="acp-activity-preview"] {
+  color: var(--pane-ade-color-fg-muted);
+  gap: 1ch;
+  padding: 0 0 0 3ch;
+}
+
+[data-pane-ade-slot="acp-activity-preview"] > span:not([data-pane-ade-slot]) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* an image a collapsed block shows sits below its title line */
+[data-pane-ade-slot="acp-activity"] > [data-pane-ade-slot="acp-message-image"] {
+  margin-inline: auto;
+}
+
+[data-pane-ade-slot="acp-activity"] > [data-pane-ade-slot="acp-image-open"] {
+  margin-inline: auto;
+}
+
+[data-pane-ade-slot="acp-activity-body"] {
+  gap: 0.5ch;
+  padding: 0.5ch 0 0 3ch;
+}
+
+[data-pane-ade-slot="acp-permission"] {
+  border-color: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="acp-permission"][data-answered="true"] {
+  border-color: var(--pane-ade-color-border);
+}
+
+/* the agent's question: a card of fields, each a label, a hint and its choices */
+[data-pane-ade-slot="acp-question"][data-outcome="waiting"] {
+  border-color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="acp-question"][data-outcome="answered"] {
+  border-color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="acp-question"] > form {
+  display: flex;
+  flex-direction: column;
+  gap: 1ch;
+}
+
+[data-pane-ade-slot="acp-question-summary"] {
+  background: transparent;
+  border: 0;
+  color: var(--pane-ade-color-fg-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--pane-ade-ui-font-size);
+  gap: 1ch;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+
+[data-pane-ade-slot="acp-question-summary"]:hover {
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="acp-question-summary"]:focus-visible {
+  outline: 1px solid var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="acp-question-summary-text"] {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="acp-question-asked"] {
+  gap: 0.5ch;
+}
+
+/* the agent's words in a question are one paragraph or a few lines, so the card's own gaps space them, not the markdown's margins */
+[data-pane-ade-slot="acp-question"] [data-pane-ade-slot="markdown-body"] > :first-child {
+  margin-top: 0;
+}
+
+[data-pane-ade-slot="acp-question"] [data-pane-ade-slot="markdown-body"] > :last-child {
+  margin-bottom: 0;
+}
+
+[data-pane-ade-slot="acp-question-field"] {
+  gap: 0.5ch;
+}
+
+[data-pane-ade-slot="acp-question-options"] {
+  border: 0;
+  gap: 1ch;
+  margin: 0;
+  padding: 0;
+}
+
+/* an option is a block you press: its name, and under it what the agent says about it */
+[data-pane-ade-slot="acp-question-choice"] {
+  background: var(--pane-ade-color-raised);
+  border: 0;
+  color: var(--pane-ade-color-fg);
+  cursor: pointer;
+  font: inherit;
+  padding: 0 1ch;
+  text-align: left;
+}
+
+[data-pane-ade-slot="acp-question-choice"]:hover {
+  background: var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="acp-question-choice"]:focus-visible {
+  outline: 1px solid var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="acp-question-choice"][aria-pressed="true"] {
+  background: var(--pane-ade-color-accent);
+  color: var(--pane-ade-color-bg);
+  font-weight: 600;
+}
+
+/* NOTE: an option with a description takes the whole row, so the blocks line up in one column */
+
+[data-pane-ade-slot="acp-question-choice"] > [data-pane-ade-slot="acp-question-hint"] {
+  font-weight: 400;
+}
+
+[data-pane-ade-slot="acp-question-choice"][aria-pressed="true"]
+  > [data-pane-ade-slot="acp-question-hint"] {
+  color: inherit;
+}
+
+[data-pane-ade-slot="acp-question-hint"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-size: var(--pane-ade-ui-font-size);
+}
+
+[data-pane-ade-slot="acp-question-answer"] {
+  color: var(--pane-ade-color-fg);
+  font-size: var(--pane-ade-ui-font-size);
+}
+
+[data-pane-ade-slot="acp-tool-title"] {
+  color: var(--pane-ade-color-fg);
+  font-size: var(--pane-ade-ui-font-size);
+  font-weight: 600;
+  gap: 1ch;
+}
+
+[data-pane-ade-slot="acp-tool-paths"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-family: var(--pane-ade-mono-font);
+  font-size: var(--pane-ade-ui-font-size);
+  overflow-wrap: anywhere;
+}
+
+[data-pane-ade-slot="acp-tool-body"] {
+  color: var(--tui-fg-subtle);
+  font-family: var(--pane-ade-mono-font);
+  font-size: var(--pane-ade-ui-font-size);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+[data-pane-ade-slot="acp-tool-body"] p,
+[data-pane-ade-slot="acp-tool-body"] pre {
+  margin: 0;
+}
+
+[data-pane-ade-slot="acp-tool-body"] pre {
+  overflow-x: auto;
+  white-space: pre;
+}
+
+[data-pane-ade-slot="acp-permission-options"],
+[data-pane-ade-slot="acp-composer"] {
+  display: flex;
+  gap: 0;
+  padding: 0;
+  /* the input's own background, so the config row and the keys sit inside it */
+  background: var(--pane-ade-color-raised);
+  /* the composer line of index.css's narrow pane: one cell line */
+  --pane-ade-touch-line: 1lh;
+  --pane-ade-touch-font: inherit;
+}
+
+/* the message grows line by line like the minimal theme, up to five lines, then scrolls; the
+ * focused box keeps its background, not the dimmed focus colour of other inputs */
+[data-pane-ade-slot="acp-composer"] > [data-pane-ade-slot="input"],
+[data-pane-ade-slot="acp-composer"] > [data-pane-ade-slot="input"]:focus {
+  max-height: 5lh;
+  padding-inline: 1ch;
+  line-height: 1lh;
+  background: var(--pane-ade-color-raised);
+}
+
+/* the config line lines up with the input above it: the same 1ch inset on both sides */
+[data-pane-ade-slot="acp-composer-bar"] {
+  gap: 1ch;
+  padding: 0 1ch;
+}
+
+/* the images pasted into the composer: thumbnails above the input, each with a remove button */
+[data-pane-ade-slot="acp-composer-images"] {
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  order: -1;
+  padding: 0;
+}
+
+[data-pane-ade-slot="acp-composer-image"] {
+  background: var(--pane-ade-color-raised);
+}
+
+[data-pane-ade-slot="acp-composer-image"] > img {
+  display: block;
+  max-height: 64px;
+  max-width: 96px;
+  object-fit: cover;
+}
+
+/* an image the user sent, above the message's text */
+[data-pane-ade-slot="acp-message-image"] {
+  object-fit: contain;
+  margin-bottom: 6px;
+  max-height: 240px;
+  max-width: 100%;
+}
+
+/* an image the agent showed: a button that opens it in the image viewer */
+[data-pane-ade-slot="acp-image-open"] {
+  background: none;
+  border: 0;
+  cursor: zoom-in;
+  padding: 0;
+}
+
+[data-pane-ade-slot="acp-image-open"]:focus-visible {
+  outline: 1px solid var(--pane-ade-color-accent);
+  outline-offset: 2px;
+}
+
+/* the commands the composer's / opens: a short scrolling list above the input */
+[data-pane-ade-slot="acp-menu"] {
+  background: var(--pane-ade-color-raised);
+  max-height: 12em;
+  order: -1;
+}
+
+[data-pane-ade-slot="acp-menu-hint"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-size: var(--pane-ade-ui-font-size);
+  margin-left: auto;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="acp-diff"] {
+  font-family: var(--pane-ade-mono-font);
+  font-size: var(--pane-ade-ui-font-size);
+}
+
+[data-pane-ade-slot="acp-diff-line"] {
+  white-space: pre-wrap;
+}
+
+[data-pane-ade-slot="acp-diff-line"][data-op="add"] {
+  background: var(--tui-tint);
+  color: var(--pane-ade-hue-cyan);
+}
+
+[data-pane-ade-slot="acp-diff-line"][data-op="remove"] {
+  background: var(--tui-tint);
+  color: var(--pane-ade-hue-red);
+}
+
+/* what stayed is context, and a folded run of it is a muted note */
+[data-pane-ade-slot="acp-diff-line"][data-op="same"],
+[data-pane-ade-slot="acp-diff-line"][data-op="gap"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="acp-diff-line"][data-op="gap"] {
+  font-style: italic;
+}
+
+[data-pane-ade-slot="acp-plan"] {
+  color: var(--pane-ade-color-fg);
+  font-size: var(--pane-ade-ui-font-size);
+  margin: 0;
+  padding-left: 3ch;
+}
+
+[data-pane-ade-slot="acp-plan"] > li[data-status="completed"] {
+  color: var(--pane-ade-color-accent);
+  text-decoration: line-through;
+}
+
+[data-pane-ade-slot="acp-plan"] > li[data-status="in_progress"] {
+  color: var(--pane-ade-hue-cyan);
+  font-weight: 600;
+}
+
+[data-pane-ade-slot="acp-plan"] > li[data-status="pending"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="acp-note"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-size: var(--pane-ade-ui-font-size);
+}
+
+[data-pane-ade-slot="acp-error"] {
+  color: var(--pane-ade-hue-red);
+  font-size: var(--pane-ade-ui-font-size);
+}
+
+[data-pane-ade-slot="input"] {
+  background: var(--pane-ade-color-raised);
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--pane-ade-color-fg);
+  padding-inline: 1ch;
+  font: inherit;
+  line-height: calc(var(--pane-ade-row-h) - 2px);
+  outline: none;
+}
+
+[data-pane-ade-slot="input"]:focus {
+  background: var(--pane-ade-color-border);
+}
+
+/* the question and permission cards are overlay tinted, so an input inside one drops to the base tint to stay visible */
+[data-pane-ade-slot="acp-question"] [data-pane-ade-slot="input"],
+[data-pane-ade-slot="acp-permission"] [data-pane-ade-slot="input"] {
+  background: var(--pane-ade-color-bg);
+  field-sizing: content;
+  resize: none;
+  width: 100%;
+}
+
+[data-pane-ade-slot="acp-question"] [data-pane-ade-slot="input"]:focus,
+[data-pane-ade-slot="acp-permission"] [data-pane-ade-slot="input"]:focus {
+  background: var(--tui-tint);
+}
+
+[data-pane-ade-slot="input"]::placeholder {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="column-resize"]:hover,
+[data-pane-ade-slot="column-resize"]:focus-visible {
+  background: var(--pane-ade-md-link);
+  outline: none;
+}

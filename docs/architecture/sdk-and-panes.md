@@ -1,0 +1,75 @@
+# The pane SDK and pane anatomy
+
+Part of [Architecture overview](../architecture.md). Read when you write or change a pane package, or need what `@pane-ade/sdk` offers.
+
+## The pane SDK
+
+`@pane-ade/sdk` is a curated facade, not a barrel:
+
+```json
+"exports": {
+  ".": "./src/shared/index.ts",
+  "./client": "./src/client/index.ts",
+  "./server": "./src/server/index.ts"
+}
+```
+
+- **Shared**: `PaneManifest` (`id`, `version`, `contract`, pane definitions,
+  command declarations), `CONTRACT_VERSION`,
+  compatibility, `Storage`, `DisposableStore`, `FileHit`.
+- **Client**: `ClientManifest`, `ClientContext`, `PaneView`, command handlers,
+  search providers, `ResultKind`.
+- **Server**: `ServerManifest`, `ServerContext`, config declarations,
+  `PaneRuntime` (a pane package's process-side behavior for its panes), tRPC routers,
+  plain handler functions behind procedures (pane-owned request handlers
+  with zod input schemas), `PanePublisher` (server→client pushes),
+  and `ServerRoute` (a pane-owned HTTP content route).
+
+Excluded on purpose: the store object, the socket, the push table, the tRPC
+client, `createClientRuntime`, React runtime imports, `node:*`, `@pane-ade/db`, and
+services. A pane reads shell state through `useClientState`/`clientState`,
+subscribes with `subscribeClient`, and reaches the composed registry through
+`useClient()`; the runtime itself is supplied by the composition root.
+
+## Pane anatomy
+
+A pane package is one npm package with up to three ports:
+
+```text
+packages/panes/terminal/
+  package.json          # "./" -> shared, "./server" -> server, "./client" -> client
+  tsconfig.json         # shared + server, no DOM/JSX
+  tsconfig.client.json  # shared + client, DOM + JSX
+  src/shared/manifest.ts    # id, version, contract, panes, commands
+  src/server/manifest.ts    # ServerManifest: config, migrations, router, routes, activate
+  src/client/manifest.tsx   # ClientManifest: views, handlers, activate
+  src/server/           # services, migrations, handlers, runtime, routes
+  src/client/           # view components, stores, client helpers
+```
+
+- `shared/manifest.ts` declares the pane id, contract version, pane
+  definitions, and command metadata. Both sides read it.
+- `server/manifest.ts` is the `ServerManifest`: it spreads the shared
+  manifest and adds the process-side contributions — config section,
+  migrations, tRPC `router`, HTTP `routes`, `publishers`, `paneRuntimes`,
+  `onPaneClose`, and activation. Behaviour lives beside it in `server/`.
+- `client/manifest.tsx` is the `ClientManifest`: it spreads the shared
+  manifest and adds `views` keyed by the shared pane types, command handlers,
+  search providers, and activation. It uses `commandHandlers`
+  to avoid colliding with the shared `commands` metadata.
+
+A pane package's `index` files re-export its port's public surface: the
+manifest plus the shared params and helpers the port exposes. Config schemas
+stay beside the pane's server manifest declaration.
+
+Most panes have all three ports. `web` has two: `shared` + `client` only
+(`hasServer: false` in `composition`'s generated port table) — a sandboxed
+iframe needs no process side, so there is no `./server` export and nothing for
+`services.ts` to wire. The built-in views (`agents`, `workspaces`) live in the
+client app because they render kernel-owned state.
+
+A pane never imports another pane's package. It reaches a declared
+dependency through that pane's contract, as `@pane-ade/contracts/<id>` (see
+[Services and pane processes](./services.md#services-and-pane-processes)). `server`
+never reaches `client`; `client` never reaches `server`, `@pane-ade/db`, or
+`@pane-ade/server`. `shared` is contract only.

@@ -1,0 +1,35 @@
+{
+  "name": "@pane-ade/panes-editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/shared/index.ts",
+  "types": "./src/shared/index.ts",
+  "exports": {
+    ".": "./src/shared/index.ts",
+    "./client": "./src/client/index.tsx",
+    "./css-hooks": "./src/client/css-hooks.tsx"
+  },
+  "scripts": {
+    "typecheck": "bun check -p tsconfig.json && bun check -p tsconfig.client.json"
+  },
+  "dependencies": {
+    "@codemirror/language": "catalog:",
+    "@codemirror/search": "^6.5.0",
+    "@codemirror/state": "catalog:",
+    "@codemirror/view": "catalog:",
+    "@pane-ade/sdk": "workspace:*",
+    "@pane-ade/ui": "workspace:*",
+    "@replit/codemirror-indentation-markers": "^6.5.3",
+    "@replit/codemirror-vim": "^6.4.0",
+    "codemirror": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "react": "catalog:"
+  }
+}

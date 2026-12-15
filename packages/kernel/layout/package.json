@@ -1,0 +1,23 @@
+{
+  "name": "@pane-ade/layout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./migrations": "./src/migrations/index.ts"
+  },
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "@pane-ade/core": "workspace:*",
+    "@pane-ade/db": "workspace:*"
+  },
+  "devDependencies": {
+    "zod": "catalog:",
+    "kysely": "catalog:"
+  }
+}

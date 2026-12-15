@@ -1,0 +1,223 @@
+/* Spacing, muted text, hover and the mono font come from the theme's tokens, each with a fallback, so
+ * the pane follows any theme, light or dark, and still reads when a theme sets none. */
+
+[data-pane-ade-slot="jira-list-pane"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pane-ade-space, 4px) * 3);
+  padding: calc(var(--pane-ade-space, 4px) * 3);
+  box-sizing: border-box;
+  color: inherit;
+  /* The pane body clips overflow, so the list fills it and the results scroll inside. */
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+[data-pane-ade-slot="jira-form"] {
+  display: flex;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+}
+
+[data-pane-ade-slot="jira-form"] [data-pane-ade-slot="input"] {
+  flex: 1;
+  font-family: var(--pane-ade-mono-font, monospace);
+}
+
+/* The query menu takes the row's width; refresh sits at its end. */
+[data-pane-ade-slot="jira-toolbar"] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+}
+
+/* Matched by its label, not :first-child: an open menu puts a focus guard before the trigger, and a
+   trigger that shrank on open would take a release beside its label as a cancelled press. */
+[data-pane-ade-slot="jira-toolbar"]
+  > [data-pane-ade-slot="button"]:has(> [data-pane-ade-slot="jira-query-name"]) {
+  flex: 1;
+  min-width: 0;
+  /* Block-level flex so it stretches; the theme keeps its own gap and alignment. */
+  display: flex;
+}
+
+/* The name takes the spare width, so the arrow sits at the right end whatever a theme adds around
+   the button's content (the TUI theme's brackets). */
+[data-pane-ade-slot="jira-query-name"] {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="jira-count"] {
+  margin: 0;
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+
+/* The list's results, an issue's related issues and its attachments: tables whose rows open. */
+[data-pane-ade-slot="jira-rows"] {
+  width: 100%;
+  border-collapse: collapse;
+  color: inherit;
+}
+
+[data-pane-ade-slot="jira-rows"] th {
+  text-align: left;
+  font-weight: normal;
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+  padding: var(--pane-ade-space, 4px) calc(var(--pane-ade-space, 4px) * 2);
+  white-space: nowrap;
+}
+
+/* A long value (a type, a status) ends in an ellipsis, so the summary keeps the spare width. */
+[data-pane-ade-slot="jira-rows"] td {
+  padding: var(--pane-ade-space, 4px) calc(var(--pane-ade-space, 4px) * 2);
+  white-space: nowrap;
+  vertical-align: top;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The control in a row's `jira-row-open` cell stretches over the row, so a click anywhere on it
+   opens what the row names. */
+[data-pane-ade-slot="jira-rows"] tbody tr {
+  position: relative;
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="jira-rows"] tbody tr:hover {
+  background: var(--pane-ade-color-hover, color-mix(in srgb, currentColor 8%, transparent));
+}
+
+[data-pane-ade-slot="jira-row-open"] > :is([data-pane-ade-slot="list-item-button"], a)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+[data-pane-ade-slot="jira-row-open"] > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+[data-pane-ade-slot="jira-rows"] td[data-pane-ade-slot="jira-summary"] {
+  /* The summary takes the spare width, at least enough to read, and ends in an ellipsis. */
+  width: 100%;
+  max-width: 0;
+  min-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Once a column is dragged the table sets every width itself, so the summary drops its stretch. */
+[data-pane-ade-slot="jira-rows"][data-resized] td,
+[data-pane-ade-slot="jira-rows"][data-resized] th {
+  width: auto;
+  max-width: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-pane-ade-slot="jira-key"] {
+  font-family: var(--pane-ade-mono-font, monospace);
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="jira-status"],
+[data-pane-ade-slot="jira-assignee"] {
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="jira-issue"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pane-ade-space, 4px) * 3);
+  padding: calc(var(--pane-ade-space, 4px) * 3);
+  box-sizing: border-box;
+  color: inherit;
+  /* The pane body clips overflow, so the issue fills it and scrolls inside. */
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+[data-pane-ade-slot="jira-issue"] h2 {
+  margin: var(--pane-ade-space, 4px) 0 0;
+  font-size: 1.1rem;
+  color: inherit;
+}
+
+[data-pane-ade-slot="jira-meta"] {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--pane-ade-space, 4px) calc(var(--pane-ade-space, 4px) * 3);
+  margin: 0;
+}
+
+[data-pane-ade-slot="jira-meta"] div {
+  display: contents;
+}
+
+[data-pane-ade-slot="jira-meta"] dt {
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+
+[data-pane-ade-slot="jira-meta"] dd {
+  margin: 0;
+}
+
+[data-pane-ade-slot="jira-description"] {
+  overflow-wrap: anywhere;
+}
+
+[data-pane-ade-slot="jira-related"],
+[data-pane-ade-slot="jira-attachments"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+}
+
+[data-pane-ade-slot="jira-related"] h3,
+[data-pane-ade-slot="jira-attachments"] h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: inherit;
+}
+
+[data-pane-ade-slot="jira-attachment"] {
+  margin: 0;
+}
+
+[data-pane-ade-slot="jira-attachment"] img,
+[data-pane-ade-slot="jira-attachment"] video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* An image opens in the media viewer on click. */
+[data-pane-ade-slot="jira-media-link"] img {
+  cursor: zoom-in;
+}
+
+[data-pane-ade-slot="jira-attachment"] figcaption {
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+
+[data-pane-ade-slot="jira-empty"],
+[data-pane-ade-slot="jira-loading"] {
+  margin: 0;
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+
+[data-pane-ade-slot="jira-error"] {
+  margin: 0;
+  color: inherit;
+  text-decoration: underline wavy;
+}

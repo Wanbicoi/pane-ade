@@ -1,0 +1,39 @@
+{
+  "name": "@pane-ade/panes-git",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/shared/index.ts",
+  "types": "./src/shared/index.ts",
+  "exports": {
+    ".": "./src/shared/index.ts",
+    "./contract": "./src/shared/contract/index.ts",
+    "./conformance": "./src/conformance/index.ts",
+    "./client": "./src/client/index.tsx",
+    "./server": "./src/server/index.ts",
+    "./child": "./src/server/child.ts",
+    "./css-hooks": "./src/client/css-hooks.tsx"
+  },
+  "scripts": {
+    "typecheck": "bun check -p tsconfig.json && bun check -p tsconfig.client.json"
+  },
+  "dependencies": {
+    "@codemirror/language": "catalog:",
+    "@codemirror/merge": "^6.12.3",
+    "@codemirror/state": "catalog:",
+    "@codemirror/view": "catalog:",
+    "@pane-ade/sdk": "workspace:*",
+    "@pane-ade/ui": "workspace:*",
+    "codemirror": "catalog:",
+    "pathe": "catalog:",
+    "react-diff-view": "^3.3.3",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "react": "catalog:"
+  }
+}

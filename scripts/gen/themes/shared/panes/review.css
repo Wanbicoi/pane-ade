@@ -1,0 +1,129 @@
+/* review pane */
+
+[data-pane-ade-slot="review-section"] {
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="review-section-header"] {
+  min-height: var(--pane-ade-row-h);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  background: var(--pane-ade-color-surface);
+  color: var(--pane-ade-color-fg);
+}
+
+/* The file an explorer opened last: an accent marker on its sticky header. */
+[data-pane-ade-slot="review-section"][aria-current="true"]
+  > [data-pane-ade-slot="review-section-header"] {
+  background: color-mix(in srgb, var(--pane-ade-color-accent) 16%, var(--pane-ade-color-surface));
+  box-shadow: inset 2px 0 0 var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="review-status"] {
+  font-family: var(--pane-ade-mono-font);
+  font-weight: 700;
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="review-status"][data-status="added"],
+[data-pane-ade-slot="review-status"][data-status="untracked"] {
+  color: var(--pane-ade-color-success);
+}
+
+[data-pane-ade-slot="review-status"][data-status="deleted"],
+[data-pane-ade-slot="review-status"][data-status="conflict"] {
+  color: var(--pane-ade-color-danger);
+}
+
+/* A file's changed hunks: added and removed lines take the success and danger roles, and the
+ * words that changed inside a line take a stronger tint of the same role. */
+[data-pane-ade-slot="patch-diff"] {
+  background: var(--pane-ade-color-bg);
+  color: var(--pane-ade-color-fg);
+  font-family: var(--pane-ade-mono-font);
+  font-size: var(--pane-ade-editor-font-size);
+  line-height: 1.55;
+}
+
+[data-pane-ade-slot="patch-diff"] .diff-gutter {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="patch-diff"] .diff-gutter-insert,
+[data-pane-ade-slot="patch-diff"] .diff-code-insert {
+  background: color-mix(in srgb, var(--pane-ade-color-success) 16%, transparent);
+}
+
+[data-pane-ade-slot="patch-diff"] .diff-gutter-delete,
+[data-pane-ade-slot="patch-diff"] .diff-code-delete {
+  background: color-mix(in srgb, var(--pane-ade-color-danger) 16%, transparent);
+}
+
+[data-pane-ade-slot="patch-diff"] .diff-gutter-insert {
+  background: color-mix(in srgb, var(--pane-ade-color-success) 26%, transparent);
+}
+
+[data-pane-ade-slot="patch-diff"] .diff-gutter-delete {
+  background: color-mix(in srgb, var(--pane-ade-color-danger) 26%, transparent);
+}
+
+[data-pane-ade-slot="patch-diff"] .diff-code-insert .diff-code-edit {
+  background: color-mix(in srgb, var(--pane-ade-color-success) 38%, transparent);
+}
+
+[data-pane-ade-slot="patch-diff"] .diff-code-delete .diff-code-edit {
+  background: color-mix(in srgb, var(--pane-ade-color-danger) 38%, transparent);
+}
+
+/* The row where lines between two hunks are hidden. */
+[data-pane-ade-slot="patch-diff"] .diff-decoration {
+  background: color-mix(in srgb, var(--pane-ade-color-fg) 6%, transparent);
+}
+
+[data-pane-ade-slot="patch-token"][data-token="comment"] {
+  color: var(--pane-ade-syntax-comment);
+  font-style: italic;
+}
+
+[data-pane-ade-slot="patch-token"][data-token="keyword"] {
+  color: var(--pane-ade-syntax-keyword);
+}
+
+[data-pane-ade-slot="patch-token"][data-token="string"] {
+  color: var(--pane-ade-syntax-string);
+}
+
+[data-pane-ade-slot="patch-token"][data-token="number"] {
+  color: var(--pane-ade-syntax-number);
+}
+
+[data-pane-ade-slot="patch-token"][data-token="type"],
+[data-pane-ade-slot="patch-token"][data-token="tag"] {
+  color: var(--pane-ade-syntax-type);
+}
+
+[data-pane-ade-slot="patch-token"][data-token="function"] {
+  color: var(--pane-ade-syntax-function);
+}
+
+[data-pane-ade-slot="patch-token"][data-token="property"] {
+  color: var(--pane-ade-syntax-property);
+}
+
+[data-pane-ade-slot="patch-token"][data-token="punctuation"],
+[data-pane-ade-slot="patch-token"][data-token="meta"] {
+  color: var(--pane-ade-syntax-punctuation);
+}
+
+[data-pane-ade-slot="patch-expand"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  color: var(--pane-ade-color-fg-muted);
+}
+
+/* A folded, loading or too-large section shows its hint inside the column. */
+[data-pane-ade-slot="review-section"] > [data-pane-ade-slot="empty-hint"] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pane-ade-space) * 2);
+  margin: 0;
+  padding: var(--pane-ade-space-page);
+}

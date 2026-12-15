@@ -1,0 +1,261 @@
+{
+  "terminal": { "gpuAcceleration": true },
+  "dev": { "eval": false },
+  "ui": {
+    "themes": [
+      { "name": "rose-pine-dawn", "css": "./themes/tui/rose-pine-dawn.css", "scheme": "light" },
+      { "name": "rose-pine", "css": "./themes/tui/rose-pine.css", "scheme": "dark" },
+      { "name": "monokai-pro", "css": "./themes/tui/monokai-pro.css", "scheme": "dark" },
+      {
+        "name": "monokai-pro-classic",
+        "css": "./themes/tui/monokai-pro-classic.css",
+        "scheme": "dark"
+      },
+      {
+        "name": "monokai-pro-octagon",
+        "css": "./themes/tui/monokai-pro-octagon.css",
+        "scheme": "dark"
+      },
+      {
+        "name": "monokai-pro-machine",
+        "css": "./themes/tui/monokai-pro-machine.css",
+        "scheme": "dark"
+      },
+      {
+        "name": "monokai-pro-ristretto",
+        "css": "./themes/tui/monokai-pro-ristretto.css",
+        "scheme": "dark"
+      },
+      {
+        "name": "monokai-pro-spectrum",
+        "css": "./themes/tui/monokai-pro-spectrum.css",
+        "scheme": "dark"
+      },
+      { "name": "catppuccin-latte", "css": "./themes/tui/catppuccin-latte.css", "scheme": "light" },
+      {
+        "name": "catppuccin-frappe",
+        "css": "./themes/tui/catppuccin-frappe.css",
+        "scheme": "dark"
+      },
+      {
+        "name": "catppuccin-macchiato",
+        "css": "./themes/tui/catppuccin-macchiato.css",
+        "scheme": "dark"
+      },
+      { "name": "catppuccin-mocha", "css": "./themes/tui/catppuccin-mocha.css", "scheme": "dark" },
+      {
+        "name": "minimal-light",
+        "css": "./themes/minimal/shadcn-neutral-light.css",
+        "scheme": "light"
+      },
+      {
+        "name": "minimal-dark",
+        "css": "./themes/minimal/shadcn-neutral-dark.css",
+        "scheme": "dark"
+      }
+    ],
+    "colorScheme": "system",
+    "defaultLight": "rose-pine-dawn",
+    "defaultDark": "rose-pine"
+  },
+  "userCommands": [
+    {
+      "id": "user.claude",
+      "title": "New Claude terminal",
+      "command": "pane.newTerminal",
+      "args": { "argv": ["claude"], "title": "claude" },
+      "keywords": ["agent", "ai"]
+    },
+    {
+      "id": "user.codex",
+      "title": "New Codex chat",
+      "command": "pane.newAcp",
+      "args": { "agent": "codex", "options": { "effort": "high" } },
+      "keywords": ["agent", "ai", "acp", "openai"]
+    },
+    {
+      "id": "user.opencode",
+      "title": "New opencode chat",
+      "command": "pane.newAcp",
+      "args": { "backend": { "command": "opencode", "args": ["acp"] } },
+      "keywords": ["agent", "ai", "acp"]
+    }
+  ],
+  "links": {
+    "activation": "click",
+    "patterns": [
+      {
+        "pattern": "\\[[^\\]]*\\]\\((https?://[^\\s)]+)\\)",
+        "panes": ["terminal", "editor", "markdown", "acp"],
+        "command": "web.openExternal",
+        "args": {
+          "url": "$text"
+        }
+      },
+      {
+        "pattern": "https?://[^\\s<>\"'\\x60]+(?<![.,;:!?)\\]}'\"])",
+        "panes": ["terminal", "editor", "markdown", "acp"],
+        "command": "web.openExternal",
+        "args": {
+          "url": "$text"
+        }
+      },
+      {
+        "pattern": "(?<![\\w./:@~-])(?:\\.{1,2}/|/)?(?:[\\w.@+-]+/)*[\\w@+-][\\w.@+-]*\\.html?(?![\\w/@-]|\\.\\w)",
+        "panes": ["terminal", "editor", "markdown", "acp"],
+        "command": "web.openFile",
+        "args": {
+          "text": "$text"
+        },
+        "placement": "tab"
+      },
+      {
+        "pattern": "(?<![\\w./:@~-])(?:(?:\\.{1,2}|~)/|/)?(?:[\\w.@+-]+/)+(?![\\w.@+-])",
+        "panes": ["terminal", "editor", "markdown", "acp"],
+        "command": "explorer.open",
+        "args": {
+          "cwd": "$text"
+        }
+      },
+      {
+        "pattern": "(?<![\\w./:@~-])(?:(?:\\.{1,2}|~)(?:/[\\w.@+-]+)+|(?:/[\\w.@+-]+){2,}|(?:[\\w.@+-]+/)+[\\w@+-][\\w.@+-]*\\.[A-Za-z]\\w*|[\\w@+-][\\w.@+-]*\\.[A-Za-z]\\w*(?=:\\d))(?::\\d+){0,2}(?<![.,;:])",
+        "panes": ["terminal", "editor", "markdown", "acp"],
+        "command": "editor.openLink",
+        "args": {
+          "text": "$text"
+        },
+        "placement": "tab"
+      },
+      {
+        "pattern": "\\b[A-Z]{3,4}-\\d+\\b",
+        "panes": ["terminal", "editor", "markdown", "acp"],
+        "command": "web.openExternal",
+        "args": {
+          "url": "https://example.atlassian.net/browse/$text"
+        }
+      },
+      {
+        "pattern": "\\b(?:AG|GN|PD|PJ|RC|TS)-\\d{2}\\b",
+        "panes": ["terminal", "editor", "markdown", "acp"],
+        "command": "search.open",
+        "args": {
+          "query": "$text",
+          "scope": "text"
+        }
+      },
+      {
+        "pattern": "(?<=@(?:unit|call)\\s+)[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)+",
+        "panes": ["terminal", "editor", "markdown", "acp"],
+        "command": "search.open",
+        "args": {
+          "query": "$text",
+          "scope": "text"
+        }
+      }
+    ]
+  },
+  "hosts": {
+    "devbox": { "type": "ssh", "destination": "me@devbox.example.com" }
+  },
+  "workspace": {
+    "recentLimit": 20,
+    "defaultHost": "local"
+  },
+  "files": {
+    "maxBytes": 10485760
+  },
+  "layout": {
+    "paneHeader": {
+      "chromeButtons": "always-visible",
+      "paneButtons": "always-visible"
+    },
+    "dock": [
+      {
+        "side": "top",
+        "panes": [
+          {
+            "type": "bar",
+            "config": {
+              "left": [{ "widget": "builtin.workspaces" }],
+              "center": [{ "widget": "agents.dots" }],
+              "right": [
+                { "command": "search.open", "icon": "search" },
+                {
+                  "icon": "plus",
+                  "menu": [
+                    { "command": "pane.newTerminal", "label": "terminal", "icon": "monitor" },
+                    {
+                      "command": "pane.new",
+                      "label": "terminal (tab)",
+                      "icon": "monitor",
+                      "args": { "type": "terminal", "placement": "tab" }
+                    },
+                    { "command": "user.claude", "label": "claude", "icon": "bot" },
+                    { "command": "pane.newAcp", "label": "claude (acp)", "icon": "message-square" },
+                    { "command": "user.codex", "label": "codex (acp)", "icon": "message-square" },
+                    { "command": "user.opencode", "label": "opencode (acp)", "icon": "bot" },
+                    { "command": "pane.newEditor", "label": "editor", "icon": "file-code" },
+                    {
+                      "command": "pane.newAgents",
+                      "label": "agents",
+                      "icon": "users",
+                      "separatorBefore": true
+                    },
+                    { "command": "pane.newList", "label": "terminal panes", "icon": "list" },
+                    { "command": "pane.newWeb", "label": "web", "icon": "globe" },
+                    { "command": "pane.newExplorer", "label": "explorer", "icon": "files" },
+                    { "command": "pane.newTasks", "label": "tasks", "icon": "list-checks" },
+                    { "command": "pane.newNavigator", "label": "navigator", "icon": "git-branch" },
+                    {
+                      "command": "pane.newWorkspaces",
+                      "label": "workspaces",
+                      "icon": "folder-tree"
+                    },
+                    { "command": "pane.newDoctor", "label": "doctor", "icon": "stethoscope" }
+                  ]
+                },
+                { "command": "layout.arrange", "icon": "layout-dashboard" },
+                { "command": "stack.toggleSingleTab", "icon": "panel-top" },
+                { "command": "dock.toggleCollapse", "icon": "panel-left-close" },
+                { "command": "layout.reset", "icon": "rotate-ccw" },
+                { "command": "navigator.back", "icon": "arrow-left" },
+                { "command": "navigator.forward", "icon": "arrow-right" }
+              ]
+            }
+          }
+        ]
+      },
+      { "side": "left", "split": "vertical", "panes": ["workspaces", "agents"] },
+      {
+        "side": "right",
+        "panes": ["explorer", "navigator"]
+      }
+    ],
+    "stack": {
+      "header": "top",
+      "showSingleTab": false,
+      "keepMounted": 5,
+      "keepMountedMinutes": 10
+    }
+  },
+  "search": {
+    "openPlacement": "tab",
+    "ignore": [".git/", "node_modules/", "dist/", "*.pdf", "!docs/*.pdf"],
+    "limit": 50,
+    "hidden": []
+  },
+  "explorer": {
+    "ignore": [".git/", "node_modules/", "**/*.snap", "!keep.snap", "dist/"],
+    "hidden": [],
+    "fetchSeconds": 60,
+    "changesPollSeconds": 5
+  },
+  "navigator": {
+    "maxStops": 500
+  },
+  "logging": {
+    "level": "info",
+    "namespaces": { "http": "warn" },
+    "maxBytes": 5242880
+  }
+}

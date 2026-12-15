@@ -1,0 +1,30 @@
+/* the bar is the field, so it takes the input's monochrome focus border */
+[data-pane-ade-slot="search-bar"]:focus-within {
+  border-bottom-color: var(--pane-ade-color-fg-muted);
+}
+
+/* the input is the bar itself: no fill or ring of its own inside it */
+[data-pane-ade-slot="search-bar"] [data-pane-ade-slot="input"],
+[data-pane-ade-slot="search-bar"] [data-pane-ade-slot="input"]:focus {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* inset the rows so their radius shows */
+[data-pane-ade-slot="search-results"] {
+  padding: var(--pane-ade-space);
+}
+
+[data-pane-ade-slot="search-title"] {
+  font-weight: 500;
+}
+
+[data-pane-ade-slot="search-scope"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  border-radius: var(--minimal-pill);
+}
+
+[data-pane-ade-slot="search-scope"][aria-current="true"] {
+  color: var(--pane-ade-color-fg);
+  font-weight: 500;
+}

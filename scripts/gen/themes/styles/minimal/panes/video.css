@@ -1,0 +1,4 @@
+/* the player is content on the page: a hairline marks its edge */
+[data-pane-ade-slot="media-stage"][data-video="true"] > [data-pane-ade-slot="media"] {
+  outline: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+}

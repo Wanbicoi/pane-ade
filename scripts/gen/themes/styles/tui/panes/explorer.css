@@ -1,0 +1,70 @@
+[data-pane-ade-slot="explorer-row"]:hover {
+  background: var(--pane-ade-color-border);
+}
+
+/* a file-type icon (an SVG, no data-icon) sits a little smaller than a glyph, so the
+ * name reads first */
+[data-pane-ade-slot="explorer-row"] [data-pane-ade-slot="icon"]:not([data-icon]) {
+  width: 14px;
+  height: 14px;
+}
+
+/* a place the navigator just restored: the explorer row and the editor line fade out */
+[data-pane-ade-slot="explorer-row"][data-restored="true"],
+[data-pane-ade-slot="editor-restored-line"] {
+  background: color-mix(in srgb, var(--pane-ade-color-accent) 30%, transparent);
+}
+
+@keyframes pane-ade-restored {
+  from {
+    background: color-mix(in srgb, var(--pane-ade-color-accent) 65%, transparent);
+  }
+
+  to {
+    background: color-mix(in srgb, var(--pane-ade-color-accent) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-pane-ade-slot="explorer-row"][data-restored="true"],
+  [data-pane-ade-slot="editor-restored-line"] {
+    animation: pane-ade-restored 1.5s ease-out;
+  }
+}
+
+[data-pane-ade-slot="explorer-row"] [data-action="collapse-level"] {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  color: var(--pane-ade-color-fg-muted);
+  opacity: 0.45;
+}
+
+[data-pane-ade-slot="explorer-row"]:hover [data-action="collapse-level"],
+[data-pane-ade-slot="explorer-row"]:focus-within [data-action="collapse-level"] {
+  opacity: 1;
+}
+
+[data-pane-ade-slot="explorer-sync"] {
+  gap: 0.5ch;
+  color: var(--pane-ade-color-fg-muted);
+  font-size: var(--pane-ade-ui-font-size);
+  white-space: nowrap;
+}
+
+[data-pane-ade-slot="explorer-sync"][data-state="warning"],
+[data-pane-ade-slot="explorer-sync"][data-state="error"] {
+  color: var(--pane-ade-hue-red);
+}
+
+[data-pane-ade-slot="explorer-state"],
+[data-pane-ade-slot="explorer-range"],
+[data-pane-ade-slot="diff-note"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-size: var(--pane-ade-ui-font-size);
+}
+
+[data-pane-ade-slot="explorer-change"] {
+  color: var(--pane-ade-hue-yellow);
+  font-weight: 700;
+}

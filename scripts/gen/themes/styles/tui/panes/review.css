@@ -1,0 +1,19 @@
+[data-pane-ade-slot="review-status"] {
+  color: var(--pane-ade-hue-yellow);
+  font-weight: 700;
+}
+
+[data-pane-ade-slot="review-status"][data-status="added"],
+[data-pane-ade-slot="review-status"][data-status="untracked"] {
+  color: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="review-status"][data-status="deleted"],
+[data-pane-ade-slot="review-status"][data-status="conflict"] {
+  color: var(--pane-ade-hue-red);
+}
+
+[data-pane-ade-slot="review-section-header"] {
+  background: var(--pane-ade-color-raised);
+  color: var(--pane-ade-color-fg);
+}

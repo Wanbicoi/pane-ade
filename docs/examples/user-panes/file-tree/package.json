@@ -1,0 +1,21 @@
+{
+  "name": "pane-ade-pane-file-tree",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "pane-ade": {
+    "id": "file-tree",
+    "slot": "explorer",
+    "contract": 3,
+    "css": "./file-tree.css",
+    "capabilities": [
+      "fs.read",
+      "fs.watch"
+    ]
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/react": "^19.2.0",
+    "react": "^19.2.0"
+  }
+}

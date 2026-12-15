@@ -1,0 +1,178 @@
+[data-pane-ade-slot="button"] {
+  min-height: var(--pane-ade-row-h);
+  padding-block: 0;
+  font-weight: 500;
+}
+
+[data-pane-ade-slot="button"][data-size="xs"] {
+  min-height: calc(var(--pane-ade-row-h) - var(--pane-ade-space) * 2);
+  padding-block: 0;
+}
+
+/* focus is a soft ring instead of an outline */
+[data-pane-ade-slot="button"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
+}
+
+[data-pane-ade-slot="button"][data-variant="default"],
+[data-pane-ade-slot="button"][data-variant="secondary"],
+[data-pane-ade-slot="button"][data-variant="outline"] {
+  background: var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="button"][data-variant="default"]:hover:not(:disabled, [data-disabled]),
+[data-pane-ade-slot="button"][data-variant="secondary"]:hover:not(:disabled, [data-disabled]),
+[data-pane-ade-slot="button"][data-variant="outline"]:hover:not(:disabled, [data-disabled]) {
+  background: color-mix(in srgb, var(--pane-ade-color-fg) 5%, var(--pane-ade-color-surface));
+}
+
+[data-pane-ade-slot="button"][data-variant="primary"] {
+  font-weight: 500;
+}
+
+[data-pane-ade-slot="button"][data-variant="destructive"] {
+  background: transparent;
+  border-color: transparent;
+}
+
+[data-pane-ade-slot="button"][data-variant="destructive"]:hover:not(:disabled, [data-disabled]) {
+  background: color-mix(in srgb, var(--pane-ade-color-danger) 12%, transparent);
+}
+
+[data-pane-ade-slot="button"][data-size="xs"] {
+  min-height: calc(var(--pane-ade-row-h) - var(--pane-ade-space));
+}
+
+[data-pane-ade-slot="button"][data-size="icon"] {
+  min-width: var(--pane-ade-row-h);
+  padding: 0;
+}
+
+/* inside a list row, a trailing action fits the row's content, so the row keeps its height */
+[data-pane-ade-slot="list-item"] > [data-pane-ade-slot="button"][data-size="icon"] {
+  min-width: calc(var(--pane-ade-row-h) - var(--pane-ade-space) * 2);
+  min-height: calc(var(--pane-ade-row-h) - var(--pane-ade-space) * 2);
+}
+
+[data-pane-ade-slot="button"][aria-pressed="true"],
+[data-pane-ade-slot="button"][aria-pressed="true"] {
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="menu-item"][data-checked] > [data-pane-ade-slot="menu-item-icon"] {
+  color: var(--pane-ade-color-fg);
+}
+
+/* a smaller radius than the token, which would round a 16px box into a circle */
+[data-pane-ade-slot="checkbox"] {
+  border-radius: calc(var(--pane-ade-radius) - 2px);
+  background: var(--pane-ade-color-surface);
+}
+
+/* the surface above would win over the shared states too, so they are set here again */
+[data-pane-ade-slot="checkbox"][data-checked] {
+  background: var(--pane-ade-color-accent);
+}
+
+[data-pane-ade-slot="checkbox"][data-indeterminate] {
+  background:
+    linear-gradient(var(--pane-ade-color-accent), var(--pane-ade-color-accent)) center / 60% 2px
+    no-repeat var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="checkbox"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
+}
+
+/* checked keeps the shared inset ring, drawn in the box's own fill */
+[data-pane-ade-slot="checkbox"][data-checked] {
+  box-shadow: inset 0 0 0 2px var(--pane-ade-color-surface);
+}
+
+/* a text field shows focus on every focus, so this replaces the shared :focus rule */
+[data-pane-ade-slot="input"] {
+  min-height: var(--pane-ade-row-h);
+  background: var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="input"]:focus {
+  border-color: var(--pane-ade-color-fg-muted);
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
+}
+
+[data-pane-ade-slot="badge"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  border-radius: var(--minimal-pill);
+  background: color-mix(in srgb, var(--pane-ade-color-fg) 8%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+[data-pane-ade-slot="badge"][data-variant="muted"] {
+  background: transparent;
+}
+
+[data-pane-ade-slot="badge"][data-variant="primary"] {
+  background: color-mix(in srgb, var(--pane-ade-color-accent) 12%, transparent);
+}
+
+[data-pane-ade-slot="badge"][data-variant="success"] {
+  background: color-mix(in srgb, var(--pane-ade-color-success) 12%, transparent);
+}
+
+[data-pane-ade-slot="badge"][data-variant="warning"] {
+  background: color-mix(in srgb, var(--pane-ade-color-warning) 12%, transparent);
+}
+
+[data-pane-ade-slot="badge"][data-variant="danger"] {
+  background: color-mix(in srgb, var(--pane-ade-color-danger) 12%, transparent);
+}
+
+[data-pane-ade-slot="card-header"],
+[data-pane-ade-slot="pane-body"]
+  > [data-pane-ade-slot="card"]
+  > [data-pane-ade-slot="card-header"] {
+  font-weight: 500;
+}
+
+/* the current row is a grey step, no accent bar */
+[data-pane-ade-slot="list-item"][aria-current="true"],
+[data-pane-ade-slot="list-item"][aria-selected="true"] {
+  box-shadow: none;
+  color: var(--pane-ade-color-fg);
+}
+
+/* rows sit in clipped lists, so the ring is drawn inside */
+[data-pane-ade-slot="list-item-button"]:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
+}
+
+[data-pane-ade-slot="notification"] {
+  border-left: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+}
+
+/* the severity shows on the icon only; the frame stays a hairline */
+[data-pane-ade-slot="notification"][data-severity="error"],
+[data-pane-ade-slot="notification"][data-severity="warning"],
+[data-pane-ade-slot="notification"][data-severity="success"] {
+  border-left-color: var(--pane-ade-color-border);
+}
+
+[data-pane-ade-slot="notification-message"] {
+  font-weight: 500;
+}
+
+[data-pane-ade-slot="notification-details"]:focus-visible,
+[data-pane-ade-slot="notification-action"]:focus-visible,
+[data-pane-ade-slot="notification-dismiss"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
+}
+
+[data-pane-ade-slot="notification-action"] {
+  font-weight: 500;
+}

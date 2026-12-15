@@ -1,0 +1,9 @@
+/* the ring sits inside the row, so its neighbours do not clip it */
+[data-pane-ade-slot="navigator-row"]:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
+}
+
+[data-pane-ade-slot="navigator-row"][aria-current] {
+  font-weight: 500;
+}

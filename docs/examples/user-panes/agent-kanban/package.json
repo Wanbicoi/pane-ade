@@ -1,0 +1,20 @@
+{
+  "name": "pane-ade-pane-agent-kanban",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "pane-ade": {
+    "id": "agent-kanban",
+    "contract": 3,
+    "requires": [
+      "agents"
+    ],
+    "css": "./agent-kanban.css",
+    "capabilities": []
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/react": "^19.2.0",
+    "react": "^19.2.0"
+  }
+}

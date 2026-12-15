@@ -1,0 +1,104 @@
+/* agents pane: one row per agent, optionally grouped by workspace */
+
+[data-pane-ade-slot="count"] {
+  color: var(--pane-ade-color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-pane-ade-slot="agents-group"] + [data-pane-ade-slot="agents-group"] {
+  margin-top: calc(var(--pane-ade-space) * 3);
+}
+
+[data-pane-ade-slot="agents-group-title"] {
+  margin: 0;
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
+  color: var(--pane-ade-color-fg-muted);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+/* an agent that waits on the user or failed keeps a marker on its row edge */
+[data-pane-ade-slot="list-item"][data-state="blocked"] {
+  box-shadow: inset 2px 0 0 var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="list-item"][data-state="error"] {
+  box-shadow: inset 2px 0 0 var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="list-item-button"] > [data-pane-ade-slot="state-icon"] {
+  width: var(--pane-ade-icon-size);
+  height: var(--pane-ade-icon-size);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="idle"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="working"],
+[data-pane-ade-slot="state-icon"][data-state="partial"] {
+  color: var(--pane-ade-color-info);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="blocked"] {
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="done"] {
+  color: var(--pane-ade-color-success);
+}
+
+[data-pane-ade-slot="state-icon"][data-state="error"] {
+  color: var(--pane-ade-color-danger);
+}
+
+[data-pane-ade-slot="agent-title"] {
+  color: var(--pane-ade-color-fg);
+}
+
+[data-pane-ade-slot="list-item"][data-state="done"] [data-pane-ade-slot="agent-title"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="agents-error"] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pane-ade-space) * 2);
+  margin: calc(var(--pane-ade-space) * 2);
+  padding: calc(var(--pane-ade-space) * 2);
+  border-radius: var(--pane-ade-radius);
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-danger) var(--pane-ade-tint-status),
+    transparent
+  );
+}
+
+[data-pane-ade-slot="agents-error"] > [data-pane-ade-slot="error-message"] {
+  margin: 0;
+  color: var(--pane-ade-color-danger);
+}
+
+/* the agents.dots bar widget: one state icon per agent pane, coloured by its state icon rules */
+[data-pane-ade-slot="agent-dots"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pane-ade-space);
+}
+
+[data-pane-ade-slot="agent-dot"] {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pane-ade-radius);
+  background: transparent;
+  color: var(--pane-ade-color-fg);
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="agent-dot"][aria-current="true"],
+[data-pane-ade-slot="agent-dot"]:focus-visible {
+  outline: var(--pane-ade-border-w) solid var(--pane-ade-color-fg);
+  outline-offset: 2px;
+}

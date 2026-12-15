@@ -1,0 +1,81 @@
+/* editor pane; also paints empty-hint, editor-path and the open form that the
+ * diff, review, markdown, image and video panes reuse */
+
+[data-pane-ade-slot="empty-hint"] {
+  margin: 0;
+  padding: var(--pane-ade-space-page);
+  color: var(--pane-ade-color-fg-muted);
+  text-align: center;
+}
+
+[data-pane-ade-slot="card-body"] > [data-pane-ade-slot="empty-hint"] {
+  margin: 0;
+  padding: var(--pane-ade-space-page);
+}
+
+/* index.css gives the open form no layout, and the field should take the row. */
+[data-pane-ade-slot="file-open-form"] {
+  gap: calc(var(--pane-ade-space) * 2);
+  padding: calc(var(--pane-ade-space) * 2);
+}
+
+/* index.css hides the label with the older clip; clip-path is its current form. */
+[data-pane-ade-slot="visually-hidden"] {
+  clip-path: inset(50%);
+}
+
+[data-pane-ade-slot="editor-host"] {
+  background: var(--pane-ade-color-bg);
+}
+
+[data-pane-ade-slot="editor-path"] {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pane-ade-color-fg);
+  font-family: var(--pane-ade-mono-font);
+}
+
+[data-pane-ade-slot="editor-loading"] {
+  margin: 0;
+  padding: calc(var(--pane-ade-space) * 2);
+  color: var(--pane-ade-color-fg-muted);
+}
+
+[data-pane-ade-slot="changed-on-disk"] {
+  flex-wrap: wrap;
+  gap: calc(var(--pane-ade-space) * 2);
+  min-height: var(--pane-ade-row-h);
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-warning);
+  background: color-mix(
+    in srgb,
+    var(--pane-ade-color-warning) var(--pane-ade-tint-status),
+    transparent
+  );
+  color: var(--pane-ade-color-warning);
+}
+
+[data-pane-ade-slot="changed-on-disk"] [data-pane-ade-slot="button"] {
+  color: var(--pane-ade-color-fg);
+}
+
+/* The mark starts strong and fades over the ~1.5s the slot stays on the line. */
+[data-pane-ade-slot="editor-restored-line"] {
+  background: var(--pane-ade-color-active);
+}
+
+@keyframes pane-ade-restored-line {
+  from {
+    background: color-mix(in srgb, var(--pane-ade-color-accent) 40%, transparent);
+  }
+
+  to {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-pane-ade-slot="editor-restored-line"] {
+    animation: pane-ade-restored-line 1.5s ease-out forwards;
+  }
+}
