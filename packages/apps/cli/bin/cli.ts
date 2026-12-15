@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { loadPaneAdeConfig, writeStarterConfig } from "@pane-ade/composition/server";
 import { errorMessage, PaneAdeError, VERSION } from "@pane-ade/core";
@@ -7,6 +8,7 @@ import { CTL_HELP, runCtl } from "./ctl.ts";
 import { runDaemon } from "./daemon.ts";
 import { runMarket } from "./market.ts";
 import { checkContract, ejectPane, listPanePackages, newPanePackage } from "./panes.ts";
+import { exportThemes } from "./themes.ts";
 
 const HELP = `pane-ade — personal agentic development environment
 
@@ -15,6 +17,7 @@ Usage:
   pane-ade user-panes                     list built-in and user panes
   pane-ade new <id> [--slot <built-in>]   scaffold a user pane (--slot replaces a built-in)
   pane-ade eject <built-in>               copy a built-in's source into the config folder as a reference
+  pane-ade themes export <dir>            copy the built-in themes into <dir> as css files (existing files are kept)
   pane-ade check-contract <pane-id>    run the built-in contract's conformance suite against a user pane
   pane-ade ctl procedures|call ...        call any procedure of a running server (pane-ade ctl help)
   pane-ade eval <code|->                  run a script in an open browser tab, with the UI SDK in scope (needs dev.eval)
@@ -160,6 +163,15 @@ async function runSubcommand(
       if (!argument) throw new PaneAdeError("usage: pane-ade eject <built-in>");
       ejectPane(argument, common);
       return;
+    case "themes": {
+      const destination = flags.positionals[2];
+      if (argument !== "export" || !destination)
+        throw new PaneAdeError("usage: pane-ade themes export <dir>");
+      const { written, kept } = exportThemes(destination);
+      console.log(`wrote ${written.length} theme(s) to ${resolve(destination)}`);
+      if (kept.length > 0) console.log(`kept ${kept.length} existing file(s)`);
+      return;
+    }
     default:
       throw new PaneAdeError(`unknown command "${command}"\n\n${HELP}`);
   }

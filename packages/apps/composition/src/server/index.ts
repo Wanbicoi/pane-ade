@@ -1,4 +1,4 @@
-export { writeStarterConfig } from "@pane-ade/config";
+export { BUNDLED_THEMES, writeStarterConfig } from "@pane-ade/config";
 export { type Composition, createComposition } from "./composition.ts";
 export * from "./config/index.ts";
 export {

@@ -13,6 +13,7 @@ import {
   type WorkspaceRead,
 } from "./workspace-config.ts";
 
+export { BUNDLED_THEMES } from "./bundled-themes.gen.ts";
 export { readCustomCss, themeReport } from "./custom-css.ts";
 export { writeStarterConfig } from "./starter.ts";
 
