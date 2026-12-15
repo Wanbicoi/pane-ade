@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  # Trusted Publishing: npm exchanges this OIDC identity for a short-lived publish credential.
+  id-token: write
 
 jobs:
   release:
@@ -31,18 +33,26 @@ jobs:
         run: sha256sum pane-ade-* > SHA256SUMS && cat SHA256SUMS
       - name: Lay out the npm packages (launcher and one package per platform)
         run: bun scripts/release/npm-packages.ts
-      - name: Publish the npm packages, platform packages first
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish the npm packages with Trusted Publishing (OIDC, no token)
         run: |
+          # Trusted Publishing needs npm 11.5.1 or later.
+          npm install -g npm@^11.5.1
           # A pre-release (0.1.0-beta.1) goes to its own dist-tag, so `latest` keeps the last stable version.
           version=$(node -p "require('./dist/npm/pane-ade/package.json').version")
           case "$version" in
             *-*) tag=beta ;;
             *) tag=latest ;;
           esac
-          for dir in dist/npm/cli-*; do npm publish "$dir" --access public --tag "$tag"; done
-          npm publish dist/npm/pane-ade --access public --tag "$tag"
+          # Platform packages first, then the launcher that depends on them.
+          for dir in dist/npm/cli-* dist/npm/pane-ade; do
+            name=$(node -p "require('./$dir/package.json').name")
+            # A re-run of the tag must not fail on versions already published.
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "skip $name@$version (already published)"
+              continue
+            fi
+            npm publish "$dir" --access public --tag "$tag"
+          done
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
