@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Inspect this chat
 
-The **target** is always the pane you run in (`PANE_ADE_PANE_ID`). Spawn a fresh agent in a new inner tab of it, hand it this chat's evidence, and have it do the **task** the user gave when invoking the skill (for example find a UI bug, review the chat, or summarize it). The task is the skill's argument; if none was given, ask once before anything else. Drive pane-ade through `pane-ade-ctl`; read it first if you have not. Work from what pane-ade holds, which is the same for every agent; an agent's own history files are an extra.
+The **target** is always the pane you run in (`PANE_ADE_PANE_ID`). Spawn a fresh agent in a new inner tab of it, hand it this chat's evidence, and have it do the **task** the user gave when invoking the skill (for example find a UI bug, review the chat, or summarize it). The task is the skill's argument; if none was given, ask once before anything else. Drive pane-ade through `pane-ade ctl`; read the `pane-ade` skill first if you have not. Work from what pane-ade holds, which is the same for every agent; an agent's own history files are an extra.
 
 ## Pin this pane
 
