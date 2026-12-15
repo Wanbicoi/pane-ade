@@ -63,7 +63,8 @@ for (const { os, cpu } of TARGETS) {
         description: `pane-ade binary for ${os}-${cpu}`,
         license,
         repository,
-        os: [os],
+        // npm matches `os` against Node's process.platform, which names Windows "win32".
+        os: [os === "windows" ? "win32" : os],
         cpu: [cpu],
         files: ["bin"],
       },
