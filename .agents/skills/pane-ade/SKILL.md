@@ -10,6 +10,14 @@ pane-ade is a local server with a browser UI: panes (terminal, editor, explorer,
 
 If `pane-ade` is not on the `PATH`, stop and tell the user to install it. The install steps are in the pane-ade repo at `docs/install.md`.
 
+## Check whether you run inside pane-ade
+
+1. Run `env | grep '^PANE_ADE'` (on Windows PowerShell: `Get-ChildItem env: | Where-Object Name -like 'PANE_ADE*'`). Done when you know which case below applies.
+
+- `PANE_ADE=1` and `PANE_ADE_PANE_ID` are set: you run in a pane-ade pane. `PANE_ADE_PANE_ID` is your own pane; never close it.
+- `PANE_ADE_PORT` is set but `PANE_ADE=1` is not: the server is reachable from this shell, but you are not in a pane. Pass `--url http://127.0.0.1:$PANE_ADE_PORT`.
+- No `PANE_ADE*` variable is set: you are outside pane-ade. Pass `--url http://host:port` for the server, or ask the user for it.
+
 ## Locate and inspect
 
 - `pane-ade user-panes` lists built-in and user panes; its first line names the config folder.
