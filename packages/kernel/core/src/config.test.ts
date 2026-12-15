@@ -140,16 +140,16 @@ describe("config validation", () => {
   });
 
   test("accepts exact http origins in allowedOrigins", () => {
-    const path = write("origins.json", { allowedOrigins: ["http://192.168.1.23:4780"] });
-    expect(load({ path }).allowedOrigins).toEqual(["http://192.168.1.23:4780"]);
+    const path = write("origins.json", { allowedOrigins: ["http://10.0.0.23:4780"] });
+    expect(load({ path }).allowedOrigins).toEqual(["http://10.0.0.23:4780"]);
   });
 
   test.each([
     "*",
-    "192.168.1.23:4780",
-    "https://192.168.1.23:4780",
-    "http://192.168.1.23:4780/",
-    "http://192.168.1.23:4780/app",
+    "10.0.0.23:4780",
+    "https://10.0.0.23:4780",
+    "http://10.0.0.23:4780/",
+    "http://10.0.0.23:4780/app",
     "http://*.local:4780",
   ])("rejects %s in allowedOrigins", (origin) => {
     const path = write("origins.json", { allowedOrigins: [origin] });

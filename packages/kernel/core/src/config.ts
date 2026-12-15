@@ -92,12 +92,12 @@ const configSchema = z.object({
   allowedOrigins: z
     .array(
       z.string().refine(isHttpOrigin, {
-        message: 'expected an exact origin such as "http://192.168.1.23:4780"',
+        message: 'expected an exact origin such as "http://10.0.0.23:4780"',
       }),
     )
     .meta({
       description:
-        "Browser origins the server accepts besides loopback, each an exact `http://host:port` with no path (a wildcard is not allowed). Needed to open the server from another device, such as a phone at `http://192.168.1.23:4780`, together with `host` set to `0.0.0.0`. Empty by default; every listed origin gets full control of your terminals.",
+        "Browser origins the server accepts besides loopback, each an exact `http://host:port` with no path (a wildcard is not allowed). Needed to open the server from another device, such as a phone at `http://10.0.0.23:4780`, together with `host` set to `0.0.0.0`. Empty by default; every listed origin gets full control of your terminals.",
     }),
   database: z.string().min(1),
   keymap: z.unknown().optional(),

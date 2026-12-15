@@ -17,3 +17,6 @@ pane-ade.local.json
 # generated docs (bun run fix)
 /docs/gen/
 /docs/examples/themes
+
+# local scratch notes and screenshots (never commit)
+/.scratch/

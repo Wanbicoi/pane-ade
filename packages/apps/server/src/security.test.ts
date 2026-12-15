@@ -59,36 +59,36 @@ describe("isAllowedOrigin", () => {
     expect(isAllowedOrigin(request("http://0.0.0.0:4780"), config({ host: "0.0.0.0" }))).toBe(
       false,
     );
-    expect(
-      isAllowedOrigin(request("http://192.168.1.5:4780"), config({ host: "192.168.1.5" })),
-    ).toBe(false);
+    expect(isAllowedOrigin(request("http://10.0.0.5:4780"), config({ host: "10.0.0.5" }))).toBe(
+      false,
+    );
   });
 
   describe("allowedOrigins", () => {
-    const lan = config({ host: "0.0.0.0", allowedOrigins: ["http://192.168.1.23:4780"] });
+    const lan = config({ host: "0.0.0.0", allowedOrigins: ["http://10.0.0.23:4780"] });
 
     test("allows a listed origin", () => {
-      expect(isAllowedOrigin(request("http://192.168.1.23:4780"), lan)).toBe(true);
+      expect(isAllowedOrigin(request("http://10.0.0.23:4780"), lan)).toBe(true);
     });
 
     test("allows a listed origin on another port, as when a proxy fronts the server", () => {
-      const proxied = config({ allowedOrigins: ["http://192.168.1.23:5173"] });
-      expect(isAllowedOrigin(request("http://192.168.1.23:5173"), proxied)).toBe(true);
+      const proxied = config({ allowedOrigins: ["http://10.0.0.23:5173"] });
+      expect(isAllowedOrigin(request("http://10.0.0.23:5173"), proxied)).toBe(true);
     });
 
     test.each([
-      ["http://192.168.1.24:4780", "another address"],
-      ["http://192.168.1.23:4781", "another port of a listed address"],
-      ["http://192.168.1.23", "the default port of a listed address"],
-      ["https://192.168.1.23:4780", "another scheme"],
-      ["http://user:secret@192.168.1.23:4780", "credentials"],
-      ["http://192.168.1.23:4780/files", "a path"],
+      ["http://10.0.0.24:4780", "another address"],
+      ["http://10.0.0.23:4781", "another port of a listed address"],
+      ["http://10.0.0.23", "the default port of a listed address"],
+      ["https://10.0.0.23:4780", "another scheme"],
+      ["http://user:secret@10.0.0.23:4780", "credentials"],
+      ["http://10.0.0.23:4780/files", "a path"],
     ])("rejects %s (%s)", (origin) => {
       expect(isAllowedOrigin(request(origin), lan)).toBe(false);
     });
 
     test("allows nothing extra by default", () => {
-      expect(isAllowedOrigin(request("http://192.168.1.23:4780"), config())).toBe(false);
+      expect(isAllowedOrigin(request("http://10.0.0.23:4780"), config())).toBe(false);
     });
   });
 
