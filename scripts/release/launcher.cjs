@@ -5,15 +5,15 @@ const childProcess = require("node:child_process");
 
 const names = { linux: "linux", darwin: "darwin", win32: "windows" };
 const os = names[process.platform];
-const pkg = `@pane-ade/cli-${os}-${process.arch}`;
+const packageName = `@pane-ade/cli-${os}-${process.arch}`;
 const file = os === "windows" ? "pane-ade.exe" : "pane-ade";
 
 let binary;
 try {
-  binary = require.resolve(`${pkg}/bin/${file}`);
+  binary = require.resolve(`${packageName}/bin/${file}`);
 } catch {
   console.error(
-    `pane-ade: no build for ${process.platform}-${process.arch} (${pkg} is not installed)`,
+    `pane-ade: no build for ${process.platform}-${process.arch} (${packageName} is not installed)`,
   );
   process.exit(1);
 }

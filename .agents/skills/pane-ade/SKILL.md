@@ -32,14 +32,16 @@ If `pane-ade` is not on the `PATH`, stop and tell the user to install it. The in
 
 1. Run `pane-ade ctl call doctor.report`. Done when every failing item is named: version, config folder, `config.error`, theme files, database, pane load errors and the log path.
 2. Read the last 20 lines of `diagnostics.log` in the config folder. Done when the cause is found or you know which pane or subsystem to trace.
-3. To trace a subsystem, set `logging.namespaces` in the config, for example `{ "agents": "debug" }`. Done when the trace shows the failing step.
+3. Trace the subsystem and read the trace. Done when the trace shows the failing step.
+
+- To trace a subsystem, set `logging.namespaces` in the config, for example `{ "agents": "debug" }`, then reproduce.
 
 - `pane-ade --safe` starts with all user panes off. Use it when pane-ade does not start because of a user pane.
 
 ## Build a pane
 
 1. Run `pane-ade new <id>`. Done when `user-panes/<id>/` has `package.json` and `src/shared/index.ts`.
-2. Read `<config>/AGENTS.md`. It is the contract for user panes and the source of truth over anything remembered here.
+2. Read `<config>/AGENTS.md`. Done when you have read its user-pane contract. It is the source of truth over anything remembered here.
 3. Edit the files under `user-panes/<id>/`. Done when the edit is saved.
 4. Read the last line of `diagnostics.log`. Done when it says `loaded` or `reloaded` with no `error` after it.
 
@@ -51,7 +53,8 @@ If `pane-ade` is not on the `PATH`, stop and tell the user to install it. The in
 
 1. Run `pane-ade eject <built-in>`. Done when `<config>/reference/<built-in>/` exists.
 2. Run `pane-ade new <id>-custom --slot <built-in>`. Done when the replacement scaffold exists.
-3. Select it in the config under `userPanes.slots`, then restart. Done when `pane-ade user-panes` lists it as the slot's pane.
+3. Select it in the config under `userPanes.slots`. Done when the config names it for the slot.
+4. Restart pane-ade. Done when `pane-ade user-panes` lists it as the slot's pane.
 
 - The copy in `reference/` does not load as a pane: built-ins run in-process.
 - The replacement keeps the built-in's pane type and command ids, so layouts, menus and keybindings keep working.
@@ -62,7 +65,8 @@ A marketplace is a git repository (`index.json` at its root). Everything from it
 
 1. Set the index with `--index <git-url-or-path>` or `PANE_ADE_MARKET_INDEX`. There is no default. Done when `pane-ade market search <query>` returns results.
 2. Run `pane-ade market info <id>`. Done when you have read the disclosure and the source.
-3. Run `pane-ade market install <id>`, and confirm only after reading the disclosure. Done when the pane is in `pane-ade market list`.
+3. Check the disclosure from step 2 against what the user asked for. Done when you have stated whether it matches.
+4. Run `pane-ade market install <id>` only when it matches, and answer its prompt yourself only after the check. Done when the pane is in `pane-ade market list`.
 
 - Installing runs no pane code. Enabling does: a pane with a `slot` needs `userPanes.slots` and a restart.
 - Other commands: `pane-ade market update <id>` and `pane-ade market remove <id>`.
