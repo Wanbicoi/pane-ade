@@ -6,7 +6,7 @@ For a person or an agent installing pane-ade on a machine. The agent skill `pane
 
 pane-ade is not on npm yet. Three paths:
 
-- **Global install** (target): `npm install -g pane-ade` or `bun add -g pane-ade`. The `pane-ade` package is a launcher; npm picks the `@pane-ade/cli-<os>-<arch>` package that holds the binary, so no Bun is needed. The layout is built by `scripts/release/npm-packages.ts` and was tested locally from packed tarballs. Publishing is in `.github/workflows/release.yml` on a version tag, and needs an `NPM_TOKEN` secret and the `@pane-ade` npm scope.
+- **Global install** (target): `npm install -g pane-ade@beta` or `bun add -g pane-ade@beta` for the first release, `0.1.0-beta.1`, on the `beta` dist-tag. The bare `pane-ade` name, without a tag, is `latest` once a stable version exists. The `pane-ade` package is a launcher; npm picks the `@pane-ade/cli-<os>-<arch>` package that holds the binary, so no Bun is needed. The layout is built by `scripts/release/npm-packages.ts` and was tested locally from packed tarballs. Publishing is in `.github/workflows/release.yml` on a version tag, and needs an `NPM_TOKEN` secret and the `@pane-ade` npm scope.
 - **Release binary**: the GitHub release page attaches `pane-ade-<os>-<arch>` for Linux, macOS and Windows once a tag is pushed. Not yet verified in GitHub Actions.
 - **From source** (below): needs git and Bun 1.4.4.
 

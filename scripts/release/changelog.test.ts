@@ -12,6 +12,11 @@ describe("nextVersion", () => {
     expect(nextVersion("0.1.0", "2.0.0")).toBe("2.0.0");
   });
 
+  test("takes a pre-release version and bumps from its release part", () => {
+    expect(nextVersion("0.1.0", "0.1.0-beta.1")).toBe("0.1.0-beta.1");
+    expect(nextVersion("0.1.0-beta.1", "patch")).toBe("0.1.1");
+  });
+
   test("refuses anything else", () => {
     expect(() => nextVersion("0.1.0", "big")).toThrow("expected patch");
   });

@@ -1,6 +1,10 @@
+/** A semver `x.y.z`, optionally with a pre-release tag such as `-beta.1`. */
+export const VERSION_PATTERN = String.raw`\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?`;
+
 export function nextVersion(current: string, bump: string): string {
-  if (/^\d+\.\d+\.\d+$/.test(bump)) return bump;
-  const [major = 0, minor = 0, patch = 0] = current.split(".").map(Number);
+  if (new RegExp(`^${VERSION_PATTERN}$`).test(bump)) return bump;
+  // A bump starts from the release part: 0.1.0-beta.1 with patch is 0.1.1.
+  const [major = 0, minor = 0, patch = 0] = (current.split("-")[0] ?? "").split(".").map(Number);
   if (bump === "major") return `${major + 1}.0.0`;
   if (bump === "minor") return `${major}.${minor + 1}.0`;
   if (bump === "patch") return `${major}.${minor}.${patch + 1}`;

@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { commitsSinceRelease, renderEntry } from "@pane-ade/core/changelog";
 import { runCaptured, runCommand } from "../lib/process.ts";
-import { CHANGELOG_HEADER, nextVersion, prependEntry } from "./changelog.ts";
+import { CHANGELOG_HEADER, nextVersion, prependEntry, VERSION_PATTERN } from "./changelog.ts";
 
 const root = join(import.meta.dir, "..", "..");
 const packagePath = join(root, "package.json");
@@ -25,7 +25,7 @@ async function tryGit(args: readonly string[]): Promise<string | undefined> {
 }
 
 function readVersion(text: string): string {
-  const version = /"version": "(\d+\.\d+\.\d+)"/.exec(text)?.[1];
+  const version = new RegExp(`"version": "(${VERSION_PATTERN})"`).exec(text)?.[1];
   if (version === undefined) throw new Error("package.json has no x.y.z version");
   return version;
 }
@@ -60,7 +60,7 @@ async function main(): Promise<void> {
   writeFileSync(changelogPath, prependEntry(existing, entry));
   writeFileSync(
     packagePath,
-    packageText.replace(/"version": "\d+\.\d+\.\d+"/, `"version": "${version}"`),
+    packageText.replace(new RegExp(`"version": "${VERSION_PATTERN}"`), `"version": "${version}"`),
   );
   await runCommand(["git", "add", "package.json", "CHANGELOG.md"], { cwd: root });
   await runCommand(["git", "commit", "-m", `chore(release): ${tag}`], { cwd: root });

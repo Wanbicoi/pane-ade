@@ -35,8 +35,14 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          for dir in dist/npm/cli-*; do npm publish "$dir" --access public; done
-          npm publish dist/npm/pane-ade --access public
+          # A pre-release (0.1.0-beta.1) goes to its own dist-tag, so `latest` keeps the last stable version.
+          version=$(node -p "require('./dist/npm/pane-ade/package.json').version")
+          case "$version" in
+            *-*) tag=beta ;;
+            *) tag=latest ;;
+          esac
+          for dir in dist/npm/cli-*; do npm publish "$dir" --access public --tag "$tag"; done
+          npm publish dist/npm/pane-ade --access public --tag "$tag"
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
