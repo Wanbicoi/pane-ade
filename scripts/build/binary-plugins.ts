@@ -9,7 +9,7 @@
  * Generated files are never written: a plugin builds each one in memory, so nothing about a
  * build is tracked and nothing goes stale.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Glob } from "bun";
 import { z } from "zod";
@@ -62,6 +62,55 @@ function serverModules(): Record<string, string> {
 
 const TEST_FILE = /\.test\.tsx?$|test-support/;
 
+const ROOT_CATALOG = z.object({
+  workspaces: z.object({ catalog: z.record(z.string(), z.string()) }),
+});
+
+// NOTE: A `catalog:` range names the root package.json's catalog, so it resolves only inside the
+// workspace. A copied manifest must carry the version itself, or `bun install` cannot place it.
+const DEPENDENCY_FIELDS = [
+  "dependencies",
+  "devDependencies",
+  "peerDependencies",
+  "optionalDependencies",
+] as const;
+
+/** @public A copy of a manifest with each `catalog:` range replaced by its catalog version. */
+export function resolveCatalogRefs(
+  manifest: Record<string, unknown>,
+  catalog: Readonly<Record<string, string>>,
+): Record<string, unknown> {
+  const resolved: Record<string, unknown> = { ...manifest };
+  for (const field of DEPENDENCY_FIELDS) {
+    const deps = manifest[field];
+    if (typeof deps !== "object" || deps === null) continue;
+    resolved[field] = Object.fromEntries(
+      Object.entries(deps).map(([name, range]) => {
+        if (range !== "catalog:") return [name, range];
+        const version = catalog[name];
+        if (version === undefined) {
+          throw new Error(`${name} is "catalog:" but the root catalog has no entry for it`);
+        }
+        return [name, version];
+      }),
+    );
+  }
+  return resolved;
+}
+
+const HOST_MANIFESTS = join(ROOT, "dist", "host-manifests");
+
+/** The manifest a package folder contributes, with its catalog ranges resolved, as a file to read. */
+function resolvedManifest(name: string, base: string): string {
+  const root = ROOT_CATALOG.parse(JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")));
+  const manifest = JSON.parse(readFileSync(join(base, "package.json"), "utf8"));
+  const resolved = resolveCatalogRefs(manifest, root.workspaces.catalog);
+  mkdirSync(HOST_MANIFESTS, { recursive: true });
+  const file = join(HOST_MANIFESTS, `${name.replaceAll("/", "__")}.json`);
+  writeFileSync(file, `${JSON.stringify(resolved, null, 2)}\n`);
+  return file;
+}
+
 /** Adds the files of a package folder that match a pattern, and its `package.json`, to `sources` as `<name>/<file>`. */
 function addPackageFiles(
   sources: Record<string, string>,
@@ -69,10 +118,11 @@ function addPackageFiles(
   base: string,
   pattern: string,
 ): void {
-  for (const file of [...new Glob(pattern).scanSync({ cwd: base }), "package.json"]) {
+  for (const file of new Glob(pattern).scanSync({ cwd: base })) {
     const path = file.replaceAll("\\", "/");
     if (!TEST_FILE.test(path)) sources[`${name}/${path}`] = join(base, file);
   }
+  sources[`${name}/package.json`] = resolvedManifest(name, base);
 }
 
 /**
