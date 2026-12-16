@@ -364,7 +364,6 @@ export const acpCssHooks: readonly CssHooksScenario[] = [
                   text: "Find every caller of `parseConfig` in src.",
                 },
                 title: "Find the callers",
-                stateLabel: "Running",
                 running: true,
               }}
               open

@@ -9,7 +9,6 @@ export interface SubagentCall {
   kind: "subagent";
   entry: Extract<AcpEntry, { kind: "subagent" }>;
   title: string;
-  stateLabel: string | undefined;
   /** True while the subagent reports itself running: its row shows the spinner, the block does not. */
   running: boolean;
 }
@@ -22,13 +21,11 @@ interface SubagentNames {
   title(sessionId: string): string;
   /** The state the agent reports for the subagent, as written; undefined when none is reported. */
   state(sessionId: string): string | undefined;
-  stateLabel(sessionId: string): string | undefined;
 }
 
 const NO_NAMES: SubagentNames = {
   title: () => "Subagent",
   state: () => undefined,
-  stateLabel: () => undefined,
 };
 
 type TranscriptItem =
@@ -56,7 +53,6 @@ export function groupTranscript(
             kind: "subagent",
             entry,
             title: names.title(entry.sessionId),
-            stateLabel: names.stateLabel(entry.sessionId),
             running: names.state(entry.sessionId) === "running",
           };
     const last = items.at(-1);

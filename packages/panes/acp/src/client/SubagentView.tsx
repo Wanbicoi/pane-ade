@@ -1,11 +1,8 @@
-import { Badge, Button, Icon } from "@pane-ade/ui";
+import { Button, Icon } from "@pane-ade/ui";
 import type { ReactElement } from "react";
 import { AgentMarkdown } from "./AgentMarkdown.tsx";
-import {
-  type SubagentViewState,
-  subagentSettingLines,
-  subagentStateBadge,
-} from "./subagent-state.ts";
+import { SubagentStateIcon } from "./SubagentStateIcon.tsx";
+import { type SubagentViewState, subagentSettingLines } from "./subagent-state.ts";
 import { Transcript } from "./Transcript.tsx";
 
 interface Props {
@@ -37,7 +34,8 @@ export function SubagentView({ paneId, state, onCancel }: Props): ReactElement {
   return (
     <div data-pane-ade-slot="acp-subagent-pane">
       <div data-pane-ade-slot="acp-subagent-head">
-        <Badge variant={subagentStateBadge(subagent.state)}>{stateLabel}</Badge>
+        {/* @call acp.subagent-state-icon Show the subagent's state icon at the start of its head */}
+        <SubagentStateIcon state={subagent.state} label={stateLabel} />
         <span data-pane-ade-slot="acp-subagent-title">{title}</span>
         {cancellable ? (
           <Button variant="outline" size="xs" onClick={onCancel}>

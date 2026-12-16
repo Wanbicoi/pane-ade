@@ -1,5 +1,4 @@
 import {
-  Badge,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -8,7 +7,8 @@ import {
 } from "@pane-ade/ui";
 import type { ReactElement } from "react";
 import type { AcpSubagent } from "../shared/index.ts";
-import { subagentMenuItems, subagentStateBadge } from "./subagent-state.ts";
+import { SubagentStateIcon } from "./SubagentStateIcon.tsx";
+import { subagentMenuItems } from "./subagent-state.ts";
 
 interface Props {
   subagents: readonly AcpSubagent[];
@@ -38,7 +38,9 @@ export function SubagentMenu({ subagents, onOpen }: Props): ReactElement | null 
             title={item.title}
             onClick={() => onOpen(item.sessionId)}
           >
-            {item.title} <Badge variant={subagentStateBadge(item.state)}>{item.stateLabel}</Badge>
+            {/* @call acp.subagent-state-icon Show the subagent's state icon at the start of its row */}
+            <SubagentStateIcon state={item.state} label={item.stateLabel} />
+            {item.title}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

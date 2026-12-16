@@ -20,7 +20,7 @@ import { useReaderFollow } from "./reader-follow.ts";
 import { recallScroll, rememberScroll } from "./scroll-memory.ts";
 import { watchSends } from "./send-follow.ts";
 import { useAcpState } from "./state.ts";
-import { findSubagent, subagentStateLabel, subagentTitle } from "./subagent-state.ts";
+import { findSubagent, subagentTitle } from "./subagent-state.ts";
 import { ThoughtRow } from "./ThoughtRow.tsx";
 import { transcriptSelection } from "./transcript-selection.ts";
 
@@ -92,10 +92,6 @@ export function Transcript({
   const items = groupTranscript(entries, {
     title: (sessionId) => subagentTitle(findSubagent(subagents, sessionId) ?? { sessionId }),
     state: (sessionId) => findSubagent(subagents, sessionId)?.state,
-    stateLabel: (sessionId) => {
-      const subagent = findSubagent(subagents, sessionId);
-      return subagent === undefined ? undefined : subagentStateLabel(subagent.state);
-    },
   });
   const prompts = entries.flatMap((entry) =>
     entry.kind === "message" && entry.role === "user" ? [entry] : [],

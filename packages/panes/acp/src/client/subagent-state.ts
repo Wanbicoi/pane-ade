@@ -1,5 +1,7 @@
-import type { BadgeVariant } from "@pane-ade/ui";
 import type { AcpConfigOption, AcpEntry, AcpSubagent } from "../shared/index.ts";
+
+/** The `data-state` the kernel's state-icon slot styles (the agents pane's OSC states). */
+type AgentIconState = "working" | "blocked";
 
 // @unit acp.subagent-state-label Name a subagent's state for the reader
 // The state is whatever the agent reports (`running`, `idle`, `requires_action`, `unknown`); a
@@ -28,18 +30,18 @@ export function subagentTitle(subagent: Pick<AcpSubagent, "sessionId" | "title">
   return title ? title : `Subagent ${subagent.sessionId.slice(0, 8)}`;
 }
 
-// @unit acp.subagent-state-badge Show a subagent's state as the kit's badge, in the tone its state asks for
-// A running subagent reads as success, one that needs the user as warning, a finished one as muted.
-export function subagentStateBadge(state: string | undefined): BadgeVariant {
+// Which agent-state icon a subagent's state shows: running spins, one that needs the user is blocked,
+// and an idle or unknown one has none. The icon itself is `SubagentStateIcon`.
+export function subagentStateIcon(
+  state: string | undefined,
+): { icon: string; state: AgentIconState } | null {
   switch (state) {
     case "running":
-      return "success";
+      return { icon: "loader-circle", state: "working" };
     case "requires_action":
-      return "warning";
-    case "idle":
-      return "neutral";
+      return { icon: "triangle-alert", state: "blocked" };
     default:
-      return "muted";
+      return null;
   }
 }
 

@@ -447,4 +447,24 @@ describe("blocks in the conversation", () => {
     view([tool("a", { title: "Read two", status: "completed" })], "ready");
     expect(screen.getByRole("button", { name: /action/ }).textContent).not.toContain("Read two");
   });
+
+  test("a running subagent's row spins and carries no state text", () => {
+    render(
+      <ActivityGroup
+        calls={[
+          {
+            kind: "subagent",
+            entry: { kind: "subagent", id: "m:1", sessionId: "c1", direction: "sent", text: "go" },
+            title: "Find callers",
+            running: true,
+          },
+        ]}
+        live
+        initiallyOpen
+        onOpenSubagent={() => {}}
+      />,
+    );
+    expect(document.querySelector('[data-icon="loader-circle"]')).not.toBeNull();
+    expect(document.querySelector("[data-pane-ade-slot=acp-activity-stat]")).toBeNull();
+  });
 });

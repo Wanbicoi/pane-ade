@@ -85,7 +85,7 @@ describe("summarizeActivity", () => {
           text: "Find callers",
         },
       ],
-      { title: () => "Find callers", state: () => "running", stateLabel: () => "Running" },
+      { title: () => "Find callers", state: () => "running" },
     );
     const block = items[0];
     if (block?.kind !== "activity") throw new Error("expected one activity block");
@@ -111,7 +111,6 @@ describe("summarizeActivity", () => {
     const names = (state: string | undefined) => ({
       title: () => "Find callers",
       state: () => state,
-      stateLabel: () => state,
     });
     const block = (state: string | undefined) => {
       const items = groupTranscript([sent("c1")], names(state));

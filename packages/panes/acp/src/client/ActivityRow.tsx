@@ -28,7 +28,6 @@ export function ActivityRow({ call, open, onToggle, onOpenSubagent }: Props): Re
         icon="bot"
         title={call.title}
         label={`Subagent: ${call.title}`}
-        {...(call.stateLabel === undefined ? {} : { stat: call.stateLabel })}
         titleIcon={
           call.entry.direction === "sent"
             ? { name: "send", label: "Sent to the subagent" }

@@ -6,7 +6,7 @@ import {
   findSubagentPane,
   subagentMenuItems,
   subagentSettingLines,
-  subagentStateBadge,
+  subagentStateIcon,
   subagentStateLabel,
   subagentTitle,
   subagentViewState,
@@ -60,11 +60,15 @@ describe("finding a subagent", () => {
     expect(findSubagent(undefined, "child-2")).toBeUndefined();
   });
 
-  test("a state is shown as the kit badge in its tone; an unreported one is muted", () => {
-    expect(subagentStateBadge("running")).toBe("success");
-    expect(subagentStateBadge("requires_action")).toBe("warning");
-    expect(subagentStateBadge("idle")).toBe("neutral");
-    expect(subagentStateBadge(undefined)).toBe("muted");
+  test("a running or blocked state has an icon; an idle, unknown or unreported one has none", () => {
+    expect(subagentStateIcon("running")).toEqual({ icon: "loader-circle", state: "working" });
+    expect(subagentStateIcon("requires_action")).toEqual({
+      icon: "triangle-alert",
+      state: "blocked",
+    });
+    expect(subagentStateIcon("idle")).toBeNull();
+    expect(subagentStateIcon("unknown")).toBeNull();
+    expect(subagentStateIcon(undefined)).toBeNull();
   });
 });
 
