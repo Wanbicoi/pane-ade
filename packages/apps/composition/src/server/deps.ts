@@ -115,6 +115,8 @@ export interface AppRouterDeps {
   doctorFacts: () => Promise<DoctorFacts>;
   /** Run a server method of the user pane that owns `paneType`; rejects when none does. */
   callUserPane: (paneType: string, method: string, params: unknown) => Promise<unknown>;
+  /** Rebuild the user pane `id`'s client and restart its server; returns what went wrong, if anything. */
+  reloadUserPane: (id: string) => Promise<readonly string[]>;
   safeMode: boolean;
   /** The version this one replaced in an upgrade, or null on a first install or downgrade. */
   upgradedFrom: string | null;

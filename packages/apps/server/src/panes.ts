@@ -7,7 +7,7 @@ import {
   parseUserPanesConfig,
   type ServerPaneSet,
 } from "@pane-ade/composition/server";
-import { errorMessage } from "@pane-ade/core";
+import { errorMessage, PaneAdeError } from "@pane-ade/core";
 import { type RawConfig, readRawConfig } from "@pane-ade/core/config";
 import {
   attachLogFile,
@@ -19,6 +19,7 @@ import {
   type PaneBridge,
   type PaneProblems,
   type PaneSelection,
+  reloadUserPane,
   type ServiceGateway,
   trackPaneProblems,
   type UserPane,
@@ -41,6 +42,8 @@ export interface PanePackageRuntime {
   composition: Composition;
   route: ServerRoute;
   watch(notify: (method: string, params: unknown) => void): () => void;
+  /** Reload one user pane now, as the watcher does after an edit; rejects when none has `id`. */
+  reload(id: string, notify: (method: string, params: unknown) => void): Promise<readonly string[]>;
   /** Give the child processes access to workspaces once the services exist. */
   bindWorkspaces(
     workspaces: Pick<WorkspaceLookup, "list" | "resolve">,
@@ -103,6 +106,12 @@ function sharedSet(panes: readonly UserPane[]): PaneSet {
 function serverSet(panes: readonly UserPane[]): ServerPaneSet {
   return splitBySlot(panes, (pane) => pane.serverManifest());
 }
+
+/** The loader's "this pane changed" callback as the push message every browser reloads the pane on. */
+const changed =
+  (notify: (method: string, params: unknown) => void) =>
+  (id: string): void =>
+    notify("panes.changed", { id });
 
 // @unit server.load-panes Load user panes and install them into the catalogs
 // Runs before config validation and service creation, because user
@@ -176,7 +185,19 @@ export async function loadPanes(options: LoadPanesOptions = {}): Promise<PanePac
     route: createPaneRoute(host),
     watch(notify) {
       if (env.PANE_ADE_NO_WATCH === "1") return () => {};
-      return watchPanes(host, (id) => notify("panes.changed", { id }));
+      return watchPanes(host, changed(notify));
+    },
+    // @unit server.reload-user-pane Reload the user pane with this id now
+    // The on-demand twin of the watcher's reload: the same step, started by `userPane.reload`.
+    async reload(id, notify) {
+      const pane = host.pane(id);
+      if (!pane) {
+        const loaded = host.panes().map((loadedPane) => loadedPane.descriptor.id);
+        throw new PaneAdeError(
+          `no user pane "${id}"; loaded: ${loaded.length > 0 ? loaded.join(", ") : "none"}`,
+        );
+      }
+      return reloadUserPane(pane, changed(notify));
     },
     bindWorkspaces(workspaces, systemDatabase) {
       bindBridge({

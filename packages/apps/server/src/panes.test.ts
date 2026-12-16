@@ -208,6 +208,26 @@ export default defineServerPane({
   });
 });
 
+describe("PanePackageRuntime.reload", () => {
+  const sent: unknown[][] = [];
+  const notify = (method: string, params: unknown) => sent.push([method, params]);
+
+  test("reloads the named pane and announces it", async () => {
+    scaffoldPane({ configDir: dir, id: "notes" });
+    runtime = await loadPanes({ path: writeConfig({}) });
+    expect(await runtime.reload("notes", notify)).toEqual([]);
+    expect(sent).toEqual([["panes.changed", { id: "notes" }]]);
+  });
+
+  test("an unknown id is refused and names the loaded ones", async () => {
+    scaffoldPane({ configDir: dir, id: "notes" });
+    runtime = await loadPanes({ path: writeConfig({}) });
+    await expect(runtime.reload("nope", notify)).rejects.toThrow(
+      'no user pane "nope"; loaded: notes',
+    );
+  });
+});
+
 describe("builtinContractEntries", () => {
   const keys = new Map([
     ["terminal", serviceKey("terminal")],

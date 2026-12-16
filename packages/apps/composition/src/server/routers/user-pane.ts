@@ -3,7 +3,7 @@ import { t } from "@pane-ade/sdk/server";
 import { z } from "zod";
 import type { AppRouterDeps } from "../deps.ts";
 
-type UserPaneRouterDeps = Pick<AppRouterDeps, "layout" | "callUserPane">;
+type UserPaneRouterDeps = Pick<AppRouterDeps, "layout" | "callUserPane" | "reloadUserPane">;
 
 const callParams = z.object({
   paneId: z.string().meta({
@@ -12,6 +12,12 @@ const callParams = z.object({
   method: z.string().meta({ description: "The user pane's server method to run." }),
   params: z.unknown().optional().meta({
     description: "The method's input, schema-checked like the browser's calls.",
+  }),
+});
+
+const reloadParams = z.object({
+  id: z.string().meta({
+    description: "The user pane's package id, as `pane-ade user-panes` lists it.",
   }),
 });
 
@@ -36,6 +42,20 @@ export function createUserPaneRouter(deps: UserPaneRouterDeps) {
           if (!pane) throw new PaneAdeError(`no pane ${input.paneId}`);
           return { result: await deps.callUserPane(pane.type, input.method, input.params) };
         }),
+      // @unit composition.trpc-user-pane-reload Reload a user pane on demand
+      // The same reload the file watcher runs after an edit, started by hand: the pane's
+      // client is rebuilt, its server restarts and open browsers reload it. A change to
+      // `src/shared/` or `package.json` is not applied; that needs a restart of pane-ade.
+      reload: t.procedure
+        .meta({
+          description:
+            'Rebuilds a user pane\'s client and restarts its server, then reloads it in open browsers; use it after editing `src/client/` or `src/server/`. A change to `src/shared/` or `package.json` is not applied by it and needs a restart of pane-ade. Returns `{"problems": [...]}`, empty when the reload worked; the same lines go to the diagnostics log.',
+        })
+        .input(reloadParams)
+        .output(z.object({ problems: z.array(z.string()) }))
+        .mutation(async ({ input }) => ({
+          problems: [...(await deps.reloadUserPane(input.id))],
+        })),
     }),
   });
 }

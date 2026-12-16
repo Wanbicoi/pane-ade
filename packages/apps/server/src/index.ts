@@ -65,6 +65,11 @@ async function startServer(
         if (!owner) throw new PaneAdeError(`no user pane owns the pane type "${paneType}"`);
         return callPaneMethod(owner, method, params);
       },
+      reloadUserPane: async (id) => {
+        if (!panes) throw new PaneAdeError("this server runs without user panes");
+        // @call server.reload-user-pane Reload the user pane now
+        return panes.reload(id, (method, params) => hub.send(method, params));
+      },
       safeMode: panes?.safeMode ?? false,
       upgradedFrom,
       // @call server.save-color-scheme Store the mode the user chose

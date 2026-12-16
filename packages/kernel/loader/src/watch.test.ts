@@ -13,7 +13,7 @@ import { bunCommandRunner } from "@pane-ade/sdk/server";
 import { loadUserPanes, type UserPaneHost } from "./load.ts";
 import { scaffoldPane } from "./scaffold.ts";
 import { captureLog, until } from "./test-support.ts";
-import { watchPanes } from "./watch.ts";
+import { reloadUserPane, watchPanes } from "./watch.ts";
 
 type WatchDeps = NonNullable<Parameters<typeof watchPanes>[2]>;
 
@@ -113,6 +113,29 @@ async function start(prepare?: (dir: string) => void) {
 }
 
 describe("watchPanes", () => {
+  test("reloadUserPane reloads on demand: restarts the child, logs, notifies and returns no problems", async () => {
+    const { dir, changed, logged, server } = await start();
+    expect(await server?.call("value", null)).toBe("one");
+    writeFileSync(join(dir, "src/server/index.ts"), serverSource("two"));
+    const pane = host?.pane("notes");
+    if (!pane) throw new Error("the pane did not load");
+    expect(await reloadUserPane(pane, (id) => changed.push(id))).toEqual([]);
+    expect(await server?.call("value", null)).toBe("two");
+    expect(changed).toEqual(["notes"]);
+    expect(logged.entries().some((entry) => entry.message === "reloaded")).toBe(true);
+  });
+
+  test("reloadUserPane returns a broken edit's problems and still notifies", async () => {
+    const { dir, changed, logged } = await start();
+    writeFileSync(join(dir, "src/server/index.ts"), "export default {{");
+    const pane = host?.pane("notes");
+    if (!pane) throw new Error("the pane did not load");
+    const problems = await reloadUserPane(pane, (id) => changed.push(id));
+    expect(problems.length).toBeGreaterThan(0);
+    expect(changed).toEqual(["notes"]);
+    expect(logged.entries().some((entry) => entry.message.startsWith("reload: "))).toBe(true);
+  });
+
   test("a server edit restarts the child and notifies", async () => {
     const { dir, changed, fs, server } = await start();
     expect(await server?.call("value", null)).toBe("one");

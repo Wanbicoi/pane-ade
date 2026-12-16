@@ -122,6 +122,9 @@ leave the bundle stale after an edit.
   restarts the child process, rebuilds the bundle, and the shell reloads).
   Changes to the shared manifest or `package.json` need an pane-ade restart, and say
   so in the log. Set `PANE_ADE_NO_WATCH=1` to turn watching off.
+- `pane-ade ctl call userPane.reload '{"id":"<pane id>"}'` runs the same reload on demand, with
+  or without the watcher: it rebuilds the client, restarts the server, reloads open browsers and
+  returns the problems it logged. It does not apply a shared or `package.json` change either.
 - A theme file is watched by path, so replacing a directory symlink above it while
   pane-ade runs silences it until the next restart. Edits through a symlinked
   folder, and atomic saves, are fine.

@@ -33,6 +33,30 @@ function ignored(path: string): boolean {
   return path.split(sep).some((part) => IGNORED.has(part)) || path.endsWith(".log");
 }
 
+function logOutcome(id: string, problems: readonly string[], prefix: string, ok: string): void {
+  if (problems.length === 0) {
+    paneLog(id).info(ok);
+    return;
+  }
+  for (const problem of problems) paneLog(id).error(`${prefix}: ${problem}`);
+}
+
+// @unit loader.reload-pane Rebuild a user pane's client and restart its server, then tell the browser
+// The one reload both triggers share: the file watcher after an edit, and `userPane.reload` on
+// demand. The outcome goes to the log, and the problems come back so a caller can show them.
+// It does not apply a change to the shared manifest or package.json, which the kernel already
+// imported.
+export async function reloadUserPane(
+  pane: UserPane,
+  notify: (panePackageId: string) => void,
+): Promise<readonly string[]> {
+  const { id } = pane.descriptor;
+  const problems = await pane.reload();
+  logOutcome(id, problems, "reload", "reloaded");
+  notify(id);
+  return problems;
+}
+
 // @unit loader.watch-panes Reload a user pane when its code files change
 // Edits rebuild the client bundle and restart the server process, then
 // `notify` tells the browser to reload. An edit to the pane's own config files
@@ -51,20 +75,6 @@ export function watchPanes(
   const watchers: FSWatcher[] = [];
   const timers = new Map<string, TimerHandle>();
   const restartNeeded = new Set<string>();
-
-  function logOutcome(id: string, problems: readonly string[], prefix: string, ok: string): void {
-    if (problems.length === 0) {
-      paneLog(id).info(ok);
-      return;
-    }
-    for (const problem of problems) paneLog(id).error(`${prefix}: ${problem}`);
-  }
-
-  async function reload(pane: UserPane): Promise<void> {
-    const { id } = pane.descriptor;
-    logOutcome(id, await pane.reload(), "reload", "reloaded");
-    notify(id);
-  }
 
   function reloadConfig(pane: UserPane): void {
     logOutcome(pane.descriptor.id, pane.reloadConfig(), "config", "config reloaded");
@@ -110,7 +120,8 @@ export function watchPanes(
           pane.descriptor.id,
           deps.setTimer(() => {
             timers.delete(pane.descriptor.id);
-            void reload(pane);
+            // @call loader.reload-pane Reload the pane
+            void reloadUserPane(pane, notify);
           }, DEBOUNCE_MS),
         );
       });

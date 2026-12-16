@@ -60,6 +60,7 @@ function deps(): AppRouterDeps {
     composition: { catalog: createCatalog() },
     paneReport: () => [],
     callUserPane: async () => null,
+    reloadUserPane: async () => [],
     doctorFacts: async () => ({
       build: null,
       changelog: [],
@@ -298,5 +299,23 @@ describe("userPane.invoke", () => {
     await expect(caller.userPane.invoke({ paneId: "p_9", method: "list" })).rejects.toThrow(
       "no pane p_9",
     );
+  });
+});
+
+// @unit composition.trpc-user-pane-reload-test userPane.reload reloads the named user pane and returns its problems
+describe("userPane.reload", () => {
+  test("passes the user pane's id and returns the problems", async () => {
+    const ids: string[] = [];
+    const caller = createAppRouter({
+      ...deps(),
+      reloadUserPane: async (id) => {
+        ids.push(id);
+        return ["client build failed"];
+      },
+    } as AppRouterDeps).createCaller({});
+    expect(await caller.userPane.reload({ id: "todo" })).toEqual({
+      problems: ["client build failed"],
+    });
+    expect(ids).toEqual(["todo"]);
   });
 });

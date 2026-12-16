@@ -34,4 +34,4 @@ export {
   type ServiceGateway,
   supervisePane,
 } from "./supervisor.ts";
-export { watchPanes } from "./watch.ts";
+export { reloadUserPane, watchPanes } from "./watch.ts";
