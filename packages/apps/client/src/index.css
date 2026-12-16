@@ -1830,8 +1830,10 @@
   }
 
   /* agent chat on a narrow pane (a phone, or any pane under 520px): one settings button, an
-   * icon-only send, thumb-size controls and the question pinned above the composer */
-  [data-pane-ade-slot="acp-pane"] {
+   * icon-only send, thumb-size controls and the question pinned above the composer.
+   * The subagent viewer is the same column, so its transcript scrolls inside the pane */
+  [data-pane-ade-slot="acp-pane"],
+  [data-pane-ade-slot="acp-subagent-pane"] {
     container-type: inline-size;
     display: flex;
     flex-direction: column;
