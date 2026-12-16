@@ -42,7 +42,9 @@ function walk(dir: string): string[] {
 const sourceSlots = new Set<string>();
 const variables = new Map<string, Set<string>>();
 for (const file of walk(join(ROOT, "packages"))) {
-  if (file.includes(`${sep}css-hooks${sep}`) || file.endsWith("css-hooks.tsx")) continue;
+  if (file.includes(`${sep}css-hooks${sep}`) || file.endsWith("css-hooks.tsx") || file === BUNDLE) {
+    continue;
+  }
   const source = readFileSync(file, "utf8");
   if (file.endsWith(".tsx")) {
     for (const match of source.matchAll(SLOT)) {
