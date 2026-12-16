@@ -44,14 +44,14 @@ Only `shared` is required. Start from `pane-ade new <id>`, not an empty folder: 
 
 Before you write UI, a type or a helper, check that `@pane-ade/ui` and `@pane-ade/sdk` do not already export it (`pane-ade ref source <dir>`, then `packages/kernel/ui/src/index.ts`, `packages/kernel/ui/src/ui/index.ts` and `packages/sdk/src/*/index.ts`). A hand-rolled copy is invisible to themes and drifts from the shell.
 
-- **Controls:** `Button`, `Input`, `Checkbox`, `Toggle`, `Badge`, `Card`, `List`, `ListItem`, `ListItemButton`, `DropdownMenu*`, `ResizableTable` and `Icon` from `@pane-ade/ui`. Never a raw `<button>`, `<input>` or `type="checkbox"`; a control with no slot is unstyled in every theme. Pass `data-pane-ade-slot="<id>-…"` to a primitive to add your own hook.
-- **Icons:** `<Icon name="…" />`, and a real `icon` name on the view and the bar command, not `"square"`.
-- **Errors:** a failed action goes to `reportError(error, { source: "<id>" })`, not a hand-built message with a fixed colour. Render inline only when the pane has a place for the failure.
-- **Pane chrome:** `usePaneTitle`, `usePaneHeader` and `usePaneStatus` set the tab title, header and status; do not draw your own header.
+- **Controls:** `Button`, `Input`, `Checkbox`, `Toggle`, `Badge`, `Card`, `List`, `ListItem`, `ListItemButton`, `DropdownMenu*`, `ResizableTable` and `Icon` from `@pane-ade/ui`. A raw `<button>`, `<input>` or `type="checkbox"` has no slot, so every theme leaves it unstyled. Pass `data-pane-ade-slot="<id>-…"` to a primitive only when the pane needs its own hook; it replaces the primitive's slot.
+- **Icons:** `<Icon name="…" />`, and a real `icon` name on the view and the bar command; replace the scaffold's `"square"`.
+- **Errors:** a failed action goes to `reportError(error, { source: "<id>" })`, which toasts and logs once. Render inline only when the pane has a place for the failure.
+- **Pane chrome:** `usePaneTitle`, `usePaneHeader` and `usePaneStatus` set the tab title, header and status.
 - **Markdown, files, workbench:** `Markdown`, `useFileWatch`, `workbench.open`, `notify`, `useClientState`.
-- **Types:** `PaneView`, `ClientManifest`, `PaneManifest`, `ServerMigration`, `PaneHostContext` and `PaneLogFields` come from the SDK. No `any`: type a migration as `ServerMigration` and a method's params through `method(schema, …)`. Share one schema between server and client through `src/shared/methods.ts`.
-- **Server:** `ctx.log`, `ctx.openDatabase`, `ctx.publish` (push instead of polling), `ctx.onPaneClose`, `ctx.config()`.
-- **Colours and sizes:** theme tokens with fallbacks only (`var(--pane-ade-…)`). Look the token names up with `pane-ade ref css-hooks`; never a literal colour.
+- **Types:** `PaneView` and `ClientManifest` come from `@pane-ade/sdk/client`, `ServerMigration`, `PaneHostContext` and `PaneLogFields` from `@pane-ade/sdk/server`, `PaneManifest` from `@pane-ade/sdk`. Type a migration as `ServerMigration` and a method's params through `method(schema, …)`. Share one schema between server and client through `src/shared/methods.ts`.
+- **Server:** `ctx.publish` pushes to the browser instead of polling; the rest of `ctx` is in Contract above.
+- **Colours and sizes:** theme tokens with fallbacks (`var(--pane-ade-…)`); `pane-ade ref css-hooks` lists the names.
 
 ## Patterns
 
