@@ -64,7 +64,9 @@ export class PaneSupervisor implements SupervisedPane {
     const callable = new Set(this.declared.requires);
     this.lifecycle = new PaneLifecycle({
       id: options.id,
-      startupTimeoutMs: options.startupTimeoutMs ?? 8000,
+      // The first start of a new pane-ade binary can be slow (over 8 s on Windows once), and a pane
+      // that misses this stays unloaded until the next restart, so it allows for that.
+      startupTimeoutMs: options.startupTimeoutMs ?? 30_000,
       killChild: () => this.kill(),
     });
     this.crashes = new CrashWindow({

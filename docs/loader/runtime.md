@@ -69,7 +69,7 @@ an absolute path or `..` may leave the workspace.
 ### Supervision
 
 An unexpected exit restarts the child with doubling backoff (250 ms base). More
-than five crashes in 60 s marks it failed. A child that is not ready within 8 s,
+than five crashes in 60 s marks it failed. A child that is not ready within 30 s,
 or that exits before ready, fails the load. `activate()` must return before the
 kernel services exist, so it cannot depend on `ctx.workspaces`.
 
