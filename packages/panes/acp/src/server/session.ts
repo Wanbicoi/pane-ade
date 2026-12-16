@@ -681,7 +681,7 @@ export class AcpSession {
     images: readonly AcpImage[],
   ): Promise<void> {
     // @call acp.interrupt-question Decline the waiting question and end its turn
-    if (this.status.state === "busy" && this.questions.size > 0) await this.interruptForPrompt();
+    if (this.questions.size > 0) await this.interruptForPrompt();
     if (this.status.state === "busy") {
       // NOTE: Refuse what could not be sent now, so a bad message is not queued to fail later.
       this.checkPrompt(text, images);
@@ -793,15 +793,16 @@ export class AcpSession {
   }
 
   // @unit acp.interrupt-question Let a new message take over from a question nobody answered
-  // The question is declined, so the transcript shows it was not answered, and the turn that
-  // waits on it is stopped; the message then runs as the next turn.
+  // The question is declined, so the transcript shows it was not answered, and a turn still
+  // waiting on it is stopped; the message then runs as the next turn. A turn that already
+  // ended (the agent asked and stopped) has nothing to stop, so only the decline is sent.
   private async interruptForPrompt(): Promise<void> {
-    const sessionId = this.sessionId;
-    const connection = this.connection;
-    if (!connection || sessionId === undefined) return;
     for (const id of [...this.questions.keys()]) {
       this.settleQuestion(id, "declined", { action: "decline" });
     }
+    const sessionId = this.sessionId;
+    const connection = this.connection;
+    if (this.status.state !== "busy" || !connection || sessionId === undefined) return;
     await connection.agent.notify(methods.agent.session.cancel, { sessionId });
     await this.turn;
   }

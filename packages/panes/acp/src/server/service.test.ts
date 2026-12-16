@@ -198,6 +198,19 @@ function fakeAgent(options: FakeOptions = {}): AgentConnector {
             await say(
               `outcome:${answer.outcome.outcome === "selected" ? answer.outcome.optionId : "cancelled"}`,
             );
+          } else if (text === "askend") {
+            // The question goes out and the turn ends without waiting for the answer.
+            void client
+              .request(methods.client.elicitation.create, {
+                mode: "form",
+                sessionId: params.sessionId,
+                message: "Which library?",
+                requestedSchema: {
+                  type: "object",
+                  properties: { q0: { type: "string", title: "Library" } },
+                },
+              })
+              .then((reply) => say(`reply:${JSON.stringify(reply)}`));
           } else if (text === "ask") {
             const reply = await client.request(methods.client.elicitation.create, {
               mode: "form",
@@ -938,6 +951,19 @@ describe("acp service", () => {
       expect(
         entries.filter((entry) => entry.kind === "message" && entry.role === "user"),
       ).toHaveLength(2);
+    });
+
+    test("a message sent after the turn ended with a question still open declines it", async () => {
+      const { service, entries, statuses, options } = await harness();
+      await service.open("p1", options);
+      await turn(service, "askend");
+      await eventually(
+        service,
+        () => questionOf(entries) !== undefined && statuses.at(-1)?.state === "ready",
+      );
+      await service.prompt("p1", "open review tab", [], []);
+      expect(questionOf(entries)).toMatchObject({ outcome: "declined" });
+      await eventually(service, () => said(entries, 'reply:{"action":"decline"}'));
     });
 
     test("stopping the turn ends a waiting question as cancelled", async () => {
