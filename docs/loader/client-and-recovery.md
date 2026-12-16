@@ -118,9 +118,9 @@ bundled, and an import would leave the bundle stale after an edit.
 
 ## Known limits
 
-- `userPane.reload` does not apply a change to the shared manifest or `package.json`, which
-  the kernel imported at start, and it does not load a pane folder created after the start.
-  Those need a pane-ade restart.
+- `userPane.reload` does not apply a change to the shared entry (`methods.ts` aside) or
+  `package.json`, which the kernel imported at start, and it does not load a pane folder created
+  after the start. Those need a pane-ade restart; for the first, the reload's problems say so.
 - A theme file is watched by path, so replacing a directory symlink above it while
   pane-ade runs silences it until the next restart. Edits through a symlinked
   folder, and atomic saves, are fine.

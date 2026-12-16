@@ -63,6 +63,29 @@ describe("reloadUserPane", () => {
     expect(logged.entries().some((entry) => entry.message === "reloaded")).toBe(true);
   });
 
+  test("says a restart is needed once the shared entry changed, not for the schema file or the server code", async () => {
+    const { dir, reload } = await start();
+    expect(await reload()).toEqual([]);
+    const schemas = join(dir, "src/shared/methods.ts");
+    writeFileSync(schemas, `${readFileSync(schemas, "utf8")}\n// edited\n`);
+    writeFileSync(join(dir, "src/server/index.ts"), serverSource("two"));
+    expect(await reload()).toEqual([]);
+    const entry = join(dir, "src/shared/index.ts");
+    writeFileSync(entry, `${readFileSync(entry, "utf8")}\n// edited\n`);
+    const problems = await reload();
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("restart pane-ade");
+  });
+
+  test("says a restart is needed once package.json changed", async () => {
+    const { dir, reload } = await start();
+    const manifest = join(dir, "package.json");
+    writeFileSync(manifest, `${readFileSync(manifest, "utf8")}\n`);
+    const problems = await reload();
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("restart pane-ade");
+  });
+
   test("returns a broken edit's problems, logs them and still notifies", async () => {
     const { dir, changed, logged, reload } = await start();
     writeFileSync(join(dir, "src/server/index.ts"), "export default {{");

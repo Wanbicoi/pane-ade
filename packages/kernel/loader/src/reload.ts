@@ -6,13 +6,18 @@ import { paneLog } from "./pane-log.ts";
 // own config files (`pane-ade.json` and its local override), rebuilds the client bundle, restarts
 // the server process and calls `notify` so the browser reloads the pane. The outcome goes to the
 // log, and the problems come back so a caller can show them. It does not apply a change to the
-// shared manifest or package.json, which the kernel already imported.
+// shared entry or package.json, which the kernel already imported; it reports that one as a problem.
 export async function reloadUserPane(
   pane: UserPane,
   notify: (panePackageId: string) => void,
 ): Promise<readonly string[]> {
   const { id } = pane.descriptor;
   const problems = [...pane.reloadConfig(), ...(await pane.reload())];
+  if (pane.restartNeeded()) {
+    problems.push(
+      "src/shared/ or package.json changed, and a reload cannot apply it: restart pane-ade",
+    );
+  }
   if (problems.length === 0) paneLog(id).info("reloaded");
   for (const problem of problems) paneLog(id).error(`reload: ${problem}`);
   notify(id);

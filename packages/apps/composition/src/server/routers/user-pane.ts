@@ -49,7 +49,7 @@ export function createUserPaneRouter(deps: UserPaneRouterDeps) {
       reload: t.procedure
         .meta({
           description:
-            'Applies an edit to a loaded user pane: re-reads its `pane-ade.json`, rebuilds its client, restarts its server and reloads it in open browsers. Run it after editing `src/client/`, `src/server/` or its config; pane-ade does not watch pane folders. A change to `src/shared/` or `package.json` is not applied by it and needs a restart of pane-ade. Returns `{"problems": [...]}`, empty when the reload worked; the same lines go to the diagnostics log.',
+            'Applies an edit to a loaded user pane: re-reads its `pane-ade.json`, rebuilds its client, restarts its server and reloads it in open browsers. Run it after editing `src/client/`, `src/server/` or its config; pane-ade does not watch pane folders. A change to `src/shared/` (other than `methods.ts`) or `package.json` is not applied by it: the result then lists a problem that says to restart pane-ade. Returns `{"problems": [...]}`, empty when the reload worked; the same lines go to the diagnostics log.',
         })
         .input(reloadParams)
         .output(z.object({ problems: z.array(z.string()) }))

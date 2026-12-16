@@ -19,6 +19,7 @@ import {
 } from "@pane-ade/sdk/server";
 import { type BundleResult, bundleClient } from "./bundle.ts";
 import { discoverPanes, type PaneDescriptor } from "./discover.ts";
+import { kernelInputs } from "./kernel-inputs.ts";
 import { type ContractEntries, linkContracts, linkHostPackages } from "./links.ts";
 import { readPaneConfig } from "./pane-config.ts";
 import { paneLog } from "./pane-log.ts";
@@ -97,6 +98,12 @@ export interface UserPane {
    * section. A file that fails the schema keeps the last good section and returns the problem.
    */
   reloadConfig(): string[];
+  /**
+   * Whether the shared entry, the files beside it in `src/shared/` (`methods.ts` aside) or
+   * package.json changed since this pane loaded. A reload cannot apply that edit, because the
+   * kernel imported them once; only a restart of pane-ade does.
+   */
+  restartNeeded(): boolean;
   serverManifest(): ServerManifest<Record<string, unknown>>;
   /** The schemas the pane declared for its server methods, as of the last load or reload. */
   methodSchemas(): PaneMethodSchemas | undefined;
@@ -219,6 +226,7 @@ async function importMethods(descriptor: PaneDescriptor): Promise<PaneMethodSche
 }
 
 async function loadOne(descriptor: PaneDescriptor, options: LoadOptions): Promise<UserPane> {
+  const loadedInputs = kernelInputs(descriptor);
   const entry = await importShared(descriptor);
   let methodSchemas = await importMethods(descriptor);
   const manifest = entry.manifest ?? entry.default;
@@ -355,6 +363,7 @@ async function loadOne(descriptor: PaneDescriptor, options: LoadOptions): Promis
       server?.setConfig(section);
       return [];
     },
+    restartNeeded: () => kernelInputs(descriptor) !== loadedInputs,
     serverManifest,
     methodSchemas: () => methodSchemas,
   };
