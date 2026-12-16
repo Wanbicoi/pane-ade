@@ -16,7 +16,7 @@ Repo tooling. Run through `package.json` scripts (`bun run <name>`) where one ex
 
 `bun run release <patch|minor|major|x.y.z> [--dry-run]` takes the conventional commits since the previous `v*` tag, prepends them to `CHANGELOG.md`, bumps the root `package.json` (the one place the version lives), commits `chore(release): vX` and tags `vX`. It pushes nothing and refuses a dirty tree.
 
-A change a user must act on gets `!` after its type and a `BREAKING CHANGE: <what to do>` footer, for example `BREAKING CHANGE: rename ui.theme to ui.themes in config.json`. The entry lists it under Breaking changes with that step as `Migrate:`. The release workflow publishes the entry as the GitHub release notes (`release/notes.ts`), the binary carries `CHANGELOG.md` for the doctor, and the first start of a new version names the version before it in `server.info` (`upgradedFrom`), the doctor and a one-time toast.
+A change a user must act on gets `!` after its type and a `BREAKING CHANGE: <what to do>` footer, for example `BREAKING CHANGE: rename ui.theme to ui.themes in config.json`. The entry lists it under Breaking changes with that step as `Migrate:`. The release workflow publishes the entry as the GitHub release notes (`release/notes.ts`), the binary carries `CHANGELOG.md` for the doctor, and every run of an upgraded version names the version before it in `server.info` (`upgradedFrom`) and the doctor, which lists every release since; each browser shows a toast once per upgrade. The release workflow fails before publishing when `CHANGELOG.md` has no entry for the tag.
 
 `bun run fix` runs every generator and then the formatter (`gen/all.ts`); `prepare` runs it with `--untracked`, so installs only write gitignored output. `tsconfig.json` covers every folder here.
 

@@ -16,6 +16,7 @@ export { readSelection } from "./selection.ts";
 import { createUiClient } from "./client.ts";
 import { type ClientRuntime, createClientRuntime } from "./runtime.ts";
 import type { TrpcClient, TrpcMutations, TrpcQueries } from "./trpc.ts";
+import type { SocketTransport } from "./ws.ts";
 
 export interface TrpcCall {
   readonly path: string;
@@ -89,4 +90,37 @@ export function createTestRuntime(
   const client = createUiClient();
   client.trpc = options.trpc ?? fakeTrpc().client;
   return createClientRuntime(manifests, options.commands ?? {}, options.commandMeta ?? [], client);
+}
+
+/** A socket transport a test opens, closes and feeds messages to by hand. */
+export class FakeTransport implements SocketTransport {
+  closed = false;
+  private readonly listeners = new Map<string, Array<(event: MessageEvent) => void>>();
+
+  addEventListener(
+    type: "open" | "close" | "message",
+    listener: (event: MessageEvent) => void,
+  ): void {
+    const list = this.listeners.get(type) ?? [];
+    list.push(listener);
+    this.listeners.set(type, list);
+  }
+
+  close(): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.emit("close", new MessageEvent("close"));
+  }
+
+  open(): void {
+    this.emit("open", new MessageEvent("open"));
+  }
+
+  message(data: string): void {
+    this.emit("message", new MessageEvent("message", { data }));
+  }
+
+  private emit(type: string, event: MessageEvent): void {
+    for (const listener of this.listeners.get(type) ?? []) listener(event);
+  }
 }

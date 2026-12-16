@@ -15,8 +15,8 @@ const SECTIONS: readonly { readonly type: string; readonly title: string }[] = [
 ];
 
 const SUBJECT = /^(?<type>[a-z]+)(?:\((?<scope>[^)]+)\))?(?<breaking>!)?: (?<description>.+)$/;
-/** The conventional-commit footer; its text runs to the next blank line. */
-const BREAKING_FOOTER = /^BREAKING[ -]CHANGE: (?<text>.+(?:\n.+)*)/m;
+/** The conventional-commit footer; its text runs to a blank line or the next trailer (`Refs: #4`). */
+const BREAKING_FOOTER = /^BREAKING[ -]CHANGE: (?<text>.+(?:\n(?![\w-]+(?:: | #)).+)*)/m;
 
 /**
  * Read a conventional commit message: its first line is the subject, and a

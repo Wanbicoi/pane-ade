@@ -1,38 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { createPushClient } from "./push.ts";
-import { PaneAdeSocket, type SocketTransport } from "./ws.ts";
-
-class FakeTransport implements SocketTransport {
-  closed = false;
-  private readonly listeners = new Map<string, Array<(event: MessageEvent) => void>>();
-
-  addEventListener(
-    type: "open" | "close" | "message",
-    listener: (event: MessageEvent) => void,
-  ): void {
-    const list = this.listeners.get(type) ?? [];
-    list.push(listener);
-    this.listeners.set(type, list);
-  }
-
-  close(): void {
-    if (this.closed) return;
-    this.closed = true;
-    this.emit("close", new MessageEvent("close"));
-  }
-
-  open(): void {
-    this.emit("open", new MessageEvent("open"));
-  }
-
-  message(data: string): void {
-    this.emit("message", new MessageEvent("message", { data }));
-  }
-
-  private emit(type: string, event: MessageEvent): void {
-    for (const listener of this.listeners.get(type) ?? []) listener(event);
-  }
-}
+import { FakeTransport } from "./test-support.ts";
+import { PaneAdeSocket } from "./ws.ts";
 
 function setup() {
   const push = createPushClient();

@@ -58,10 +58,15 @@ async function readUnreleased(): Promise<Release | undefined> {
 
 // @unit server.read-changelog Read the released entries from the changelog the program carries
 // The build embeds CHANGELOG.md, so an installed binary shows the notes of its own release
-// and the ones before it, with no source checkout.
-function readChangelog(): Release[] {
-  // @call core.parse-changelog Read the newest releases back out of the changelog
-  return parseChangelog(changelogText, RELEASES_SHOWN);
+// and the ones before it, with no source checkout. After an upgrade it lists every release
+// since the version before it, so no migration step is cut off; otherwise the newest few.
+/** @public Asserted by the doctor-facts tests. */
+export function releasesSince(changelog: string, upgradedFrom: string | null): Release[] {
+  // @call core.parse-changelog Read the releases back out of the changelog, newest first
+  const releases = parseChangelog(changelog);
+  const since =
+    upgradedFrom === null ? -1 : releases.findIndex((release) => release.version === upgradedFrom);
+  return releases.slice(0, Math.max(since, RELEASES_SHOWN));
 }
 
 // NOTE: A file that does not exist yet is normal; any other failure (permissions, a bad path) is
@@ -80,6 +85,8 @@ function readDatabase(config: PaneAdeConfig): DoctorFacts["database"] {
 interface DoctorSources {
   config: PaneAdeConfig;
   configService: Pick<ConfigService, "status">;
+  /** The version before an upgrade to this one, or null. */
+  upgradedFrom: string | null;
 }
 
 // @unit server.read-doctor-facts Collect the doctor's facts from the running process
@@ -87,6 +94,7 @@ interface DoctorSources {
 export async function readDoctorFacts({
   config,
   configService,
+  upgradedFrom,
 }: DoctorSources): Promise<DoctorFacts> {
   const localPath = localConfigPath(config.configDir);
   // NOTE: The two lookups share no state, so they run together.
@@ -98,8 +106,8 @@ export async function readDoctorFacts({
   ]);
   return {
     build,
-    // @call server.read-changelog Read the released entries from the changelog file
-    changelog: [...(unreleased ? [unreleased] : []), ...readChangelog()],
+    // @call server.read-changelog List the releases since the upgrade, or the newest few
+    changelog: [...(unreleased ? [unreleased] : []), ...releasesSince(changelogText, upgradedFrom)],
     // @call config.status Say whether the last config load took effect
     config: { ...configService.status(), localPath, localExists: existsSync(localPath) },
     database: readDatabase(config),

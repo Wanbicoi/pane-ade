@@ -2,22 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { VERSION } from "@pane-ade/core";
 import type { NotificationInput } from "@pane-ade/ui";
 import { createUiClient } from "@pane-ade/ui/host";
-import { fakeTrpc } from "@pane-ade/ui/test-support";
+import { FakeTransport, fakeTrpc } from "@pane-ade/ui/test-support";
 import { watchUpgrade } from "./upgrade-notice.ts";
-
-class FakeTransport {
-  private readonly listeners = new Map<string, Array<(event: MessageEvent) => void>>();
-
-  addEventListener(type: "open" | "close" | "message", listener: (event: MessageEvent) => void) {
-    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
-  }
-
-  close(): void {}
-
-  open(): void {
-    for (const listener of this.listeners.get("open") ?? []) listener(new MessageEvent("open"));
-  }
-}
 
 function setup(upgradedFrom: string | null, announced: string | null = null) {
   const transport = new FakeTransport();

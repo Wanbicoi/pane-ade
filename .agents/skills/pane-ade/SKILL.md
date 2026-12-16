@@ -64,7 +64,7 @@ When this skill and its references do not answer a question, read pane-ade's own
 
 - To trace a subsystem, set `logging.namespaces` in the config, for example `{ "agents": "debug" }`, then reproduce.
 
-- After an upgrade, `doctor.report` has `server.upgradedFrom` set. Read its `changelog` and apply each `Migrate:` step under Breaking changes that touches the config folder or a user pane.
+- When `doctor.report` has `server.upgradedFrom` set, pane-ade was upgraded from that version. Its `changelog` lists every release since; apply each `Migrate:` step under Breaking changes that touches the config folder or a user pane.
 
 - `pane-ade --safe` starts with all user panes off. Use it when pane-ade does not start because of a user pane.
 

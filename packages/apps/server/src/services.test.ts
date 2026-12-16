@@ -62,7 +62,7 @@ describe("composed services reach the routers", () => {
       setColorScheme: async () => {},
       paneReport: () => [],
       callUserPane: async () => null,
-      doctorFacts: () => readDoctorFacts({ config, configService }),
+      doctorFacts: () => readDoctorFacts({ config, configService, upgradedFrom: null }),
       safeMode: false,
       upgradedFrom: null,
       broadcast: () => {},

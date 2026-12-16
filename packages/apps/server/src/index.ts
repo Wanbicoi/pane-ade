@@ -59,7 +59,7 @@ async function startServer(
       config,
       paneReport: () => reportPanes(panes),
       // @call server.read-doctor-facts Collect the doctor's facts from the running process
-      doctorFacts: () => readDoctorFacts({ config, configService }),
+      doctorFacts: () => readDoctorFacts({ config, configService, upgradedFrom }),
       callUserPane: async (paneType, method, params) => {
         const owner = panes?.host.panes().find((pane) => pane.manifest.panes?.[paneType]);
         if (!owner) throw new PaneAdeError(`no user pane owns the pane type "${paneType}"`);

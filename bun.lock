@@ -120,6 +120,7 @@
         "@trpc/server": "catalog:",
         "pathe": "catalog:",
         "superjson": "catalog:",
+        "zod": "catalog:",
       },
       "devDependencies": {
         "kysely": "catalog:",

@@ -21,6 +21,8 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --ignore-scripts
+      - name: Release notes from this version's CHANGELOG.md entry (fails before anything is published)
+        run: bun scripts/release/notes.ts "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
       - name: Build every platform (one host, official Bun runtime per target)
         run: bun scripts/build/binary.ts
       - name: Example user-pane dependencies (the smoke loads them)
@@ -70,8 +72,6 @@ jobs:
           case "${GITHUB_REF_NAME#v}" in
             *-*) prerelease="--prerelease" ;;
           esac
-          # The notes are this version's CHANGELOG.md entry, so both say the same thing.
-          bun scripts/release/notes.ts "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
           gh release create "${GITHUB_REF_NAME}" \
             --title "pane-ade ${GITHUB_REF_NAME}" \
             --notes-file "$RUNNER_TEMP/notes.md" \

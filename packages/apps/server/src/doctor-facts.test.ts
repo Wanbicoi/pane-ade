@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import type { PaneAdeConfig } from "@pane-ade/core";
 import { join } from "pathe";
-import { readDoctorFacts } from "./doctor-facts.ts";
+import { readDoctorFacts, releasesSince } from "./doctor-facts.ts";
 
 let dir: string;
 
@@ -22,6 +22,7 @@ function facts(database: string, error: string | null = null) {
   return readDoctorFacts({
     config,
     configService: { status: () => ({ checkedAt: "t", error }) },
+    upgradedFrom: null,
   });
 }
 
@@ -68,5 +69,27 @@ describe("readDoctorFacts", () => {
     const result = await facts(join(dir, "pane-ade.db"));
     expect(result.themes).toEqual([]);
     expect(result.logFile).toBe(join(dir, "diagnostics.log"));
+  });
+});
+
+// @unit server.releases-since-test After an upgrade the doctor lists every release since the version before it
+describe("releasesSince", () => {
+  const changelog = Array.from(
+    { length: 8 },
+    (_, i) => `## 0.${8 - i}.0 - 2026-12-0${8 - i}\n\n- change ${8 - i}\n`,
+  ).join("\n");
+
+  test("without an upgrade, lists the newest five", () => {
+    expect(releasesSince(changelog, null).map((release) => release.version)).toEqual([
+      "0.8.0",
+      "0.7.0",
+      "0.6.0",
+      "0.5.0",
+      "0.4.0",
+    ]);
+  });
+
+  test("after a long jump, lists every release since the version before it", () => {
+    expect(releasesSince(changelog, "0.1.0")).toHaveLength(7);
   });
 });

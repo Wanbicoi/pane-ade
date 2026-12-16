@@ -15,8 +15,8 @@ export const serverInfoSchema = z.object({
   /** True when the server started without user panes (`--safe`). */
   safeMode: z.boolean(),
   /**
-   * The version this database last ran before this one, when this run is the first since an
-   * upgrade; null otherwise. The doctor's changelog lists what changed since then.
+   * The version this one replaced, on every run until the next upgrade; null on a first install
+   * or after a downgrade. The doctor's changelog lists every release since then.
    */
   upgradedFrom: z.string().nullable(),
 });

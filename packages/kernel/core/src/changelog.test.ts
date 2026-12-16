@@ -20,7 +20,7 @@ describe("parseCommit", () => {
 
   test("a BREAKING CHANGE footer marks it breaking and says how to migrate", () => {
     const commit = parseCommit(
-      "feat(config): rename ui.theme\n\nWhy it changed.\n\nBREAKING CHANGE: rename ui.theme to\nui.themes in config.json\n\nRefs: #4",
+      "feat(config): rename ui.theme\n\nWhy it changed.\n\nBREAKING CHANGE: rename ui.theme to\nui.themes in config.json\nRefs: #4",
     );
     expect(commit?.breaking).toBe(true);
     expect(commit?.migration).toBe("rename ui.theme to ui.themes in config.json");

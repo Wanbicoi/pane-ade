@@ -18,7 +18,7 @@ const browserDeps: UpgradeNoticeDeps = {
 };
 
 // @unit client.upgrade-notice Tell the user once that pane-ade was upgraded, and where to read what changed
-// `server.info` names the version before an upgrade on the first run of a new one. The toast
+// `server.info` names the version an upgrade replaced, on every run of the new one. The toast
 // shows once per upgrade in this browser and opens the doctor, whose changelog lists the
 // breaking changes and their migration steps.
 export function watchUpgrade(
@@ -41,6 +41,8 @@ export function watchUpgrade(
           action: { label: "Open doctor", run: () => runCommand("pane.newDoctor") },
         });
       },
+      // A failed query means the socket dropped; the next open asks again, and the server keeps
+      // the upgrade for every run of this version, so the notice is not lost.
       () => undefined,
     );
   });

@@ -73,7 +73,7 @@ function versionSection({ version, build, changelog, server }: DoctorReport): Do
       : [
           {
             label: "Upgraded",
-            value: `from ${server.upgradedFrom}; the changes below say what to check`,
+            value: `from ${server.upgradedFrom}; every release since is below, breaking changes with the step to take`,
           },
         ]),
     {

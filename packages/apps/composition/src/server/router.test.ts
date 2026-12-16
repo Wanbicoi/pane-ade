@@ -198,7 +198,7 @@ describe("server.info", () => {
     expect(info.safeMode).toBe(true);
   });
 
-  test("says which version ran before, on the first run after an upgrade", async () => {
+  test("says which version an upgrade replaced", async () => {
     const info = await createAppRouter({ ...deps(), upgradedFrom: "0.1.0-beta.1" })
       .createCaller({})
       .server.info();
