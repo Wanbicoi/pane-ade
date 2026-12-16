@@ -20,7 +20,7 @@ const OUT = join(ROOT, "docs", "gen", "css-hooks");
 const CLIENT = join(ROOT, "packages", "apps", "client");
 const SLOT = /data-pane-ade-slot=(?:"([a-z0-9-]+)"|\{`?"?([a-z0-9-]+)"?`?\})/g;
 const VARIABLE = /--pane-ade-[a-z0-9-]+/g;
-// The binary carries the pages (`pane-ade css-hooks [page]`), so they match the installed version.
+// The binary carries the pages (`pane-ade ref css-hooks [page]`), so they match the installed version.
 // The module is generated and git-ignored: `bun run fix` (and the binary build) writes it.
 const BUNDLE = join(ROOT, "packages", "apps", "cli", "bin", "css-hooks.gen.ts");
 
@@ -248,7 +248,7 @@ ${index}
 `,
 );
 
-/** The pages keyed as `pane-ade css-hooks <page>` takes them: `README`, `layout`, `panes/terminal`. */
+/** The pages keyed as `pane-ade ref css-hooks <page>` takes them: `README`, `layout`, `panes/terminal`. */
 function bundleModule(pages: ReadonlyMap<string, string>): string {
   const entries = [...pages]
     .sort(([a], [b]) => a.localeCompare(b))

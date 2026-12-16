@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { cssHooksPage } from "./css-hooks.ts";
 
 // @unit cli.css-hooks-test The binary prints the css-hooks index and each page by name
-describe("pane-ade css-hooks", () => {
+describe("pane-ade ref css-hooks", () => {
   test("prints the index when no page is named", () => {
     expect(cssHooksPage(undefined)).toContain("data-pane-ade-slot");
   });

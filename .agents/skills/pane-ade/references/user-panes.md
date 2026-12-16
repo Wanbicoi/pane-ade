@@ -8,7 +8,7 @@ The config folder (`pane-ade user-panes` prints it on its first line) is the use
 
 - `config.json`: settings, keymap, the dock and its bar, `ui.themes`, and the `userPanes` selection.
 - `user-panes/<id>/`: one folder per user pane.
-- `diagnostics.log`: one JSON object per line with `time`, `level`, `ns` (the subsystem or pane id), `message`, and fields such as `paneId`. Every load error, build error, crash and browser-side error lands here.
+- `diagnostics.log`: one JSON object per line with `time`, `level`, `ns` (the subsystem or pane id), `message`, and fields such as `paneId`. Every load error, build error and crash lands here, and so does a user pane's load or render failure in the browser.
 - `data/<id>/`: private storage for each pane. Not version controlled.
 - `node_modules/@pane-ade/`: pane-ade's own packages, rewritten at every start. Never edit.
 - The folder is a git repo (`pane-ade new` makes it one). Commit working states; `git revert` is the way back.

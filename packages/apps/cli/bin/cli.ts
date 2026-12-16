@@ -51,6 +51,15 @@ const indexOption = () =>
   new Option("--index <git-url-or-path>", "marketplace index (or PANE_ADE_MARKET_INDEX)");
 const yesOption = () => new Option("-y, --yes", "skip the confirmation prompt");
 
+/** How the server runs: the root command starts it with these, and `daemon enable` passes them on. */
+function withServerOptions(command: Command): Command {
+  return command
+    .option("-p, --port <number>", "port to listen on (default 4780)")
+    .option("-H, --host <address>", "bind address (default 127.0.0.1)")
+    .option("-d, --db <path>", "SQLite database path (default ~/.local/state/pane-ade/pane-ade.db)")
+    .addOption(configOption());
+}
+
 /** The server a command talks to: `--url`, or `--host`/`--port` (and their environment variables). */
 function withTarget(command: Command): Command {
   return command
@@ -118,16 +127,12 @@ async function startServer(flags: ServerOptions): Promise<void> {
 // @unit cli.program The commands, their arguments and options, in one definition
 // The help, the usage errors and the parsing all come from it, so they cannot disagree.
 function program(): Command {
-  const cli = new Command("pane-ade")
+  const cli = withServerOptions(new Command("pane-ade"))
     .description("personal agentic development environment")
     .version(VERSION, "-v, --version", "print the version")
     .helpOption("-h, --help", "show help")
     .enablePositionalOptions()
     .showHelpAfterError("(add --help for usage)")
-    .option("-p, --port <number>", "port to listen on (default 4780)")
-    .option("-H, --host <address>", "bind address (default 127.0.0.1)")
-    .option("-d, --db <path>", "SQLite database path (default ~/.local/state/pane-ade/pane-ade.db)")
-    .addOption(configOption())
     .option("--safe", "start without user panes (recovery mode)")
     .addHelpText("after", CONFIG_HELP)
     .allowExcessArguments(true)
@@ -252,13 +257,8 @@ function program(): Command {
     .description(
       "run the server in the background (systemd user service, launchd job or scheduled task)",
     );
-  daemon
-    .command("enable")
+  withServerOptions(daemon.command("enable"))
     .description("start the server in the background now and at login")
-    .option("-p, --port <number>", "port to listen on")
-    .option("-H, --host <address>", "bind address")
-    .option("-d, --db <path>", "SQLite database path")
-    .addOption(configOption())
     // @call cli.daemon-enable Run pane-ade in the background and start it at login
     .action((options: DaemonOptions) => enableDaemon(options));
   daemon

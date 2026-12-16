@@ -137,9 +137,7 @@ describe("catalog router", () => {
     );
   });
 
-  // NOTE: `pane-ade ctl procedures` is an agent's only reference for a call, so a procedure
-  // without a description is a call the agent has to guess.
-  test("every procedure describes itself", async () => {
+  test("every procedure describes itself, so a caller of ctl never has to guess", async () => {
     const caller = createAppRouter(deps()).createCaller({});
     const procedures = await caller.catalog.procedures();
     const undescribed = procedures.filter((entry) => !entry.description).map((entry) => entry.path);
