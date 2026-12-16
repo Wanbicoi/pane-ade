@@ -68,8 +68,10 @@ const platforms: readonly Platform[] = current
       })
     : PLATFORMS;
 
-// The built-in themes are generated, and the binary carries them: they must exist before the bundle.
+// The built-in themes and the css-hooks pages are generated, and the binary carries them: they
+// must exist before the bundle.
 await runCommand(["bun", join(ROOT, "scripts/gen/themes.ts")]);
+await runCommand(["bun", join(ROOT, "scripts/gen/css-hooks.ts")]);
 if (!args.includes("--reuse-client")) {
   console.log("building the client");
   await runCommand(["bun", "run", "--cwd", join(ROOT, "packages/apps/client"), "build"]);

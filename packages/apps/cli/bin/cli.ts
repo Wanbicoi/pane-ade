@@ -6,6 +6,7 @@ import { errorMessage, PaneAdeError, VERSION } from "@pane-ade/core";
 import { readRawConfig } from "@pane-ade/core/config";
 import { linkHostPackages } from "@pane-ade/loader";
 import { loadPanes, run } from "@pane-ade/server";
+import { cssHooksPage } from "./css-hooks.ts";
 import { CTL_HELP, runCtl } from "./ctl.ts";
 import { runDaemon } from "./daemon.ts";
 import { runMarket } from "./market.ts";
@@ -20,6 +21,7 @@ Usage:
   pane-ade new <id> [--slot <built-in>]   scaffold a user pane (--slot replaces a built-in)
   pane-ade eject <built-in>               copy a built-in's source into the config folder as a reference
   pane-ade themes export <dir>            copy the built-in themes into <dir> as css files (existing files are kept)
+  pane-ade css-hooks [page]               print this version's theme hooks (slots, states, variables); no page prints the index
   pane-ade check-contract <pane-id>    run the built-in contract's conformance suite against a user pane
   pane-ade ctl procedures|call ...        call any procedure of a running server (pane-ade ctl help)
   pane-ade eval <code|->                  run a script in an open browser tab, with the UI SDK in scope (needs dev.eval)
@@ -164,6 +166,9 @@ async function runSubcommand(
     case "eject":
       if (!argument) throw new PaneAdeError("usage: pane-ade eject <built-in>");
       ejectPane(argument, common);
+      return;
+    case "css-hooks":
+      process.stdout.write(cssHooksPage(argument));
       return;
     case "themes": {
       const destination = flags.positionals[2];

@@ -21,3 +21,4 @@ pane-ade.local.json
 # local scratch notes and screenshots (never commit)
 /.scratch/
 /packages/kernel/config/src/bundled-themes.gen.ts
+/packages/apps/cli/bin/css-hooks.gen.ts
