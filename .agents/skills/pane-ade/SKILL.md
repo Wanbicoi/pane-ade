@@ -8,7 +8,7 @@ description: "Operate a running pane-ade, the personal agentic development envir
 
 pane-ade is a local server with a browser UI: panes (terminal, editor, explorer, agent chat and more) in a layout, backed by one SQLite database. Its CLI is `pane-ade`. `pane-ade --help` lists the commands and `pane-ade <command> --help` a command's arguments and flags; this skill covers the branches an agent meets.
 
-If `pane-ade` is not on the `PATH`, stop and tell the user to install it. The install steps are in the pane-ade repo at `docs/install.md`.
+Run `pane-ade` by name. When it is not on the `PATH` but `PANE_ADE_SELF` is set (an agent chat pane sets it), run that command in its place: the variable is a JSON array, the executable first and then its arguments. `PANE_ADE_SELF=["C:\\tools\\pane-ade.exe"]` means `& "C:\tools\pane-ade.exe" ctl call pane.list` in PowerShell, and `["/usr/bin/bun","/src/pane-ade.ts"]` means `/usr/bin/bun /src/pane-ade.ts ctl call pane.list`. Every `pane-ade …` command in this skill means that command. When neither works, stop and tell the user to install it; the steps are in the pane-ade repo at `docs/install.md`.
 
 ## Check whether you run inside pane-ade
 
@@ -83,13 +83,13 @@ Skip the discovery steps above for these. `<me>` is `PANE_ADE_PANE_ID`; write it
 
 1. Run `pane-ade new <id>`, then `pane-ade bun install` in `user-panes/<id>/`. Done when that folder has `package.json`, `src/shared/index.ts` and `node_modules/`.
 2. Read [user-panes.md](./references/user-panes.md). Done when you know the contract for the part you change.
-3. Edit the files under `user-panes/<id>/`. Done when the edit is saved. Save each file whole; the live reload runs on every save.
-4. Read the last line of `diagnostics.log`. Done when it says `loaded` or `reloaded` with no `error` after it.
+3. Edit the files under `user-panes/<id>/`. Done when the edit is saved.
+4. After an edit to `src/client/` or `src/server/`, run `pane-ade ctl call userPane.reload '{"id":"<id>"}'`. Done when it returns `{"problems":[]}`; a listed problem is the build or start failure to fix.
 5. Open the pane with `pane.create '{"type":"<id>"}'` and take `paneId` from its result, then exercise every server method with `pane-ade ctl call userPane.invoke '{"paneId":"<pane-id>","method":"<name>","params":{…}}'`, and try the UI. Done when each method returned the expected result; a pane that only loads is not tested.
 
-- pane-ade rebuilds the client and restarts the pane's server on save.
+- A file watcher may also reload on save, but it did not fire on a Windows install; `userPane.reload` is the step that counts.
 - Add an npm package with `pane-ade bun add <pkg>` in the pane's folder. pane-ade carries its own bun; never install bun separately.
-- A change to `src/shared/`, `package.json` or `userPanes.slots` needs a restart of pane-ade.
+- A change to `src/shared/`, `package.json` or `userPanes.slots`, and a new pane folder, needs a restart of pane-ade. Ask the user to restart it; a restart stops the server your own chat runs on, so never do it yourself.
 - Check a replacement's contract with `pane-ade check-contract <pane-id>`.
 
 ## Replace a built-in
