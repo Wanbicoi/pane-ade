@@ -4,7 +4,10 @@ import { t } from "@pane-ade/sdk/server";
 import type { AppRouterDeps } from "../deps.ts";
 import { readServerInfo } from "./server.ts";
 
-type DoctorRouterDeps = Pick<AppRouterDeps, "config" | "safeMode" | "paneReport" | "doctorFacts">;
+type DoctorRouterDeps = Pick<
+  AppRouterDeps,
+  "config" | "safeMode" | "upgradedFrom" | "paneReport" | "doctorFacts"
+>;
 
 // @unit composition.trpc-doctor-report Gather what a user needs to troubleshoot this install
 // One read of the version, the build, the changelog, the server's resolved

@@ -14,6 +14,11 @@ export const serverInfoSchema = z.object({
   startedAt: z.string(),
   /** True when the server started without user panes (`--safe`). */
   safeMode: z.boolean(),
+  /**
+   * The version this database last ran before this one, when this run is the first since an
+   * upgrade; null otherwise. The doctor's changelog lists what changed since then.
+   */
+  upgradedFrom: z.string().nullable(),
 });
 
 export type ServerInfo = z.infer<typeof serverInfoSchema>;

@@ -4,10 +4,13 @@ import { t } from "@pane-ade/sdk/server";
 import { z } from "zod";
 import type { AppRouterDeps } from "../deps.ts";
 
-type ServerRouterDeps = Pick<AppRouterDeps, "config" | "safeMode" | "setColorScheme">;
+type ServerRouterDeps = Pick<
+  AppRouterDeps,
+  "config" | "safeMode" | "upgradedFrom" | "setColorScheme"
+>;
 
 export function readServerInfo(
-  { config, safeMode }: Pick<AppRouterDeps, "config" | "safeMode">,
+  { config, safeMode, upgradedFrom }: Pick<AppRouterDeps, "config" | "safeMode" | "upgradedFrom">,
   startedAt: string,
 ): ServerInfo {
   return {
@@ -19,6 +22,7 @@ export function readServerInfo(
     pid: process.pid,
     startedAt,
     safeMode,
+    upgradedFrom,
   };
 }
 

@@ -116,6 +116,8 @@ export interface AppRouterDeps {
   /** Run a server method of the user pane that owns `paneType`; rejects when none does. */
   callUserPane: (paneType: string, method: string, params: unknown) => Promise<unknown>;
   safeMode: boolean;
+  /** The version this database ran before an upgrade, on the first run of a new one; else null. */
+  upgradedFrom: string | null;
   setColorScheme: (mode: ColorSchemeMode) => Promise<void>;
   registry: ServiceRegistry;
 }

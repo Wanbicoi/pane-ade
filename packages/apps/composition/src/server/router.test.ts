@@ -74,6 +74,7 @@ function deps(): AppRouterDeps {
       logFile: "/x/diagnostics.log",
     }),
     safeMode: false,
+    upgradedFrom: null,
     broadcast: () => undefined,
     app: {} as AppRouterDeps["app"],
   };
@@ -185,6 +186,7 @@ describe("server.info", () => {
       port: 4780,
       pid: process.pid,
       safeMode: false,
+      upgradedFrom: null,
     });
     expect(Number.isNaN(Date.parse(info.startedAt))).toBe(false);
   });
@@ -194,6 +196,13 @@ describe("server.info", () => {
       .createCaller({})
       .server.info();
     expect(info.safeMode).toBe(true);
+  });
+
+  test("says which version ran before, on the first run after an upgrade", async () => {
+    const info = await createAppRouter({ ...deps(), upgradedFrom: "0.1.0-beta.1" })
+      .createCaller({})
+      .server.info();
+    expect(info.upgradedFrom).toBe("0.1.0-beta.1");
   });
 
   test("returns a null config path when the server runs on defaults", async () => {

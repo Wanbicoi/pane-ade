@@ -16,6 +16,7 @@ const HEALTHY: DoctorReport = {
     pid: 7,
     startedAt: "2026-11-22T05:30:42.000Z",
     safeMode: false,
+    upgradedFrom: null,
   },
   config: {
     checkedAt: "2026-11-22T05:31:00.000Z",
@@ -87,6 +88,14 @@ describe("buildDoctorModel", () => {
       changelog: [{ version: "Unreleased", date: "d", body }],
     };
     expect(lines(report, "version")[2]?.value).not.toMatch(/\*\*|^#|^- /m);
+  });
+
+  test("after an upgrade, says which version ran before", () => {
+    const report = { ...HEALTHY, server: { ...HEALTHY.server, upgradedFrom: "0.1.0-beta.1" } };
+    expect(lines(report, "version").find((line) => line.label === "Upgraded")?.value).toStartWith(
+      "from 0.1.0-beta.1",
+    );
+    expect(lines(HEALTHY, "version").some((line) => line.label === "Upgraded")).toBe(false);
   });
 
   test("shows the API address and the address the UI is served from", () => {

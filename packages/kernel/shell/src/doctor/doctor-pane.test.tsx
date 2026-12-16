@@ -21,6 +21,7 @@ const REPORT: DoctorReport = {
     pid: 7,
     startedAt: "2026-11-22T05:30:42.000Z",
     safeMode: false,
+    upgradedFrom: null,
   },
   config: {
     checkedAt: "2026-11-22T05:31:00.000Z",

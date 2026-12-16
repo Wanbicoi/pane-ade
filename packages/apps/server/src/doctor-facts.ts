@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+/// <reference path="./text-modules.d.ts" />
+import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { ConfigService } from "@pane-ade/config";
 import { themeReport } from "@pane-ade/config";
@@ -7,6 +8,7 @@ import { commitsSinceRelease, parseChangelog, renderChanges } from "@pane-ade/co
 import { localConfigPath } from "@pane-ade/core/config";
 import { diagnosticsLogPath } from "@pane-ade/loader";
 import type { DoctorFacts } from "@pane-ade/protocol";
+import changelogText from "../../../../CHANGELOG.md" with { type: "text" };
 
 /** The checkout this server runs from: `packages/apps/server/src` is four folders below it. */
 const CHECKOUT = join(import.meta.dir, "..", "..", "..", "..");
@@ -44,27 +46,22 @@ async function readBuild(): Promise<Build> {
 // A user sees the changes made now and not only the ones a release already recorded.
 async function readUnreleased(): Promise<Release | undefined> {
   // @call core.commits-since-release List the commits since the newest release tag
-  const { since, subjects } = await commitsSinceRelease(inCheckout, UNRELEASED_COMMITS);
-  if (subjects.length === 0) return undefined;
+  const { since, messages } = await commitsSinceRelease(inCheckout, UNRELEASED_COMMITS);
+  if (messages.length === 0) return undefined;
   return {
     version: "Unreleased",
-    date: since === undefined ? `latest ${subjects.length} commits` : `since ${since}`,
+    date: since === undefined ? `latest ${messages.length} commits` : `since ${since}`,
     // @call core.render-changes Group the commits into features, fixes and the rest
-    body: renderChanges(subjects),
+    body: renderChanges(messages),
   };
 }
 
-// @unit server.read-changelog Read the released entries from the changelog file
-// The changelog is informational. A copy without the file, or one that cannot read it,
-// lists no releases; the config and the database, whose failures a user must act on,
-// report their own errors.
+// @unit server.read-changelog Read the released entries from the changelog the program carries
+// The build embeds CHANGELOG.md, so an installed binary shows the notes of its own release
+// and the ones before it, with no source checkout.
 function readChangelog(): Release[] {
-  try {
-    // @call core.parse-changelog Read the newest releases back out of the changelog file
-    return parseChangelog(readFileSync(join(CHECKOUT, "CHANGELOG.md"), "utf8"), RELEASES_SHOWN);
-  } catch {
-    return [];
-  }
+  // @call core.parse-changelog Read the newest releases back out of the changelog
+  return parseChangelog(changelogText, RELEASES_SHOWN);
 }
 
 // NOTE: A file that does not exist yet is normal; any other failure (permissions, a bad path) is

@@ -65,9 +65,17 @@ function plainChanges(markdown: string): string {
     .replaceAll("**", "");
 }
 
-function versionSection({ version, build, changelog }: DoctorReport): DoctorSectionModel {
+function versionSection({ version, build, changelog, server }: DoctorReport): DoctorSectionModel {
   const lines: DoctorLine[] = [
     { label: "Version", value: version },
+    ...(server.upgradedFrom === null
+      ? []
+      : [
+          {
+            label: "Upgraded",
+            value: `from ${server.upgradedFrom}; the changes below say what to check`,
+          },
+        ]),
     {
       label: "Build",
       value:

@@ -64,6 +64,7 @@ describe("composed services reach the routers", () => {
       callUserPane: async () => null,
       doctorFacts: () => readDoctorFacts({ config, configService }),
       safeMode: false,
+      upgradedFrom: null,
       broadcast: () => {},
       app: services.application,
     });

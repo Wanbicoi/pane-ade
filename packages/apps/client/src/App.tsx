@@ -38,6 +38,7 @@ import { useSystemColorScheme } from "./color-scheme.ts";
 import { applyCustomCss } from "./custom-css.ts";
 import { LoadingScreen } from "./LoadingScreen.tsx";
 import { watchServerRestart } from "./server-restart.ts";
+import { watchUpgrade } from "./upgrade-notice.ts";
 
 // @unit client.socket-bridge Bridge pushes into the store
 // Each state push is validated before it reaches the store,
@@ -105,9 +106,12 @@ function useSocketBridge() {
     const offCache = startBootCacheWriter(store);
     // @call client.reload-on-restart Reload when the reconnected socket serves a new server process
     const offRestart = watchServerRestart(runtime.client);
+    // @call client.upgrade-notice Tell the user once that pane-ade was upgraded
+    const offUpgrade = watchUpgrade(runtime.client);
     socket.connect();
     return () => {
       offRestart();
+      offUpgrade();
       offCache();
       offSnapshot();
       offConfig();

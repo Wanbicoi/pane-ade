@@ -1,6 +1,7 @@
 // Cut a release: bump the version, write the changelog entry, commit and tag.
 // `bun run release <patch|minor|major|x.y.z> [--dry-run]`. The entry is the
-// conventional commits since the previous `v*` tag, or since the start when there is none.
+// conventional commits since the previous `v*` tag, or since the start when there is none;
+// a `BREAKING CHANGE: <what to do>` footer puts its migration step under Breaking changes.
 // The root package.json is the one place the version lives. Nothing is pushed.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -45,10 +46,10 @@ async function main(): Promise<void> {
     throw new Error("the working tree has changes; commit or stash them before a release");
   }
 
-  const { since, subjects } = await commitsSinceRelease(tryGit);
+  const { since, messages } = await commitsSinceRelease(tryGit);
   // NOTE: A failed lookup and an empty range look alike here; neither is worth a release.
-  if (subjects.length === 0) throw new Error("there are no commits to release");
-  const entry = renderEntry({ version, date: new Date().toISOString().slice(0, 10), subjects });
+  if (messages.length === 0) throw new Error("there are no commits to release");
+  const entry = renderEntry({ version, date: new Date().toISOString().slice(0, 10), messages });
 
   if (dryRun) {
     console.log(`${tag} (since ${since ?? "the first commit"})\n\n${entry}`);

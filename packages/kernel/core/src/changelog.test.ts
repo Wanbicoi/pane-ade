@@ -14,7 +14,16 @@ describe("parseCommit", () => {
       scope: "doctor",
       breaking: false,
       description: "show the version",
+      migration: undefined,
     });
+  });
+
+  test("a BREAKING CHANGE footer marks it breaking and says how to migrate", () => {
+    const commit = parseCommit(
+      "feat(config): rename ui.theme\n\nWhy it changed.\n\nBREAKING CHANGE: rename ui.theme to\nui.themes in config.json\n\nRefs: #4",
+    );
+    expect(commit?.breaking).toBe(true);
+    expect(commit?.migration).toBe("rename ui.theme to ui.themes in config.json");
   });
 
   test("marks a bang as breaking", () => {
@@ -42,6 +51,15 @@ describe("renderChanges", () => {
   test("lists breaking changes first", () => {
     const body = renderChanges(["feat!: new shape"]);
     expect(body.indexOf("Breaking changes")).toBeLessThan(body.indexOf("Features"));
+  });
+
+  test("puts the migration step under its breaking change", () => {
+    const body = renderChanges([
+      "fix(config)!: drop x\n\nBREAKING CHANGE: remove x from config.json",
+    ]);
+    expect(body).toStartWith(
+      "### Breaking changes\n\n- **config:** drop x\n  Migrate: remove x from config.json",
+    );
   });
 
   test("says so when nothing is listed", () => {
@@ -87,7 +105,7 @@ describe("parseChangelog", () => {
 
   test("reads back what renderEntry wrote", () => {
     const subjects = ["feat(a): one", "fix: two"];
-    const entry = renderEntry({ version: "1.2.3", date: "2026-01-02", subjects });
+    const entry = renderEntry({ version: "1.2.3", date: "2026-01-02", messages: subjects });
     expect(parseChangelog(entry)).toEqual([
       { version: "1.2.3", date: "2026-01-02", body: renderChanges(subjects) },
     ]);
@@ -101,14 +119,14 @@ describe("commitsSinceRelease", () => {
 
   test("lists the commits after the newest tag", async () => {
     const result = await commitsSinceRelease(
-      runner({ describe: "v0.2.0", log: "feat: a\nfix: b\n" }),
+      runner({ describe: "v0.2.0", log: "feat: a\n\nbody line\n\x1e\nfix: b\n\x1e\n" }),
     );
-    expect(result).toEqual({ since: "v0.2.0", subjects: ["feat: a", "fix: b"] });
+    expect(result).toEqual({ since: "v0.2.0", messages: ["feat: a\n\nbody line", "fix: b"] });
   });
 
   test("with no tag, lists the newest commits and says there is no tag", async () => {
     const result = await commitsSinceRelease(runner({ describe: undefined, log: "feat: a" }));
-    expect(result).toEqual({ since: undefined, subjects: ["feat: a"] });
+    expect(result).toEqual({ since: undefined, messages: ["feat: a"] });
   });
 
   test("asks for the range after the tag only when there is a tag", async () => {
@@ -117,10 +135,10 @@ describe("commitsSinceRelease", () => {
       asked.push([...args]);
       return args[0] === "describe" ? "v1.0.0" : "";
     }, 5);
-    expect(asked[1]).toEqual(["log", "--no-merges", "--format=%s", "-n5", "v1.0.0..HEAD"]);
+    expect(asked[1]).toEqual(["log", "--no-merges", "--format=%B%x1e", "-n5", "v1.0.0..HEAD"]);
   });
 
   test("lists nothing when the lookup fails", async () => {
-    expect((await commitsSinceRelease(runner({}))).subjects).toEqual([]);
+    expect((await commitsSinceRelease(runner({}))).messages).toEqual([]);
   });
 });

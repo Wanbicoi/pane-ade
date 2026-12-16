@@ -70,9 +70,11 @@ jobs:
           case "${GITHUB_REF_NAME#v}" in
             *-*) prerelease="--prerelease" ;;
           esac
+          # The notes are this version's CHANGELOG.md entry, so both say the same thing.
+          bun scripts/release/notes.ts "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
           gh release create "${GITHUB_REF_NAME}" \
             --title "pane-ade ${GITHUB_REF_NAME}" \
-            --generate-notes \
+            --notes-file "$RUNNER_TEMP/notes.md" \
             $prerelease \
             dist/bin/pane-ade-linux-x64 dist/bin/pane-ade-linux-arm64 \
             dist/bin/pane-ade-darwin-x64 dist/bin/pane-ade-darwin-arm64 \

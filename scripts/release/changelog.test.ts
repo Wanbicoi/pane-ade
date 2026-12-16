@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CHANGELOG_HEADER, nextVersion, prependEntry } from "./changelog.ts";
+import { CHANGELOG_HEADER, nextVersion, prependEntry, releaseNotes } from "./changelog.ts";
 
 describe("nextVersion", () => {
   test("bumps each part and resets the lower ones", () => {
@@ -31,5 +31,17 @@ describe("prependEntry", () => {
 
   test("keeps the header on top", () => {
     expect(prependEntry(CHANGELOG_HEADER, "## 0.2.0 - d\n").startsWith("# Changelog")).toBe(true);
+  });
+});
+
+describe("releaseNotes", () => {
+  const changelog = `${CHANGELOG_HEADER}\n## 0.2.0 - 2026-12-16\n\n### Fixes\n\n- two\n\n## 0.1.0 - 2026-12-01\n\n- one\n`;
+
+  test("is the body of that version's entry", () => {
+    expect(releaseNotes(changelog, "0.2.0")).toBe("### Fixes\n\n- two\n");
+  });
+
+  test("fails when the changelog has no entry for the version", () => {
+    expect(() => releaseNotes(changelog, "0.3.0")).toThrow("no entry for 0.3.0");
   });
 });

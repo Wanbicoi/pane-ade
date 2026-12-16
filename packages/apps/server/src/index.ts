@@ -16,6 +16,7 @@ import { applyLogging } from "./logging.ts";
 import { reportPanes } from "./pane-report.ts";
 import type { PanePackageRuntime } from "./panes.ts";
 import { createRestHandler } from "./rest.ts";
+import { recordRunVersion } from "./run-version.ts";
 import { isAllowedOrigin } from "./security.ts";
 import { bootstrap, createServices, type PaneAdeServices, shutdownServices } from "./services.ts";
 import { createStaticHandler } from "./static.ts";
@@ -48,6 +49,8 @@ async function startServer(
 
   // @call server.live-sync Wire live services into the push hub
   startLiveSync({ hub, services, configService });
+  // @call server.record-run-version Remember this version and say which ran before an upgrade
+  const upgradedFrom = await recordRunVersion(services.db);
 
   const app = services.application;
   const router = createAppRouter(
@@ -63,6 +66,7 @@ async function startServer(
         return callPaneMethod(owner, method, params);
       },
       safeMode: panes?.safeMode ?? false,
+      upgradedFrom,
       // @call server.save-color-scheme Store the mode the user chose
       setColorScheme: (mode) => saveColorScheme(services.db, configService, mode),
       broadcast: (method, params) => hub.send(method, params),
