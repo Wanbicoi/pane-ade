@@ -62,11 +62,11 @@ describe("pane-ade user errors", () => {
     expectNoStack(stderr);
   }, 20_000);
 
-  test.concurrent("ejecting an unknown pane prints a plain message and no stack", async () => {
-    const { exitCode, stderr } = await runCli(["eject", "nope"]);
+  test.concurrent("an unknown ref prints a plain message and no stack", async () => {
+    const { exitCode, stderr } = await runCli(["ref", "nope"]);
 
     expect(exitCode).toBe(1);
-    expect(stderr).toContain('"nope" is not a built-in pane');
+    expect(stderr).toContain('unknown ref "nope"');
     expectNoStack(stderr);
   }, 20_000);
 });

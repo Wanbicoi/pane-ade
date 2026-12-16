@@ -69,11 +69,6 @@ export const ALLOWED_LITERALS: readonly KernelVocabularyException[] = [
       "the folder beside the database where built-in pane processes keep their files, not a pane type",
   },
   {
-    file: "packages/apps/cli/bin/panes.ts",
-    value: "panes",
-    reason: "the repository's packages/panes folder, where built-in pane sources live",
-  },
-  {
     file: "packages/kernel/loader/src/config-folder.ts",
     value: "git",
     reason: "the git executable that makes the config folder a repository, not the git pane",
@@ -83,6 +78,12 @@ export const ALLOWED_LITERALS: readonly KernelVocabularyException[] = [
     value: "git",
     reason: "the git executable that clones marketplace indexes and panes, not the git pane",
     max: 1,
+  },
+  {
+    file: "packages/apps/cli/bin/source.ts",
+    value: "git",
+    reason:
+      "the git executable, which lists the repository's tracked files to pack, not the git pane",
   },
 ];
 
@@ -109,12 +110,6 @@ export const ALLOWED_WORDS: readonly KernelVocabularyException[] = [
   },
   {
     file: "packages/apps/cli/bin/panes.ts",
-    value: "agent",
-    reason: "the external coding agent that edits the config folder, not the agents pane",
-    max: 3,
-  },
-  {
-    file: "packages/apps/cli/bin/panes.ts",
     value: "git",
     reason:
       "the git executable and repositories (config folder, marketplace, worktrees), not the git pane",
@@ -124,6 +119,13 @@ export const ALLOWED_WORDS: readonly KernelVocabularyException[] = [
     file: "packages/apps/cli/bin/market.ts",
     value: "agent",
     reason: "the external coding agent that edits the config folder, not the agents pane",
+  },
+  {
+    file: "packages/apps/cli/bin/source.ts",
+    value: "git",
+    reason:
+      "the git executable, which lists the repository's tracked files to pack, not the git pane",
+    max: 2,
   },
   {
     file: "packages/apps/cli/bin/market.ts",

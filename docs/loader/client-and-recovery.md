@@ -127,8 +127,8 @@ leave the bundle stale after an edit.
   folder, and atomic saves, are fine.
 - A built-in cannot be copied wholesale and run as a user pane. Its service
   already runs behind this host, but its router, publishers and pane runtimes are
-  adapters in the kernel process. `pane-ade eject <built-in>` copies the source to
-  `<config>/reference/<id>/` as reading material instead.
+  adapters in the kernel process. `pane-ade ref source <dir>` writes the source
+  as reading material instead.
 - A user pane replaces a built-in's service, not its tRPC router: the browser
   keeps calling the built-in's procedures, which call whichever provider is loaded.
   A replacement that needs different procedures also adds its own client and

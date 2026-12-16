@@ -144,8 +144,8 @@ around.
   editor depend on it optionally and degrade gracefully. Git diff rendering
   lives in `packages/panes/git`. The workspaces list pane lives in the shell.
 - **Replacement:** config names the provider for each slot; the built-in is the
-  fallback. `pane-ade eject <pane>` copies a built-in's source into the config
-  folder.
+  fallback. `pane-ade ref source <dir>` writes the program's source, built-ins
+  included, as reading material.
 - **User server code:** one child process per user pane, JSON-RPC 2.0 over
   stdio. Built-ins run in-process.
 - **User client code:** bundled by the host with React, `@pane-ade/ui` and the SDK
@@ -161,7 +161,7 @@ around.
 - **CSS:** stable `data-pane-ade-*` attributes plus CSS variables. Internal class
   names are not API.
 - **Editing agent:** external agent in a terminal pane. pane-ade ships the
-  `pane-ade` skill, SDK types, the eject command, and a diagnostics log file. No
+  `pane-ade` skill, SDK types, `pane-ade ref` (source, theme hooks, themes), and a diagnostics log file. No
   built-in agent.
 - **Reload:** file watcher rebuilds client code and restarts the pane's
   child process. A crash restarts with backoff; repeated failure falls back to
@@ -182,14 +182,14 @@ around.
 ## Status (2026-11-13)
 
 Done: the taxonomy and boundary lint; the runtime loader, slots, safe mode,
-the log file, hot reload; `pane-ade new/eject/user-panes`; the generated
+the log file, hot reload; `pane-ade new/ref/user-panes`; the generated
 `data-pane-ade-slot` reference; the git-index marketplace; a worked explorer
 replacement verified in a browser; git extracted as a pane with a published
 contract; the lint exception list for panes reaching kernel packages is empty.
 
 Where this deviates from the decisions above:
 
-- **Eject** copies a built-in's source to `<config>/reference/<id>/` as reading
+- **`ref source`** writes a built-in's source (with the rest of the program) as reading
   material. Built-ins run in-process on tRPC and use services the child process
   protocol does not offer, so their source does not load as a user pane
   unchanged. `pane-ade new --slot` is the working path.

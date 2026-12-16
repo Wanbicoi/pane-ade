@@ -42,7 +42,7 @@ Only `shared` is required. Start from `pane-ade new <id>`, not an empty folder: 
 
 ## Patterns
 
-- Read a built-in before you write a similar pane: `pane-ade eject <built-in>` copies its source to `reference/<built-in>/`. Do not edit `reference/`; it does not load.
+- Read a built-in before you write a similar pane: `pane-ade ref source <new-dir>` writes the source; the built-in is `packages/panes/<built-in>/`. Keep the copy outside the config folder; it does not load.
 - Style the pane through its own `css` in `package.json`. Prefix its slots with its id (`data-pane-ade-slot="<id>-row"`), and read the theme's tokens with fallbacks (`var(--pane-ade-space, 4px)`). Hard-coded colours break under every other theme; see [custom-theme.md](./custom-theme.md).
 - Declare traits, not layout: `headerless`, `fixedSize: "fit"`, `closable: false`, `narrow: true`. Set `narrow` only after trying the pane at about 360px wide.
 - Keep the pane's settings in its own `pane-ade.json`, checked by its schema. A schema rejection keeps the last good config.

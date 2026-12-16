@@ -10,3 +10,9 @@ declare module "pane-ade:host" {
 
   export const HOST: Parameters<typeof embedHost>[0];
 }
+
+declare module "pane-ade:source" {
+  /** The embedded archive of the program's source (`packSource`), as a file path. */
+  const archive: string;
+  export default archive;
+}

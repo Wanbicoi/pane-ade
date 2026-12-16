@@ -1,7 +1,7 @@
 ---
 
 name: pane-ade
-description: "Operate a running pane-ade, the personal agentic development environment: drive it with `pane-ade ctl`, read its state, troubleshoot it, scaffold or replace a pane, eject a built-in as a reference, or install a pane from a marketplace index. Use when asked to change or read pane-ade, or when `PANE_ADE=1` is set."
+description: "Operate a running pane-ade, the personal agentic development environment: drive it with `pane-ade ctl`, read its state, troubleshoot it, scaffold or replace a pane, read its source and theme hooks, or install a pane from a marketplace index. Use when asked to change or read pane-ade, or when `PANE_ADE=1` is set."
 ---
 
 # pane-ade
@@ -24,6 +24,16 @@ Read the reference that matches the task, and only that one:
 
 - Writing or debugging a user pane: [user-panes.md](./references/user-panes.md).
 - Writing a theme or changing how a pane looks: [custom-theme.md](./references/custom-theme.md).
+
+## Read the source
+
+When this skill and its references do not answer a question, read pane-ade's own code. It matches the installed version; a clone of the repo may not.
+
+1. Run `pane-ade ref source <new-dir>`. Done when `<new-dir>/packages/` and `<new-dir>/docs/` exist.
+2. Search it (`rg <term> <new-dir>`). Done when you found the code that answers the question.
+
+- `packages/panes/<id>/` is a built-in pane; `packages/kernel/` is the shell; `docs/` explains the architecture.
+- `pane-ade ref` lists the other reference material: the theme hooks and the built-in themes.
 
 ## Locate and inspect
 
@@ -67,12 +77,12 @@ Read the reference that matches the task, and only that one:
 
 ## Replace a built-in
 
-1. Run `pane-ade eject <built-in>`. Done when `<config>/reference/<built-in>/` exists.
+1. Run `pane-ade ref source <new-dir>` and read `packages/panes/<built-in>/`. Done when you know the built-in's commands and service.
 2. Run `pane-ade new <id>-custom --slot <built-in>`. Done when the replacement scaffold exists.
 3. Select it in the config under `userPanes.slots`. Done when the config names it for the slot.
 4. Restart pane-ade. Done when `pane-ade user-panes` lists it as the slot's pane.
 
-- The copy in `reference/` does not load as a pane: built-ins run in-process.
+- The built-in's source does not load as a user pane: built-ins run in-process.
 - The replacement keeps the built-in's pane type and command ids, so layouts, menus and keybindings keep working.
 
 ## Marketplace

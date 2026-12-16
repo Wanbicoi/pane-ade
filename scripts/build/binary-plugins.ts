@@ -13,6 +13,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Glob } from "bun";
 import { z } from "zod";
+import { packSource } from "../../packages/apps/cli/bin/source.ts";
 import {
   hostPackageDir,
   hostPackageEntry,
@@ -238,6 +239,15 @@ export function binaryPlugin(options: PluginOptions): Bun.BunPlugin {
       build.onLoad({ filter: /.*/, namespace: "pane-ade-source" }, (args) => ({
         loader: "file",
         contents: readFileSync(sources[Number(args.path.split(":")[2])]?.[1] ?? ""),
+      }));
+      // The program's own source, for `pane-ade ref source`: one archive file, see `packSource`.
+      build.onResolve({ filter: /^pane-ade:source$/ }, (args) => ({
+        path: args.path,
+        namespace: "pane-ade-source-archive",
+      }));
+      build.onLoad({ filter: /.*/, namespace: "pane-ade-source-archive" }, () => ({
+        loader: "file",
+        contents: packSource(ROOT),
       }));
       ripgrepPlugin(options.ripgrep, fileSha256(options.ripgrep)).setup(build);
       build.onResolve({ filter: /^pane-ade:(client-files|host)$/ }, (args) => ({

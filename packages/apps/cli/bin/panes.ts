@@ -1,5 +1,4 @@
-import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { mkdirSync } from "node:fs";
 import { builtinPaneIds } from "@pane-ade/composition";
 import {
   conformanceSuite,
@@ -76,36 +75,6 @@ export function newPanePackage(id: string, options: Common & { slot?: string }):
   } else {
     console.log("\nRestart pane-ade to load it.");
   }
-}
-
-function builtinSource(id: string): string | null {
-  const root = resolve(dirname(Bun.fileURLToPath(import.meta.url)), "..", "..", "..", "panes", id);
-  return existsSync(join(root, "package.json")) ? root : null;
-}
-
-// @unit cli.panes-eject Copy a built-in pane's source into the config folder as a reference
-// Built-ins run in-process on tRPC, so their source cannot load as a
-// user pane unchanged. The copy goes to \`reference/<id>/\`, which is not
-// scanned as a pane, for an agent to read while writing a replacement with
-// \`pane-ade new <id> --slot <id>\`.
-export function ejectPane(id: string, options: Common): void {
-  if (!builtinPaneIds().includes(id)) {
-    throw new PaneAdeError(`"${id}" is not a built-in pane (${builtinPaneIds().join(", ")})`);
-  }
-  const source = builtinSource(id);
-  if (!source) throw new PaneAdeError("built-in sources are not available in this installation");
-  const { dir } = location(options);
-  const target = join(dir, "reference", id);
-  if (existsSync(target)) rmSync(target, { recursive: true, force: true });
-  mkdirSync(dirname(target), { recursive: true });
-  cpSync(source, target, {
-    recursive: true,
-    filter: (path) => !path.includes("node_modules"),
-  });
-  console.log(`copied the built-in "${id}" source to ${target}`);
-  console.log(
-    `It is a reference, not a loadable pane (built-ins use in-process services).\nWrite a replacement with: pane-ade new ${id}-custom --slot ${id}`,
-  );
 }
 
 // @unit cli.check-contract Run a built-in contract's conformance suite against a user pane

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { exportThemes } from "./themes.ts";
 
 // @unit cli.themes-export-test Exporting writes every built-in theme and keeps a user's edits
-describe("pane-ade themes export", () => {
+describe("pane-ade ref themes", () => {
   test("writes each built-in theme once and keeps existing files", () => {
     const dir = mkdtempSync(join(tmpdir(), "ade-export-"));
     const first = exportThemes(dir);
