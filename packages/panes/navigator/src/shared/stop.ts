@@ -37,9 +37,15 @@ export const navigatorLoadSchema = z.object({
 });
 
 export const navigatorSaveParams = z.object({
-  upsert: z.array(stopSchema).max(MAX_STOPS_LIMIT),
-  remove: z.array(z.string()).max(MAX_REMOVES_LIMIT),
-  current: z.string().nullable(),
+  upsert: z
+    .array(stopSchema)
+    .max(MAX_STOPS_LIMIT)
+    .meta({ description: "Stops to add or replace, matched by id." }),
+  remove: z
+    .array(z.string())
+    .max(MAX_REMOVES_LIMIT)
+    .meta({ description: "Ids of stops to delete." }),
+  current: z.string().nullable().meta({ description: "The id of the stop the user is at." }),
 });
 
 export type Place = z.infer<typeof placeSchema>;

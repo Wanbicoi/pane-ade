@@ -20,16 +20,26 @@ function buildGitRouter(deps: GitRouterDeps) {
   return t.router({
     // @call git.method-read-diff Read a file's diff
     readDiff: t.procedure
+      .meta({
+        description:
+          "Read one file's two sides (base and current) for a side-by-side diff, against HEAD, a range's base or another file.",
+      })
       .input(gitReadDiffParams)
       .output(fileDiffSchema)
       .query(({ input }) => methods.readDiff(input)),
     // @call git.method-read-patch Read a file's changes as a unified diff
     readPatch: t.procedure
+      .meta({
+        description: "Read one file's changes as a unified diff, against HEAD or a range's base.",
+      })
       .input(gitReadPatchParams)
       .output(filePatchSchema)
       .query(({ input }) => methods.readPatch(input)),
     // @call git.method-list-changes List the files a review covers
     listChanges: t.procedure
+      .meta({
+        description: "List the files that differ in the working tree, or across a revision range.",
+      })
       .input(gitListChangesParams)
       .output(gitChangesSchema)
       .query(({ input }) => methods.listChanges(input)),

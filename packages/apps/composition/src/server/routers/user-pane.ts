@@ -6,9 +6,13 @@ import type { AppRouterDeps } from "../deps.ts";
 type UserPaneRouterDeps = Pick<AppRouterDeps, "layout" | "callUserPane">;
 
 const callParams = z.object({
-  paneId: z.string(),
-  method: z.string(),
-  params: z.unknown().optional(),
+  paneId: z.string().meta({
+    description: "An open pane; the call goes to the user pane that owns its type.",
+  }),
+  method: z.string().meta({ description: "The user pane's server method to run." }),
+  params: z.unknown().optional().meta({
+    description: "The method's input, schema-checked like the browser's calls.",
+  }),
 });
 
 // @unit composition.trpc-user-pane-invoke Call a method on the user pane behind a pane
@@ -20,6 +24,10 @@ export function createUserPaneRouter(deps: UserPaneRouterDeps) {
   return t.router({
     userPane: t.router({
       invoke: t.procedure
+        .meta({
+          description:
+            'Run one server method of a user pane: `{"paneId","method","params"}` returns `{"result": ...}`. Any method runs (a create writes), so call only what you mean to.',
+        })
         .input(callParams)
         .output(z.object({ result: z.unknown() }))
         .mutation(async ({ input }) => {

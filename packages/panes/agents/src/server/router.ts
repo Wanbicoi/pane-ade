@@ -12,7 +12,13 @@ function buildAgentsRouter(deps: AgentsRouterDeps) {
   const { agents } = deps;
   return t.router({
     // @call agent.list List agents
-    list: t.procedure.output(z.array(agentRecordSchema)).query(() => agents.list()),
+    list: t.procedure
+      .meta({
+        description:
+          "List the agents seen in open panes, each with its pane, title, last message, progress and state.",
+      })
+      .output(z.array(agentRecordSchema))
+      .query(() => agents.list()),
   });
 }
 

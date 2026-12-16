@@ -43,6 +43,10 @@ function buildSearchRouter(deps: SearchRouterDeps) {
     // @call search.route-files Serve file-name search
     // @unit search.route-files Serve a file-name search
     files: t.procedure
+      .meta({
+        description:
+          "Find files by name in a workspace, ranked best first, honouring the search config's ignore and hidden rules.",
+      })
       .input(searchFilesParams)
       .output(searchFilesResponseSchema)
       .query(async ({ input }) => {
@@ -65,6 +69,10 @@ function buildSearchRouter(deps: SearchRouterDeps) {
     // @call search.route-text Serve content search
     // @unit search.route-text Serve a content search
     text: t.procedure
+      .meta({
+        description:
+          "Search file contents in a workspace for a literal, smart-case string with ripgrep. `partial` is true when the result was cut short.",
+      })
       .input(searchTextParams)
       .output(searchTextResponseSchema)
       .query(async ({ input, signal }) => {

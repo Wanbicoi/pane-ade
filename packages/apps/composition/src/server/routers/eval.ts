@@ -35,10 +35,25 @@ function buildEvalRouter(deps: EvalDeps) {
   return t.router({
     eval: t.router({
       client: t.procedure
+        .meta({
+          description:
+            "Run a script in the open browser tabs with the UI SDK in scope and return its value; the first tab to answer wins, but it runs in every open tab. Needs the server's `dev.eval` switch on. Run a command (palette, shortcuts) this way: `pane-ade eval \"runCommand('<command id>', { ...args })\"`, which runs once per open tab.",
+        })
         .input(
           z.object({
-            code: z.string().min(1, "must not be empty"),
-            timeoutMs: z.number().int().min(1).max(MAX_TIMEOUT_MS).optional(),
+            code: z.string().min(1, "must not be empty").meta({
+              description:
+                "JavaScript run in each browser tab with the UI SDK in scope; its value is returned.",
+            }),
+            timeoutMs: z
+              .number()
+              .int()
+              .min(1)
+              .max(MAX_TIMEOUT_MS)
+              .optional()
+              .meta({
+                description: `How long to wait for a tab to answer, in milliseconds; defaults to ${DEFAULT_TIMEOUT_MS}.`,
+              }),
           }),
         )
         .mutation(({ input, signal }) => {
@@ -74,6 +89,10 @@ function buildEvalRouter(deps: EvalDeps) {
           });
         }),
       result: t.procedure
+        .meta({
+          description:
+            "The browser's reply channel for `eval.client`: a tab posts a script's outcome here. Not for callers.",
+        })
         .input(evalResult)
         .output(z.void())
         .mutation(({ input }) => {

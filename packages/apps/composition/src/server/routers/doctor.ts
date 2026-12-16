@@ -13,12 +13,18 @@ type DoctorRouterDeps = Pick<AppRouterDeps, "config" | "safeMode" | "paneReport"
 export function createDoctorRouter(deps: DoctorRouterDeps, startedAt: string) {
   return t.router({
     doctor: t.router({
-      report: t.procedure.output(doctorReportSchema).query(async () => ({
-        version: VERSION,
-        server: readServerInfo(deps, startedAt),
-        panes: [...deps.paneReport()],
-        ...(await deps.doctorFacts()),
-      })),
+      report: t.procedure
+        .meta({
+          description:
+            "Answer what is wrong with this install in one read: version, build and unreleased changes, the server's host, port and config folder, whether the last config edit took effect (`config.error`), each theme and whether its file exists, the database path and size, every pane (built-in and user) with its load errors, and where the log file is. Reports paths and states, never config contents. Call it before reading diagnostics.log.",
+        })
+        .output(doctorReportSchema)
+        .query(async () => ({
+          version: VERSION,
+          server: readServerInfo(deps, startedAt),
+          panes: [...deps.paneReport()],
+          ...(await deps.doctorFacts()),
+        })),
     }),
   });
 }

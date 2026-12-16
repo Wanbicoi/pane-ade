@@ -22,6 +22,7 @@ const commandEntrySchema = z.object({
 const procedureEntrySchema = z.object({
   path: z.string(),
   type: z.enum(["query", "mutation", "subscription"]),
+  description: z.string().nullable(),
   input: jsonSchema.nullable(),
 });
 
@@ -33,6 +34,12 @@ function isProcedureType(value: unknown): value is ProcedureEntry["type"] {
   return procedureTypes.some((type) => type === value);
 }
 
+/** The description a procedure's `.meta()` gives, or null when it gives none. */
+function describedBy(meta: unknown): string | null {
+  if (typeof meta !== "object" || meta === null || !("description" in meta)) return null;
+  return typeof meta.description === "string" ? meta.description : null;
+}
+
 function readDefinition(procedure: unknown) {
   if (typeof procedure !== "function" || !("_def" in procedure)) return undefined;
   const definition = procedure._def;
@@ -40,7 +47,11 @@ function readDefinition(procedure: unknown) {
   if (!("type" in definition) || !isProcedureType(definition.type)) return undefined;
   const inputs =
     "inputs" in definition && Array.isArray(definition.inputs) ? definition.inputs : [];
-  return { type: definition.type, inputs: inputs.filter((input) => input instanceof z.ZodType) };
+  return {
+    type: definition.type,
+    description: describedBy("meta" in definition ? definition.meta : undefined),
+    inputs: inputs.filter((input) => input instanceof z.ZodType),
+  };
 }
 
 /**
@@ -71,7 +82,12 @@ export function describeProcedures(router: {
   for (const [path, procedure] of Object.entries(router._def.procedures)) {
     const definition = readDefinition(procedure);
     if (definition) {
-      entries.push({ path, type: definition.type, input: inputSchema(definition.inputs) });
+      entries.push({
+        path,
+        type: definition.type,
+        description: definition.description,
+        input: inputSchema(definition.inputs),
+      });
     }
   }
   return entries.sort((a, b) => a.path.localeCompare(b.path));
@@ -114,9 +130,19 @@ export function createCatalogRouter(deps: CatalogRouterDeps) {
   return t.router({
     catalog: t.router({
       // @call composition.trpc-catalog-get Read pane types, commands and pane packages
-      get: t.procedure.output(catalogSchema).query(() => readCatalog(deps)),
+      get: t.procedure
+        .meta({
+          description:
+            "Read what the running server offers: every pane type with the JSON Schema of its config and its default config, every command (id, title, group) and every pane package. Read it before `pane.create` or `runCommand`.",
+        })
+        .output(catalogSchema)
+        .query(() => readCatalog(deps)),
       // @call composition.trpc-procedures List procedures with their input schemas
       procedures: t.procedure
+        .meta({
+          description:
+            "List every procedure with its type, description and input JSON Schema. Call it (or `pane-ade ctl procedures <prefix>`) before any call to read the input.",
+        })
         .output(z.array(procedureEntrySchema))
         .query(() => [...deps.procedures()]),
     }),

@@ -24,7 +24,6 @@ Read the reference that matches the task, and only that one:
 
 - Writing or debugging a user pane: [user-panes.md](./references/user-panes.md).
 - Writing a theme or changing how a pane looks: [custom-theme.md](./references/custom-theme.md).
-- A `ctl` call that surprised you, or moving, floating or typing into panes: [ctl.md](./references/ctl.md).
 
 ## Locate and inspect
 
@@ -37,11 +36,12 @@ Read the reference that matches the task, and only that one:
 `pane-ade ctl` is the same procedure set the browser uses. `pane-ade ctl help` lists its verbs.
 
 1. Run `pane-ade ctl call pane.list`. Done when you know your own pane id (`PANE_ADE_PANE_ID`).
-2. Run `pane-ade ctl procedures <namespace>` and check the input. Done when the input matches the schema.
+2. Run `pane-ade ctl procedures <namespace>` and read the procedure's description and input. Done when you know its side effects and the input matches the schema.
 3. Run `pane-ade ctl call <path> '<json>'`. Done when the call returns without error.
-4. Read back with `pane.list`, `surface.get` or `terminal.start`. Done when the read-back shows the change.
+4. Read back with `pane.list`, `surface.get` or `terminal.read`. Done when the read-back shows the change.
 
 - Outside a pane-ade terminal, pass `--url http://host:port`; the default is `127.0.0.1:4780`.
+- Commands (the palette, shortcuts) run in the browser, not through a procedure: see `eval.client` in `pane-ade ctl procedures eval`.
 - Guardrail: `terminal.input` runs with the user's permissions, and the server accepts any local caller. Send only what the user asked for, and never close or kill your own pane.
 
 ## Troubleshoot

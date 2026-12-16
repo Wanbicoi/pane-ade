@@ -10,6 +10,8 @@ function deps(overrides: Partial<TerminalRouterDeps> = {}): TerminalRouterDeps {
       write: () => {},
       resize: () => {},
       kill: () => {},
+      replay: () => null,
+      isRunning: () => false,
     },
     app: {
       startPane: async () => {
@@ -24,6 +26,23 @@ function deps(overrides: Partial<TerminalRouterDeps> = {}): TerminalRouterDeps {
 }
 
 describe("terminal router", () => {
+  test("read returns the scrollback as plain text and whether the shell runs", async () => {
+    const caller = createTerminalRouter(
+      deps({
+        terminals: {
+          ...deps().terminals,
+          replay: () => ({ data: "\u001b[1mone\u001b[0m\r\ntwo\r\nthree", seq: 3 }),
+          isRunning: () => true,
+        },
+      }),
+    ).createCaller({});
+    expect(await caller.read({ paneId: "p1", lines: 2 })).toEqual({
+      running: true,
+      text: "two\nthree",
+    });
+    expect(await caller.read({ paneId: "p1" })).toEqual({ running: true, text: "one\ntwo\nthree" });
+  });
+
   test("list reads the terminal manager", async () => {
     const caller = createTerminalRouter(
       deps({
@@ -44,6 +63,8 @@ describe("terminal router", () => {
           write: () => {},
           resize: () => {},
           kill: () => {},
+          replay: () => null,
+          isRunning: () => true,
         },
       }),
     ).createCaller({});
@@ -83,6 +104,8 @@ describe("terminal router", () => {
           kill: (paneId) => {
             calls.push({ op: "kill", paneId });
           },
+          replay: () => null,
+          isRunning: () => false,
         },
       }),
     ).createCaller({});

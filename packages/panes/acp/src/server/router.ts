@@ -31,16 +31,28 @@ function buildAcpRouter(deps: AcpMethodDeps) {
   return t.router({
     // @call acp.method-open Serve a session start
     open: t.procedure
+      .meta({
+        description:
+          "Starts the agent session of an existing agent chat pane, continuing its stored session when the agent can, and returns the snapshot. Returns the running session unchanged when one already runs; most other calls need this first.",
+      })
       .input(acpOpenParams)
       .output(acpSnapshotSchema)
       .mutation(({ input }) => methods.open(input.workspaceId, input.paneId)),
     // @call acp.method-restart Serve a session restart
     restart: t.procedure
+      .meta({
+        description:
+          "Drops the pane's stored session and starts a fresh agent session, losing the current conversation. Returns the new snapshot.",
+      })
       .input(acpOpenParams)
       .output(acpSnapshotSchema)
       .mutation(({ input }) => methods.restart(input.workspaceId, input.paneId)),
     // @call acp.method-load Start an empty chat on an earlier session
     load: t.procedure
+      .meta({
+        description:
+          "Starts the pane on an earlier session from `listSessions` and saves it in the pane's config. Refused when the chat already has messages or the agent cannot load that session.",
+      })
       .input(acpLoadParams)
       .output(acpSnapshotSchema)
       .mutation(({ input }) =>
@@ -55,20 +67,36 @@ function buildAcpRouter(deps: AcpMethodDeps) {
       ),
     // @call acp.method-dump-snapshot Write the session snapshot to a file
     dumpSnapshot: t.procedure
+      .meta({
+        description:
+          "Writes the pane's raw session snapshot as JSON under the host's pane-ade cache, overwriting the previous dump, and returns the file path. A debugging aid; needs a running session.",
+      })
       .input(acpOpenParams)
       .output(z.string())
       .mutation(({ input }) => methods.dumpSnapshot(input.workspaceId, input.paneId)),
     // @call acp.session-list Serve a session list
     listSessions: t.procedure
+      .meta({
+        description:
+          "Lists the agent's earlier sessions in every directory, newest first; empty when the agent cannot list them. Needs a running session.",
+      })
       .input(acpPaneParams)
       .output(z.array(acpSessionInfoSchema))
       .query(({ input }) => acp.listSessions(input.paneId)),
     snapshot: t.procedure
+      .meta({
+        description:
+          "Returns the pane's session as it is now: status, transcript entries, queue, modes and options. Null when the pane has no session; read this to see what the agent did after a prompt.",
+      })
       .input(acpPaneParams)
       .output(acpSnapshotSchema.nullable())
       .query(({ input }) => acp.snapshot(input.paneId)),
     // @call acp.session-prompt Send a prompt
     prompt: t.procedure
+      .meta({
+        description:
+          "Sends a user prompt to the pane's agent, which then acts with the user's permissions. While a turn runs the prompt is queued and sent when the turn ends. Returns at once; progress shows in `snapshot`. Needs a running session.",
+      })
       .input(acpPromptParams)
       .output(z.null())
       .mutation(async ({ input }) => {
@@ -76,6 +104,10 @@ function buildAcpRouter(deps: AcpMethodDeps) {
         return null;
       }),
     cancel: t.procedure
+      .meta({
+        description:
+          "Stops the running turn: cancels waiting permission prompts and questions and holds the queue until the next send. Does nothing without a turn.",
+      })
       .input(acpPaneParams)
       .output(z.null())
       .mutation(async ({ input }) => {
@@ -84,6 +116,9 @@ function buildAcpRouter(deps: AcpMethodDeps) {
       }),
     // @call acp.session-unqueue Drop a queued message
     unqueue: t.procedure
+      .meta({
+        description: "Drops a message waiting in the queue; an id that is gone is ignored.",
+      })
       .input(acpQueuedParams)
       .output(z.null())
       .mutation(async ({ input }) => {
@@ -92,6 +127,10 @@ function buildAcpRouter(deps: AcpMethodDeps) {
       }),
     // @call acp.session-send-now Stop the turn and send a queued message next
     sendNow: t.procedure
+      .meta({
+        description:
+          "Stops the running turn and sends this queued message as the next prompt, which the agent then acts on with the user's permissions. When idle it sends the message at once.",
+      })
       .input(acpQueuedParams)
       .output(z.null())
       .mutation(async ({ input }) => {
@@ -100,11 +139,19 @@ function buildAcpRouter(deps: AcpMethodDeps) {
       }),
     // @call acp.session-read-image Read an image file the transcript names
     readImage: t.procedure
+      .meta({
+        description:
+          "Returns the base64 bytes of an image file the transcript names. The browser's own plumbing for showing images; a caller should not need it.",
+      })
       .input(acpReadImageParams)
       .output(acpImageSchema)
       .query(({ input }) => acp.readImage(input.paneId, input.path)),
     // @call acp.session-answer Answer a permission prompt
     answer: t.procedure
+      .meta({
+        description:
+          "Answers a waiting permission prompt with one of the options the agent offered, or cancels it with `null`. Allowing lets the agent run the action with the user's permissions.",
+      })
       .input(acpAnswerParams)
       .output(z.null())
       .mutation(async ({ input }) => {
@@ -113,6 +160,10 @@ function buildAcpRouter(deps: AcpMethodDeps) {
       }),
     // @call acp.method-set-mode Switch the agent's mode
     setMode: t.procedure
+      .meta({
+        description:
+          "Switches the agent to one of the modes it offered (for example a permission mode) and keeps the pick in the pane's config. Any other id is refused.",
+      })
       .input(acpSetModeParams)
       .output(z.null())
       .mutation(async ({ input }) => {
@@ -121,6 +172,10 @@ function buildAcpRouter(deps: AcpMethodDeps) {
       }),
     // @call acp.method-set-config-option Set one of the session options the agent offered
     setConfigOption: t.procedure
+      .meta({
+        description:
+          "Sets one of the session options the agent offered (for example the model) and keeps the pick in the pane's config. An id or value the agent did not offer is refused.",
+      })
       .input(acpSetConfigOptionParams)
       .output(z.null())
       .mutation(async ({ input }) => {
@@ -129,11 +184,19 @@ function buildAcpRouter(deps: AcpMethodDeps) {
       }),
     // @call acp.service-subagent Read a subagent the chat's agent announced
     subagent: t.procedure
+      .meta({
+        description:
+          "Returns a subagent the chat's agent announced, with its transcript; null when the chat does not know it.",
+      })
       .input(acpSubagentParams)
       .output(acpSubagentSnapshotSchema.nullable())
       .query(({ input }) => acp.subagent(input.paneId, input.sessionId)),
     // @call acp.service-cancel-subagent Ask a subagent to stop its work
     cancelSubagent: t.procedure
+      .meta({
+        description:
+          "Asks a subagent to stop its work; the chat's own turn goes on. Refused unless the subagent advertised a cancel or when the session is not running.",
+      })
       .input(acpSubagentParams)
       .output(z.null())
       .mutation(async ({ input }) => {
@@ -142,6 +205,10 @@ function buildAcpRouter(deps: AcpMethodDeps) {
       }),
     // @call acp.answer-question Answer or decline the agent's question
     answerQuestion: t.procedure
+      .meta({
+        description:
+          "Answers a waiting question entry (the agent's question tool or an MCP form) or declines it. Answers that do not fit the form are refused, and the question keeps waiting.",
+      })
       .input(acpAnswerQuestionParams)
       .output(z.null())
       .mutation(async ({ input }) => {
