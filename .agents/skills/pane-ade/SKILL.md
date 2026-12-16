@@ -52,6 +52,7 @@ When this skill and its references do not answer a question, read pane-ade's own
 4. Read back with `pane.list`, `surface.get` or `terminal.read`. Done when the read-back shows the change.
 
 - Outside a pane-ade terminal, pass `--url http://host:port`; the default is `127.0.0.1:4780`.
+- On Windows, run `ctl` from PowerShell 7 (`pwsh`) or `cmd`, never Windows PowerShell 5.1: it splits a JSON argument that holds a space. In `cmd`, quote the JSON as `"{\"title\":\"my build\"}"`.
 - A command (the palette, a shortcut) runs in the browser. Run one with `pane-ade eval "runCommand('<id>')"`; it needs `"dev": { "eval": true }` in the config, and `pane-ade ctl procedures eval.client` describes the rest.
 - Guardrail: `terminal.input` runs with the user's permissions, and the server accepts any local caller. Send only what the user asked for, and never close or kill your own pane.
 
