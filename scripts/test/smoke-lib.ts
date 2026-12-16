@@ -57,7 +57,7 @@ export async function ctl(
   input: unknown,
 ): Promise<unknown> {
   const run = Bun.spawn({
-    cmd: [...PROGRAM, "ctl", "--port", String(PORT), "call", path, JSON.stringify(input)],
+    cmd: [...PROGRAM, "ctl", "call", path, JSON.stringify(input), "--port", String(PORT)],
     env,
     stdin: "ignore",
     stdout: "pipe",

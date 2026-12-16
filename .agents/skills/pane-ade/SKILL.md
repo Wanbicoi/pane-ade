@@ -6,7 +6,7 @@ description: "Operate a running pane-ade, the personal agentic development envir
 
 # pane-ade
 
-pane-ade is a local server with a browser UI: panes (terminal, editor, explorer, agent chat and more) in a layout, backed by one SQLite database. Its CLI is `pane-ade`. Run `pane-ade --help` for the full list; this skill covers the branches an agent meets.
+pane-ade is a local server with a browser UI: panes (terminal, editor, explorer, agent chat and more) in a layout, backed by one SQLite database. Its CLI is `pane-ade`. `pane-ade --help` lists the commands and `pane-ade <command> --help` a command's arguments and flags; this skill covers the branches an agent meets.
 
 If `pane-ade` is not on the `PATH`, stop and tell the user to install it. The install steps are in the pane-ade repo at `docs/install.md`.
 
@@ -43,7 +43,7 @@ When this skill and its references do not answer a question, read pane-ade's own
 
 ## Drive a running server
 
-`pane-ade ctl` is the same procedure set the browser uses. `pane-ade ctl help` lists its verbs.
+`pane-ade ctl` is the same procedure set the browser uses. `pane-ade ctl --help` lists its verbs.
 
 1. Run `pane-ade ctl call pane.list`. Done when you know your own pane id (`PANE_ADE_PANE_ID`).
 2. Run `pane-ade ctl procedures <namespace>` and read the procedure's description and input. Done when you know its side effects and the input matches the schema.

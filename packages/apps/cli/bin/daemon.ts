@@ -9,7 +9,7 @@ import { selfCommand } from "@pane-ade/loader/self-command";
 const LABEL = `dev.${APP_NAME}`;
 const STATE_DIR = expandTilde(`~/.local/state/${APP_NAME}`);
 
-interface DaemonOptions {
+export interface DaemonOptions {
   config?: string;
   port?: string;
   host?: string;
@@ -328,7 +328,7 @@ function spec(options: DaemonOptions): DaemonSpec {
 }
 
 // @unit cli.daemon-enable Run pane-ade in the background and start it at login
-function enableDaemon(options: DaemonOptions): void {
+export function enableDaemon(options: DaemonOptions): void {
   const service = serviceFor(process.platform);
   mkdirSync(dirname(service.file), { recursive: true });
   mkdirSync(STATE_DIR, { recursive: true });
@@ -345,7 +345,7 @@ function enableDaemon(options: DaemonOptions): void {
 }
 
 // @unit cli.daemon-disable Stop the background server and remove its service
-function disableDaemon(): void {
+export function disableDaemon(): void {
   const service = serviceFor(process.platform);
   if (!existsSync(service.file)) {
     console.log("pane-ade daemon is not enabled");
@@ -357,41 +357,17 @@ function disableDaemon(): void {
 }
 
 // @unit cli.daemon-status Show whether the background server is running
-function daemonStatus(): void {
+export function daemonStatus(): void {
   serviceFor(process.platform).status();
 }
 
 // @unit cli.daemon-restart Restart the background server
-function restartDaemon(): void {
+export function restartDaemon(): void {
   serviceFor(process.platform).restart();
   console.log("pane-ade daemon restarted");
 }
 
 // @unit cli.daemon-logs Follow the background server's log
-function daemonLogs(): void {
+export function daemonLogs(): void {
   serviceFor(process.platform).logs();
-}
-
-// @unit cli.daemon Run the server in the background as the system's own service
-/** @public Runs one `pane-ade daemon` action: a systemd user service on Linux, a launchd job on macOS, a scheduled task on Windows. Throws PaneAdeError on an unknown action or when the system's tool fails. */
-export function runDaemon(action: string | undefined, options: DaemonOptions): void {
-  switch (action) {
-    case "enable":
-      enableDaemon(options);
-      return;
-    case "disable":
-      disableDaemon();
-      return;
-    case "status":
-      daemonStatus();
-      return;
-    case "logs":
-      daemonLogs();
-      return;
-    case "restart":
-      restartDaemon();
-      return;
-    default:
-      throw new PaneAdeError("usage: pane-ade daemon enable|disable|status|logs|restart");
-  }
 }

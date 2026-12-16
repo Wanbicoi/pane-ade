@@ -23,6 +23,7 @@
     "@pane-ade/search": "workspace:*",
     "@pane-ade/server": "workspace:*",
     "@trpc/client": "catalog:",
+    "commander": "^15.1.0",
     "superjson": "catalog:",
     "zod": "catalog:"
   }

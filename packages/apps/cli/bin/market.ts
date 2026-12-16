@@ -16,12 +16,6 @@ import {
 } from "@pane-ade/loader";
 import { bunCommandRunner } from "@pane-ade/sdk/server";
 
-interface MarketOptions {
-  config?: string;
-  index?: string;
-  yes: boolean;
-}
-
 const MAX_SHOWN = 8;
 
 function indexSource(options: MarketOptions): string {
@@ -99,109 +93,121 @@ function confirmFor(options: MarketOptions, question: string): () => boolean {
   };
 }
 
-// @unit cli.market Run an `pane-ade market` subcommand
-// Search, inspect, install, update and remove panes from a git-repo
-// marketplace index. Install and update print the disclosure and ask first.
-export async function runMarket(
-  sub: string | undefined,
-  argument: string | undefined,
+export interface MarketOptions {
+  config?: string;
+  index?: string;
+  yes?: boolean;
+}
+
+/** The config folder, and a library failure turned into one plain line. */
+async function inConfigDir(
   options: MarketOptions,
+  run: (configDir: string) => void | Promise<void>,
 ): Promise<void> {
   const configDir = readRawConfig({ path: options.config }).dir;
   try {
-    switch (sub) {
-      case "search": {
-        const results = searchIndex(
-          fetchIndex(configDir, indexSource(options), bunCommandRunner),
-          argument ?? "",
-        );
-        if (results.length === 0) console.log("no matches");
-        for (const entry of results) {
-          console.log(`${entry.id}${entry.slot ? ` (slot: ${entry.slot})` : ""}  ${entry.name}`);
-          console.log(`  ${entry.description}`);
-        }
-        return;
-      }
-      case "info": {
-        if (!argument) throw new PaneAdeError("usage: pane-ade market info <id>");
-        const entry = findEntry(configDir, options, argument);
-        console.log(`listing: ${entry.name}\n  ${entry.description}\n`);
-        printPreview(previewPane(configDir, entry, builtinPaneIds(), bunCommandRunner));
-        return;
-      }
-      case "install": {
-        if (!argument) throw new PaneAdeError("usage: pane-ade market install <id> [--yes]");
-        const entry = findEntry(configDir, options, argument);
-        const ask = confirmFor(options, `Install ${entry.id}?`);
-        const result = await installPane({
-          configDir,
-          entry,
-          builtinIds: builtinPaneIds(),
-          runner: bunCommandRunner,
-          confirm: (preview) => {
-            printPreview(preview);
-            return ask();
-          },
-        });
-        if (!result.installed) {
-          console.log("not installed");
-          return;
-        }
-        console.log(`\ninstalled ${entry.id} to ${result.dir}`);
-        if (entry.slot) {
-          console.log(
-            `To use it, add to your config:\n  "userPanes": { "slots": { "${entry.slot}": "${entry.id}" } }`,
-          );
-        }
-        console.log("Restart pane-ade to load it.");
-        return;
-      }
-      case "update": {
-        if (!argument) throw new PaneAdeError("usage: pane-ade market update <id> [--yes]");
-        const ask = confirmFor(options, `Update ${argument}?`);
-        const result = await updatePanePackage({
-          configDir,
-          id: argument,
-          builtinIds: builtinPaneIds(),
-          runner: bunCommandRunner,
-          confirm: (preview, diff) => {
-            printPreview(preview);
-            printDiff(diff);
-            return ask();
-          },
-        });
-        console.log(
-          result.updated
-            ? `updated ${argument}. Restart pane-ade to load it.`
-            : result.reason === "up-to-date"
-              ? `${argument} is up to date`
-              : "not updated",
-        );
-        return;
-      }
-      case "remove": {
-        if (!argument) throw new PaneAdeError("usage: pane-ade market remove <id>");
-        removePanePackage(configDir, argument);
-        console.log(`removed ${argument} (its data folder, if any, was left in place)`);
-        return;
-      }
-      case "list": {
-        const installed = listInstalled(configDir);
-        if (installed.length === 0) console.log("nothing installed from the marketplace");
-        for (const item of installed) {
-          console.log(
-            `${item.id}  ${item.commit.slice(0, 10)}  ${item.repo}${item.ref ? `#${item.ref}` : ""}`,
-          );
-        }
-        return;
-      }
-      default:
-        throw new PaneAdeError(
-          "usage: pane-ade market <search|info|install|update|remove|list> [argument]",
-        );
-    }
+    await run(configDir);
   } catch (error) {
     if (error instanceof PaneAdeError) throw error;
     throw new PaneAdeError(errorMessage(error));
   }
+}
+
+// @unit cli.market-search Search the marketplace index
+export function marketSearch(query: string | undefined, options: MarketOptions): Promise<void> {
+  return inConfigDir(options, (configDir) => {
+    const results = searchIndex(
+      fetchIndex(configDir, indexSource(options), bunCommandRunner),
+      query ?? "",
+    );
+    if (results.length === 0) console.log("no matches");
+    for (const entry of results) {
+      console.log(`${entry.id}${entry.slot ? ` (slot: ${entry.slot})` : ""}  ${entry.name}`);
+      console.log(`  ${entry.description}`);
+    }
+  });
+}
+
+// @unit cli.market-info Show what a listed pane declares and what its source does
+export function marketInfo(id: string, options: MarketOptions): Promise<void> {
+  return inConfigDir(options, (configDir) => {
+    const entry = findEntry(configDir, options, id);
+    console.log(`listing: ${entry.name}\n  ${entry.description}\n`);
+    printPreview(previewPane(configDir, entry, builtinPaneIds(), bunCommandRunner));
+  });
+}
+
+// @unit cli.market-install Install a listed pane after showing its disclosure
+export function marketInstall(id: string, options: MarketOptions): Promise<void> {
+  return inConfigDir(options, async (configDir) => {
+    const entry = findEntry(configDir, options, id);
+    const ask = confirmFor(options, `Install ${entry.id}?`);
+    const result = await installPane({
+      configDir,
+      entry,
+      builtinIds: builtinPaneIds(),
+      runner: bunCommandRunner,
+      confirm: (preview) => {
+        printPreview(preview);
+        return ask();
+      },
+    });
+    if (!result.installed) {
+      console.log("not installed");
+      return;
+    }
+    console.log(`\ninstalled ${entry.id} to ${result.dir}`);
+    if (entry.slot) {
+      console.log(
+        `To use it, add to your config:\n  "userPanes": { "slots": { "${entry.slot}": "${entry.id}" } }`,
+      );
+    }
+    console.log("Restart pane-ade to load it.");
+  });
+}
+
+// @unit cli.market-update Update an installed pane, showing what changed in what it can do
+export function marketUpdate(id: string, options: MarketOptions): Promise<void> {
+  return inConfigDir(options, async (configDir) => {
+    const ask = confirmFor(options, `Update ${id}?`);
+    const result = await updatePanePackage({
+      configDir,
+      id,
+      builtinIds: builtinPaneIds(),
+      runner: bunCommandRunner,
+      confirm: (preview, diff) => {
+        printPreview(preview);
+        printDiff(diff);
+        return ask();
+      },
+    });
+    console.log(
+      result.updated
+        ? `updated ${id}. Restart pane-ade to load it.`
+        : result.reason === "up-to-date"
+          ? `${id} is up to date`
+          : "not updated",
+    );
+  });
+}
+
+// @unit cli.market-remove Remove a marketplace-installed pane
+export function marketRemove(id: string, options: MarketOptions): Promise<void> {
+  return inConfigDir(options, (configDir) => {
+    removePanePackage(configDir, id);
+    console.log(`removed ${id} (its data folder, if any, was left in place)`);
+  });
+}
+
+// @unit cli.market-list List the panes installed from the marketplace
+export function marketList(options: MarketOptions): Promise<void> {
+  return inConfigDir(options, (configDir) => {
+    const installed = listInstalled(configDir);
+    if (installed.length === 0) console.log("nothing installed from the marketplace");
+    for (const item of installed) {
+      console.log(
+        `${item.id}  ${item.commit.slice(0, 10)}  ${item.repo}${item.ref ? `#${item.ref}` : ""}`,
+      );
+    }
+  });
 }

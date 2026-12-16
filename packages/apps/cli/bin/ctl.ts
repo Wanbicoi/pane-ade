@@ -6,12 +6,8 @@ import { z } from "zod";
 const DEFAULT_PORT = 4780;
 const DEFAULT_HOST = "127.0.0.1";
 
-export const CTL_HELP = `pane-ade ctl — call any procedure of a running pane-ade server (prints JSON)
-
-  pane-ade ctl procedures [prefix]        list procedures: path, query or mutation, input JSON Schema
-  pane-ade ctl call <path> [json]         call one procedure with a JSON input
-  pane-ade ctl help                       this text
-
+/** What `pane-ade ctl --help` adds after the generated usage: where to start, and the target. */
+export const CTL_GUIDE = `
 Start with \`pane-ade ctl call catalog.get\`: pane types with their config schema, commands, pane packages.
 Then \`pane-ade ctl procedures pane\` for what a namespace accepts, and \`pane-ade ctl call pane.list\`.
 The procedures are the ones the browser uses, so anything the UI can do to the server, ctl can.
@@ -20,7 +16,7 @@ Example: pane-ade ctl call pane.create '{"type":"terminal","title":"build"}'
 
 Target: --url <http://host:port>, or --host/--port, or PANE_ADE_HOST/PANE_ADE_PORT (default ${DEFAULT_HOST}:${DEFAULT_PORT}).`;
 
-interface CtlOptions {
+export interface CtlOptions {
   url?: string;
   host?: string;
   port?: string;
@@ -90,53 +86,27 @@ function parseInput(text: string | undefined): unknown {
   }
 }
 
-// @unit cli.ctl Run a control subcommand against the running server
-// There are no per-pane verbs: every capability is a procedure on the
-// server, so ctl can drive anything the server grows without being edited.
-export async function runCtl(args: readonly string[], options: CtlOptions): Promise<void> {
-  const [verb, first, second] = args;
-  if (verb === undefined || verb === "help") {
-    // @call cli.ctl-help Print the usage
-    printHelp();
-    return;
-  }
-  // @call cli.ctl-connect Find the running server and open a control-plane client
-  const server = connect(options);
-  switch (verb) {
-    case "procedures":
-      // @call cli.ctl-procedures List procedures with their input schemas
-      await runProcedures(server, first);
-      return;
-    case "call":
-      // @call cli.ctl-call Call one procedure
-      await runCall(server, first, second);
-      return;
-    default:
-      throw new PaneAdeError(`unknown ctl verb "${verb}"\n\n${CTL_HELP}`);
-  }
-}
-
-// @unit cli.ctl-help Print the usage
-function printHelp(): void {
-  console.log(CTL_HELP);
-}
-
 // @unit cli.ctl-procedures List procedures with their input schemas
-async function runProcedures(server: Procedures, prefix: string | undefined): Promise<void> {
-  const listed = await listProcedures(server);
+export async function ctlProcedures(
+  prefix: string | undefined,
+  options: CtlOptions,
+): Promise<void> {
+  // @call cli.ctl-connect Find the running server and open a control-plane client
+  const listed = await listProcedures(connect(options));
   print(prefix === undefined ? listed : listed.filter((entry) => entry.path.startsWith(prefix)));
 }
 
 // @unit cli.ctl-call Call one procedure
 // A query or a mutation is chosen from the server's own list, so the agent
 // never says which, and a mistyped path gets the nearest real ones back.
-async function runCall(
-  server: Procedures,
-  path: string | undefined,
+export async function ctlCall(
+  path: string,
   input: string | undefined,
+  options: CtlOptions,
 ): Promise<void> {
-  if (path === undefined) throw new PaneAdeError("usage: pane-ade ctl call <path> [json]");
   const json = parseInput(input);
+  // @call cli.ctl-connect Find the running server and open a control-plane client
+  const server = connect(options);
   const listed = await listProcedures(server);
   const known = listed.find((entry) => entry.path === path);
   if (!known) {

@@ -66,7 +66,7 @@ describe("pane-ade user errors", () => {
     const { exitCode, stderr } = await runCli(["ref", "nope"]);
 
     expect(exitCode).toBe(1);
-    expect(stderr).toContain('unknown ref "nope"');
+    expect(stderr).toContain("unknown command 'nope'");
     expectNoStack(stderr);
   }, 20_000);
 });
@@ -83,16 +83,33 @@ describe("pane-ade flags", () => {
     const { exitCode, stdout } = await runCli(["--help"]);
 
     expect(exitCode).toBe(0);
-    expect(stdout).toContain("Usage:");
-    expect(stdout).toContain("pane-ade market install");
+    expect(stdout).toContain("Usage: pane-ade");
+    expect(stdout).toContain("market");
   }, 20_000);
 
-  test.concurrent("an unknown flag prints the parser message and the help", async () => {
-    const { exitCode, stdout, stderr } = await runCli(["--nope"]);
+  test.concurrent("a command's help lists only its own flags", async () => {
+    const { exitCode, stdout } = await runCli(["market", "install", "--help"]);
+
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("--index");
+    expect(stdout).toContain("--yes");
+    expect(stdout).not.toContain("--safe");
+  }, 20_000);
+
+  test.concurrent("a flag of another command is rejected", async () => {
+    const { exitCode, stderr } = await runCli(["new", "fine", "--index", "x"]);
 
     expect(exitCode).toBe(1);
-    expect(stderr).toContain("--nope");
-    expect(stdout).toContain("Usage:");
+    expect(stderr).toContain("unknown option '--index'");
+    expectNoStack(stderr);
+  }, 20_000);
+
+  test.concurrent("an unknown flag prints the parser message and where help is", async () => {
+    const { exitCode, stderr } = await runCli(["--nope"]);
+
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain("unknown option '--nope'");
+    expect(stderr).toContain("--help");
   }, 20_000);
 });
 
@@ -102,23 +119,22 @@ describe("pane-ade commands", () => {
 
     expect(exitCode).toBe(1);
     expect(stderr).toContain('unknown command "bogus"');
-    expect(stderr).toContain("Usage:");
     expectNoStack(stderr);
   }, 20_000);
 
-  test.concurrent("new without an id prints its usage and no stack", async () => {
+  test.concurrent("new without an id names the missing argument and no stack", async () => {
     const { exitCode, stderr } = await runCli(["new"]);
 
     expect(exitCode).toBe(1);
-    expect(stderr).toContain("usage: pane-ade new <id>");
+    expect(stderr).toContain("missing required argument 'id'");
     expectNoStack(stderr);
   }, 20_000);
 
-  test.concurrent("check-contract without an id prints its usage and no stack", async () => {
+  test.concurrent("check-contract without an id names the missing argument and no stack", async () => {
     const { exitCode, stderr } = await runCli(["check-contract"]);
 
     expect(exitCode).toBe(1);
-    expect(stderr).toContain("usage: pane-ade check-contract <pane-id>");
+    expect(stderr).toContain("missing required argument 'pane-id'");
     expectNoStack(stderr);
   }, 20_000);
 
@@ -126,7 +142,8 @@ describe("pane-ade commands", () => {
     const { exitCode, stderr } = await runCli(["market"]);
 
     expect(exitCode).toBe(1);
-    expect(stderr).toContain("usage: pane-ade market <search|info|install|update|remove|list>");
+    expect(stderr).toContain("Usage: pane-ade market");
+    expect(stderr).toContain("install [options] <id>");
     expectNoStack(stderr);
   }, 20_000);
 
@@ -164,19 +181,19 @@ describe("pane-ade config errors", () => {
 });
 
 describe("pane-ade ctl", () => {
-  test.concurrent("ctl with no verb prints the usage and exits cleanly", async () => {
-    const { exitCode, stdout } = await runCli(["ctl"]);
+  test.concurrent("ctl with no verb prints its usage", async () => {
+    const { exitCode, stderr } = await runCli(["ctl"]);
 
-    expect(exitCode).toBe(0);
-    expect(stdout).toContain("pane-ade ctl procedures");
-    expect(stdout).toContain("pane-ade ctl call <path>");
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain("procedures [options] [prefix]");
+    expect(stderr).toContain("call [options] <path> [json]");
   }, 20_000);
 
   test.concurrent("the removed per-pane verbs are unknown", async () => {
     const { exitCode, stderr } = await runCli(["ctl", "open", "terminal"]);
 
     expect(exitCode).toBe(1);
-    expect(stderr).toContain('unknown ctl verb "open"');
+    expect(stderr).toContain("unknown command 'open'");
     expectNoStack(stderr);
   }, 20_000);
 
@@ -184,7 +201,7 @@ describe("pane-ade ctl", () => {
     const { exitCode, stderr } = await runCli(["ctl", "call"]);
 
     expect(exitCode).toBe(1);
-    expect(stderr).toContain("usage: pane-ade ctl call <path> [json]");
+    expect(stderr).toContain("missing required argument 'path'");
     expectNoStack(stderr);
   }, 20_000);
 

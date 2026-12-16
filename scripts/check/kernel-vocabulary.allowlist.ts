@@ -128,12 +128,6 @@ export const ALLOWED_WORDS: readonly KernelVocabularyException[] = [
     max: 2,
   },
   {
-    file: "packages/apps/cli/bin/market.ts",
-    value: "git",
-    reason:
-      "the git executable and repositories (config folder, marketplace, worktrees), not the git pane",
-  },
-  {
     file: "packages/apps/server/src/pane-report.ts",
     value: "agent",
     reason: "the external coding agent that edits the config folder, not the agents pane",

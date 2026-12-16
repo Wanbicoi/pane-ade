@@ -26,7 +26,7 @@ describe("pane-ade ref source", () => {
     try {
       const dir = mkdtempSync(join(tmpdir(), "ade-source-"));
       await writeSource(dir, "/nonexistent");
-      expect(existsSync(join(dir, "packages/apps/cli/bin/ref.ts"))).toBe(true);
+      expect(existsSync(join(dir, "packages/apps/cli/bin/cli.ts"))).toBe(true);
     } finally {
       embeddedSource.archive = null;
     }
