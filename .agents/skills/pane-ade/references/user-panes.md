@@ -38,7 +38,7 @@ Only `shared` is required. Start from `pane-ade new <id>`, not an empty folder: 
 - **client** is bundled by pane-ade for the browser.
   - Call the server with `callPane("<id>", "<method>", params)` from `@pane-ade/ui`.
   - Read shell state with `useClientState((state) => …)` in a component or `clientState()` in a handler; `useClient()` gives the command and pane registry. The shell store, socket and tRPC client are not exported.
-- **dependencies**: the host provides `@pane-ade/sdk`, `@pane-ade/ui`, `kysely`, `react` and `react-dom`. Import them; never add them to `package.json`, and never bundle a second React. For schemas use `z` from `@pane-ade/sdk/server`; do not install zod. Add anything else with `bun add <pkg>` in the pane folder (this needs `bun` on the `PATH`).
+- **dependencies**: the host provides `@pane-ade/sdk`, `@pane-ade/ui`, `kysely`, `react` and `react-dom`. Import them; never add them to `package.json`, and never bundle a second React. For schemas use `z` from `@pane-ade/sdk/server`; do not install zod. Add anything else with `pane-ade bun add <pkg>` in the pane folder; pane-ade carries its own bun, so never install bun separately.
 
 ## Patterns
 

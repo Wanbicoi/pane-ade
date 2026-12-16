@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { CommandRunner } from "@pane-ade/sdk/server";
 import { z } from "zod";
 import { panesDir, readDescriptor } from "../discover.ts";
+import { bunCli } from "../self-command.ts";
 import { cloneShallow } from "./git.ts";
 import type { IndexEntry } from "./index.ts";
 import {
@@ -83,8 +84,10 @@ function installDependencies(dir: string, runner: CommandRunner): void {
     `package.json in ${dir}`,
   );
   if (Object.keys(parsed.dependencies ?? {}).length === 0) return;
-  const result = runner.run("bun", ["install", "--ignore-scripts", "--production"], {
+  const bun = bunCli();
+  const result = runner.run(bun.command, ["install", "--ignore-scripts", "--production"], {
     cwd: dir,
+    env: bun.env,
   });
   if (result.exitCode !== 0) {
     throw new Error(`bun install failed: ${result.stderr.trim()}`);

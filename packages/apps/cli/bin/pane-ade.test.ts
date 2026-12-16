@@ -156,6 +156,15 @@ describe("pane-ade commands", () => {
   }, 20_000);
 });
 
+describe("pane-ade bun", () => {
+  test.concurrent("runs the bun CLI with every argument, flags included", async () => {
+    const { exitCode, stdout } = await runCli(["bun", "--version"]);
+
+    expect(exitCode).toBe(0);
+    expect(stdout.trim()).toBe(Bun.version);
+  }, 20_000);
+});
+
 describe("pane-ade config errors", () => {
   test.concurrent("a missing config file prints a plain message and no stack", async () => {
     const { exitCode, stderr } = await runCli(["--config", join(dir, "missing.json")]);

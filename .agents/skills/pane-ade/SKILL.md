@@ -74,6 +74,7 @@ When this skill and its references do not answer a question, read pane-ade's own
 4. Read the last line of `diagnostics.log`. Done when it says `loaded` or `reloaded` with no `error` after it.
 
 - pane-ade rebuilds the client and restarts the pane's server on save.
+- A pane's npm packages install with `pane-ade bun add <pkg>` in its folder; never install bun separately.
 - A change to `src/shared/`, `package.json` or `userPanes.slots` needs a restart of pane-ade.
 - Check a replacement's contract with `pane-ade check-contract <pane-id>`.
 

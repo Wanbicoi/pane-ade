@@ -19,3 +19,13 @@ export function selfCommand(): readonly string[] {
 
 /** What `<self> child <id>` runs: each built-in child by id, imported only by the child that needs it. */
 export const childProcesses = new Map<string, () => Promise<unknown>>();
+
+/**
+ * The `bun` CLI this program carries, as a command and the environment that makes it `bun`. A
+ * compiled binary is the Bun runtime with the program inside, and `BUN_BE_BUN=1` runs it as `bun`;
+ * from source the program already runs under `bun`, which ignores the variable. So installing a
+ * pane's packages never needs a separate bun on the PATH.
+ */
+export function bunCli(): { command: string; env: Readonly<Record<string, string>> } {
+  return { command: process.execPath, env: { BUN_BE_BUN: "1" } };
+}

@@ -4,6 +4,7 @@ import { loadPaneAdeConfig, writeStarterConfig } from "@pane-ade/composition/ser
 import { PaneAdeError, VERSION } from "@pane-ade/core";
 import { readRawConfig } from "@pane-ade/core/config";
 import { linkHostPackages } from "@pane-ade/loader";
+import { bunCli } from "@pane-ade/loader/self-command";
 import { loadPanes, run } from "@pane-ade/server";
 import { Command, Option } from "commander";
 import { cssHooksPage } from "./css-hooks.ts";
@@ -76,6 +77,19 @@ async function runEval(args: readonly string[], options: CtlOptions): Promise<vo
   if (code.trim() === "") throw new PaneAdeError('the script is empty (use "-" for stdin)');
   // @call cli.ctl-call Call one procedure
   await ctlCall("eval.client", JSON.stringify({ code }), options);
+}
+
+// @unit cli.bun Run the bun CLI this program carries
+// A user pane's npm packages install with it, so a user needs no separate bun on the PATH.
+function runBun(args: readonly string[]): void {
+  const bun = bunCli();
+  const result = Bun.spawnSync([bun.command, ...args], {
+    env: { ...process.env, ...bun.env },
+    stdin: "inherit",
+    stdout: "inherit",
+    stderr: "inherit",
+  });
+  process.exit(result.exitCode ?? 1);
 }
 
 // @unit cli.start Start the server
@@ -164,6 +178,16 @@ function program(): Command {
     .description("run the built-in contract's conformance suite against a user pane")
     .addOption(configOption())
     .action((id: string, options: { config?: string }) => checkContract(id, options));
+
+  cli
+    .command("bun")
+    .description("run the bun CLI inside pane-ade, e.g. `pane-ade bun install` in a pane's folder")
+    .argument("[args...]", "arguments for bun")
+    .helpOption(false)
+    .allowUnknownOption()
+    .passThroughOptions()
+    // @call cli.bun Run the bun CLI this program carries
+    .action((args: string[]) => runBun(args));
 
   const ref = cli
     .command("ref")
