@@ -40,13 +40,27 @@ Only `shared` is required. Start from `pane-ade new <id>`, not an empty folder: 
   - Read shell state with `useClientState((state) => …)` in a component or `clientState()` in a handler; `useClient()` gives the command and pane registry. The shell store, socket and tRPC client are not exported.
 - **dependencies**: the host provides `@pane-ade/sdk`, `@pane-ade/ui`, `kysely`, `react` and `react-dom`. Import them; never add them to `package.json`, and never bundle a second React. For schemas use `z` from `@pane-ade/sdk/server`; do not install zod. Add anything else with `pane-ade bun add <pkg>` in the pane folder; pane-ade carries its own bun, so never install bun separately.
 
+## Use the SDK, do not rebuild it
+
+Before you write UI, a type or a helper, check that `@pane-ade/ui` and `@pane-ade/sdk` do not already export it (`pane-ade ref source <dir>`, then `packages/kernel/ui/src/index.ts`, `packages/kernel/ui/src/ui/index.ts` and `packages/sdk/src/*/index.ts`). A hand-rolled copy is invisible to themes and drifts from the shell.
+
+- **Controls:** `Button`, `Input`, `Checkbox`, `Toggle`, `Badge`, `Card`, `List`, `ListItem`, `ListItemButton`, `DropdownMenu*`, `ResizableTable` and `Icon` from `@pane-ade/ui`. Never a raw `<button>`, `<input>` or `type="checkbox"`; a control with no slot is unstyled in every theme. Pass `data-pane-ade-slot="<id>-…"` to a primitive to add your own hook.
+- **Icons:** `<Icon name="…" />`, and a real `icon` name on the view and the bar command, not `"square"`.
+- **Errors:** a failed action goes to `reportError(error, { source: "<id>" })`, not a hand-built message with a fixed colour. Render inline only when the pane has a place for the failure.
+- **Pane chrome:** `usePaneTitle`, `usePaneHeader` and `usePaneStatus` set the tab title, header and status; do not draw your own header.
+- **Markdown, files, workbench:** `Markdown`, `useFileWatch`, `workbench.open`, `notify`, `useClientState`.
+- **Types:** `PaneView`, `ClientManifest`, `PaneManifest`, `ServerMigration`, `PaneHostContext` and `PaneLogFields` come from the SDK. No `any`: type a migration as `ServerMigration` and a method's params through `method(schema, …)`. Share one schema between server and client through `src/shared/methods.ts`.
+- **Server:** `ctx.log`, `ctx.openDatabase`, `ctx.publish` (push instead of polling), `ctx.onPaneClose`, `ctx.config()`.
+- **Colours and sizes:** theme tokens with fallbacks only (`var(--pane-ade-…)`). Look the token names up with `pane-ade ref css-hooks`; never a literal colour.
+
 ## Patterns
 
 - Read a built-in before you write a similar pane: `pane-ade ref source <new-dir>` writes the source; the built-in is `packages/panes/<built-in>/`. Keep the copy outside the config folder; it does not load.
 - Style the pane through its own `css` in `package.json`. Prefix its slots with its id (`data-pane-ade-slot="<id>-row"`), and read the theme's tokens with fallbacks (`var(--pane-ade-space, 4px)`). Hard-coded colours break under every other theme; see [custom-theme.md](./custom-theme.md).
 - Declare traits, not layout: `headerless`, `fixedSize: "fit"`, `closable: false`, `narrow: true`. Set `narrow` only after trying the pane at about 360px wide.
 - Keep the pane's settings in its own `pane-ade.json`, checked by its schema. A schema rejection keeps the last good config.
-- Put a command on the bar with `bar: { side, order, icon }`. A command without a placement stays in the palette.
+- Put a command on the bar with `bar: { side, order, icon }`. A command without a placement stays in the palette; give a pane's "open" command a bar entry unless the user wants it hidden.
+- Type-check with `pane-ade bun x tsc --noEmit -p .` in the pane folder and read only errors under `src/`; errors under `node_modules/` come from host packages and are not the pane's.
 
 ## Replacing a built-in
 

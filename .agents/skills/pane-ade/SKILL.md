@@ -56,6 +56,17 @@ When this skill and its references do not answer a question, read pane-ade's own
 - A command (the palette, a shortcut) runs in the browser. Run one with `pane-ade eval "runCommand('<id>')"`; it needs `"dev": { "eval": true }` in the config, and `pane-ade ctl procedures eval.client` describes the rest.
 - Guardrail: `terminal.input` runs with the user's permissions, and the server accepts any local caller. Send only what the user asked for, and never close or kill your own pane.
 
+## Recipes
+
+Each is one `ctl call`; skip the discovery steps above. `$ME` is `PANE_ADE_PANE_ID`. Paths may use `/` on Windows.
+
+- Open a folder in an explorer beside you: `pane.split '{"paneId":"$ME","dir":"horizontal","type":"explorer","config":{"root":"<folder>"}}'`. `vertical` opens below. The explorer config also takes `workspaceId` and `range` (a git revision).
+- Open any pane type beside you: the same call with another `type` (`terminal`, `editor`, `web`, `acp`, a user pane's id). `catalog.get` lists types and their config schemas; it is long, so read `.panes[]` for one type only.
+- Open a pane as a tab next to you: `pane.addTab '{"paneId":"$ME","type":"<type>","config":{…}}'`. As a floating window: `pane.create '{"type":"<type>","floating":true}'`.
+- A user pane opens only after pane-ade loaded it. A change to its `src/shared/` or `package.json` needs a restart first.
+- Close a pane you opened: `pane.close '{"paneId":"<id>"}'`. Never your own.
+- `pane-ade ctl procedures` with no prefix prints every procedure; pass a namespace (`pane`, `terminal`, `workspace`, `explorer`).
+
 ## Troubleshoot
 
 1. Run `pane-ade ctl call doctor.report`. Done when every failing item is named: version, config folder, `config.error`, theme files, database, pane load errors and the log path.
@@ -72,8 +83,9 @@ When this skill and its references do not answer a question, read pane-ade's own
 
 1. Run `pane-ade new <id>`, then `pane-ade bun install` in `user-panes/<id>/`. Done when that folder has `package.json`, `src/shared/index.ts` and `node_modules/`.
 2. Read [user-panes.md](./references/user-panes.md). Done when you know the contract for the part you change.
-3. Edit the files under `user-panes/<id>/`. Done when the edit is saved.
+3. Edit the files under `user-panes/<id>/`. Done when the edit is saved. Write each file in one save: a half-written `src/` makes the live reload fail.
 4. Read the last line of `diagnostics.log`. Done when it says `loaded` or `reloaded` with no `error` after it.
+5. Exercise every server method with `pane-ade ctl call userPane.invoke` (see `ctl procedures userPane`) and open the pane to try the UI. Done when each method returned the expected result; a pane that only loads is not tested.
 
 - pane-ade rebuilds the client and restarts the pane's server on save.
 - Add an npm package with `pane-ade bun add <pkg>` in the pane's folder. pane-ade carries its own bun; never install bun separately.
