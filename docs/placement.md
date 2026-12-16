@@ -160,8 +160,9 @@ around.
   gives a read-only view of it.
 - **CSS:** stable `data-pane-ade-*` attributes plus CSS variables. Internal class
   names are not API.
-- **Editing agent:** external agent in a terminal pane. pane-ade ships `AGENTS.md`,
-  SDK types, the eject command, and a diagnostics log file. No built-in agent.
+- **Editing agent:** external agent in a terminal pane. pane-ade ships the
+  `pane-ade` skill, SDK types, the eject command, and a diagnostics log file. No
+  built-in agent.
 - **Reload:** file watcher rebuilds client code and restarts the pane's
   child process. A crash restarts with backoff; repeated failure falls back to
   the built-in.

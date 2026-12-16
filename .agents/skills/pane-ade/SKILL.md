@@ -18,6 +18,14 @@ If `pane-ade` is not on the `PATH`, stop and tell the user to install it. The in
 - `PANE_ADE_PORT` is set but `PANE_ADE=1` is not: the server is reachable from this shell, but you are not in a pane. Pass `--url http://127.0.0.1:$PANE_ADE_PORT`.
 - No `PANE_ADE*` variable is set: you are outside pane-ade. Pass `--url http://host:port` for the server, or ask the user for it.
 
+## Reference
+
+Read the reference that matches the task, and only that one:
+
+- Writing or debugging a user pane: [user-panes.md](./references/user-panes.md).
+- Writing a theme or changing how a pane looks: [custom-theme.md](./references/custom-theme.md).
+- A `ctl` call that surprised you, or moving, floating or typing into panes: [ctl.md](./references/ctl.md).
+
 ## Locate and inspect
 
 - `pane-ade user-panes` lists built-in and user panes; its first line names the config folder.
@@ -26,7 +34,7 @@ If `pane-ade` is not on the `PATH`, stop and tell the user to install it. The in
 
 ## Drive a running server
 
-`pane-ade ctl` is the same procedure set the browser uses. Run `pane-ade ctl help` for the full guide; it is also in the config folder's `AGENTS.md`.
+`pane-ade ctl` is the same procedure set the browser uses. `pane-ade ctl help` lists its verbs.
 
 1. Run `pane-ade ctl call pane.list`. Done when you know your own pane id (`PANE_ADE_PANE_ID`).
 2. Run `pane-ade ctl procedures <namespace>` and check the input. Done when the input matches the schema.
@@ -49,7 +57,7 @@ If `pane-ade` is not on the `PATH`, stop and tell the user to install it. The in
 ## Build a pane
 
 1. Run `pane-ade new <id>`. Done when `user-panes/<id>/` has `package.json` and `src/shared/index.ts`.
-2. Read `<config>/AGENTS.md`. Done when you have read its user-pane contract. It is the source of truth over anything remembered here.
+2. Read [user-panes.md](./references/user-panes.md). Done when you know the contract for the part you change.
 3. Edit the files under `user-panes/<id>/`. Done when the edit is saved.
 4. Read the last line of `diagnostics.log`. Done when it says `loaded` or `reloaded` with no `error` after it.
 
@@ -74,7 +82,7 @@ A marketplace is a git repository (`index.json` at its root). Everything from it
 1. Set the index with `--index <git-url-or-path>` or `PANE_ADE_MARKET_INDEX`. There is no default. Done when `pane-ade market search <query>` returns results.
 2. Run `pane-ade market info <id>`. Done when you have read the disclosure and the source.
 3. Check the disclosure from step 2 against what the user asked for. Done when you have stated whether it matches.
-4. Run `pane-ade market install <id>` only when it matches, and answer its prompt yourself only after the check. Done when the pane is in `pane-ade market list`.
+4. Show the user what you found and ask. Run `pane-ade market install <id>` only after they confirm, and pass `--yes` only when they said so for that pane. Done when the pane is in `pane-ade market list`.
 
 - Installing runs no pane code. Enabling does: a pane with a `slot` needs `userPanes.slots` and a restart.
 - Other commands: `pane-ade market update <id>` and `pane-ade market remove <id>`.
@@ -82,7 +90,5 @@ A marketplace is a git repository (`index.json` at its root). Everything from it
 
 ## Gotchas
 
-- `<config>/AGENTS.md` is written by `new` and `eject`, not on first start.
 - `ctl` and `doctor.report` need a running server. `pane-ade daemon status` is the only offline check.
 - The CLI has no command to read or write config. Edit the JSON file, then restart or check `doctor.report`.
-- A theme `css` is either a file path or `built-in:<style>/<name>` for a theme pane-ade ships (for example `built-in:tui/rose-pine`); the example config lists them.

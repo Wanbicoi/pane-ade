@@ -30,8 +30,8 @@ file reaches the running pane without a restart. A file the schema rejects keeps
 and logs the problem; a file that is not JSON skips the pane at load, the way any other load failure does.
 
 Only `shared` is required. `pane-ade new <id> [--slot <built-in>]` writes a working
-one. The agent guide the loader writes to `<config>/AGENTS.md` is the contract
-as an agent should read it.
+one. The `pane-ade` skill (`.agents/skills/pane-ade/`) is the contract as an agent
+should read it.
 
 ### Pane traits
 

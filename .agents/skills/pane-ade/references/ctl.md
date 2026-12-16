@@ -1,29 +1,8 @@
-## Where you are
+# Driving pane-ade with `ctl`
 
-Terminals and agent chats started by pane-ade carry their coordinates:
+Read this when a `pane-ade ctl` call does something you did not expect, or before you move, float or type into panes.
 
-| Variable                         | Value                                   |
-| -------------------------------- | --------------------------------------- |
-| `PANE_ADE=1`                     | you run inside pane-ade                 |
-| `PANE_ADE_PANE_ID`               | the pane your shell or chat occupies    |
-| `PANE_ADE_HOST`, `PANE_ADE_PORT` | the server; `ctl` targets it by default |
-
-`pane-ade ctl call pane.list` shows your pane among the others. `ctl` needs no
-flags in a pane-ade terminal or agent chat. Outside one:
-
-1. Start pane-ade (`pane-ade`, or `bun run dev` in the repo, which prints the URL).
-2. Target it with `--port <n>` or `--url <http://host:port>`; the default is `127.0.0.1:4780`.
-
-## Loop
-
-1. `pane-ade ctl call catalog.get` once. Done when you have the pane types with their config schema, the commands, and the pane packages with load errors.
-2. `pane-ade ctl procedures <namespace>` for the input of what you want.
-3. `pane-ade ctl call <path> '<json>'`.
-4. Read back with `pane.list`, `surface.get` or `terminal.start`. Done when the read-back shows the change you asked for.
-
-`pane-ade ctl help` lists the commands.
-
-## Troubleshoot
+## Doctor and the log
 
 `pane-ade ctl call doctor.report` answers "what is wrong with this install" in one
 read: the version, build and unreleased changes, the server's host, port and config
@@ -38,13 +17,6 @@ object per line with `time`, `level`, `ns` (the subsystem, or a pane's id) and `
 fields such as `paneId`. Filter it with `jq 'select(.paneId=="p_1")'`, or read the last lines
 with `tail -n 20`. To trace a subsystem, set `logging.namespaces`
 (for example `{ "agents": "debug" }`) in the config, reproduce, and read the file.
-
-## Guardrail
-
-`terminal.input` runs what you type with the user's permissions, and the server
-accepts any local caller, so every procedure (`workspace.remove` and
-`terminal.kill` included) is one call away. Send what the user asked for, and
-leave your own pane (`PANE_ADE_PANE_ID`) running: closing or killing it ends you.
 
 ## Gotchas
 

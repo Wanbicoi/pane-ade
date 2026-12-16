@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { bunCommandRunner, type CommandRunner } from "@pane-ade/sdk/server";
 import { z } from "zod";
-import { ctlGuide, ensureConfigRepo, writeAgentGuide } from "./config-folder.ts";
+import { ensureConfigRepo } from "./config-folder.ts";
 import { loadUserPanes, type UserPaneHost } from "./load.ts";
 import { scaffoldPane } from "./scaffold.ts";
 import { captureLog } from "./test-support.ts";
@@ -106,14 +106,6 @@ describe("scaffoldPane", () => {
 });
 
 describe("config folder", () => {
-  test("the agent guide is written once and never overwritten", () => {
-    expect(writeAgentGuide(configDir)).toBe(true);
-    expect(readFileSync(join(configDir, "AGENTS.md"), "utf8")).toContain(
-      "tail -n 20 diagnostics.log",
-    );
-    expect(writeAgentGuide(configDir)).toBe(false);
-  });
-
   test("becomes a git repo with a gitignore for generated files", () => {
     const status = ensureConfigRepo(configDir, bunCommandRunner);
     if (status === "unavailable") return;
@@ -161,12 +153,5 @@ describe("config folder", () => {
     };
     expect(ensureConfigRepo(configDir, missing)).toBe("unavailable");
     expect(existsSync(join(configDir, ".gitignore"))).toBe(false);
-  });
-});
-
-describe("ctl guide", () => {
-  test("the agent guide carries it", () => {
-    writeAgentGuide(configDir);
-    expect(readFileSync(join(configDir, "AGENTS.md"), "utf8")).toContain(ctlGuide());
   });
 });

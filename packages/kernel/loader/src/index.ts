@@ -1,5 +1,5 @@
 /** @public */
-export { ctlGuide, ensureConfigRepo, writeAgentGuide } from "./config-folder.ts";
+export { ensureConfigRepo } from "./config-folder.ts";
 export { discoverPanes } from "./discover.ts";
 export { embedHost } from "./embedded.ts";
 export { embeddedContractEntries, linkHostPackages } from "./links.ts";

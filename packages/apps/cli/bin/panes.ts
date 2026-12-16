@@ -14,7 +14,6 @@ import {
   ensureConfigRepo,
   linkHostPackages,
   scaffoldPane,
-  writeAgentGuide,
 } from "@pane-ade/loader";
 import { bunCommandRunner, remoteService, runConformance } from "@pane-ade/sdk/server";
 import { loadPanes } from "@pane-ade/server";
@@ -53,8 +52,8 @@ export function listPanePackages(options: Common): void {
 }
 
 // @unit cli.panes-new Scaffold a working user pane
-// Also writes the agent guide and makes the config folder a git repo
-// the first time, so the user can recover from a bad edit.
+// Also makes the config folder a git repo the first time, so the user can
+// recover from a bad edit.
 export function newPanePackage(id: string, options: Common & { slot?: string }): void {
   const { dir } = location(options);
   if (options.slot && !builtinPaneIds().includes(options.slot)) {
@@ -65,10 +64,8 @@ export function newPanePackage(id: string, options: Common & { slot?: string }):
   mkdirSync(dir, { recursive: true });
   const result = scaffoldPane({ configDir: dir, id, slot: options.slot });
   linkHostPackages(dir);
-  const guide = writeAgentGuide(dir);
   const repo = ensureConfigRepo(dir, bunCommandRunner);
   console.log(`created ${result.dir}`);
-  if (guide) console.log(`wrote ${join(dir, "AGENTS.md")} (guide for agents)`);
   if (repo === "created") console.log(`initialized a git repository in ${dir}`);
   if (repo === "unavailable")
     console.log("git is not available; consider version-controlling the folder");
@@ -105,7 +102,6 @@ export function ejectPane(id: string, options: Common): void {
     recursive: true,
     filter: (path) => !path.includes("node_modules"),
   });
-  writeAgentGuide(dir);
   console.log(`copied the built-in "${id}" source to ${target}`);
   console.log(
     `It is a reference, not a loadable pane (built-ins use in-process services).\nWrite a replacement with: pane-ade new ${id}-custom --slot ${id}`,
