@@ -163,6 +163,12 @@ describe("pane-ade bun", () => {
     expect(exitCode).toBe(0);
     expect(stdout.trim()).toBe(Bun.version);
   }, 20_000);
+
+  test.concurrent("returns bun's exit code", async () => {
+    const { exitCode } = await runCli(["bun", "-e", "process.exit(7)"]);
+
+    expect(exitCode).toBe(7);
+  }, 20_000);
 });
 
 describe("pane-ade config errors", () => {

@@ -48,10 +48,10 @@ theme, light or dark.
 
 ```sh
 cp -r docs/examples/user-panes/tasks ~/.config/pane-ade/user-panes/
-(cd ~/.config/pane-ade/user-panes/tasks && bun install)
+(cd ~/.config/pane-ade/user-panes/tasks && pane-ade bun install)
 ```
 
-The `bun install` is needed once, for `zod` (the config schema); the pane has no other npm
+The `pane-ade bun install` is needed once, for `zod` (the config schema); the pane has no other npm
 dependency. Restart pane-ade, then run "New tasks pane" from the command palette, or "Run a task".
 
 - **shared** (`src/shared/index.ts`): the `tasks` pane (not a singleton, so several can run side by side),

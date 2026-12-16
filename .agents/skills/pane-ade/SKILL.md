@@ -68,13 +68,13 @@ When this skill and its references do not answer a question, read pane-ade's own
 
 ## Build a pane
 
-1. Run `pane-ade new <id>`. Done when `user-panes/<id>/` has `package.json` and `src/shared/index.ts`.
+1. Run `pane-ade new <id>`, then `pane-ade bun install` in `user-panes/<id>/`. Done when that folder has `package.json`, `src/shared/index.ts` and `node_modules/`.
 2. Read [user-panes.md](./references/user-panes.md). Done when you know the contract for the part you change.
 3. Edit the files under `user-panes/<id>/`. Done when the edit is saved.
 4. Read the last line of `diagnostics.log`. Done when it says `loaded` or `reloaded` with no `error` after it.
 
 - pane-ade rebuilds the client and restarts the pane's server on save.
-- A pane's npm packages install with `pane-ade bun add <pkg>` in its folder; never install bun separately.
+- Add an npm package with `pane-ade bun add <pkg>` in the pane's folder. pane-ade carries its own bun; never install bun separately.
 - A change to `src/shared/`, `package.json` or `userPanes.slots` needs a restart of pane-ade.
 - Check a replacement's contract with `pane-ade check-contract <pane-id>`.
 

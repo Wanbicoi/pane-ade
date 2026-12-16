@@ -82,6 +82,8 @@ async function runEval(args: readonly string[], options: CtlOptions): Promise<vo
 // @unit cli.bun Run the bun CLI this program carries
 // A user pane's npm packages install with it, so a user needs no separate bun on the PATH.
 function runBun(args: readonly string[]): void {
+  // TODO: BUN_BE_BUN reaches every process bun starts, so a package script run by
+  // `pane-ade bun run` that calls the compiled `pane-ade` gets bun instead of pane-ade.
   const bun = bunCli();
   const result = Bun.spawnSync([bun.command, ...args], {
     env: { ...process.env, ...bun.env },
@@ -186,7 +188,7 @@ function program(): Command {
     .helpOption(false)
     .allowUnknownOption()
     .passThroughOptions()
-    // @call cli.bun Run the bun CLI this program carries
+    // @call cli.bun Run bun for the user, e.g. to install a pane's packages
     .action((args: string[]) => runBun(args));
 
   const ref = cli

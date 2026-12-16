@@ -58,7 +58,7 @@ and fast-forwarded afterwards; a plain folder with an `index.json` is read in pl
    an unknown slot, or a slot that disagrees with the index, is refused.
 3. Print the disclosure and ask. Declining removes the temp folder and nothing else.
 4. Move the folder to `<config>/user-panes/<id>`. If it has `dependencies`, run
-   `bun install --ignore-scripts --production` there. A failed install rolls back.
+   `bun install --ignore-scripts --production` there with the bun inside pane-ade (`pane-ade bun`), not one on the PATH. A failed install rolls back.
 5. Record `{ id, repo, ref, commit, installedAt }` in `<config>/market.lock.json`.
 
 Installing does not enable a replacement: a pane with a `slot` still needs
