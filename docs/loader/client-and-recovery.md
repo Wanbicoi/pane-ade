@@ -94,18 +94,18 @@ that fails to load also calls `reportPaneError`, so the detail lands in
 
 ## Reload
 
-The server watches each loaded pane's folder (ignoring `node_modules/`,
-`data/`, `.git/` and `*.log`). After a 300 ms quiet period it rebuilds the client
-bundle, restarts the child process, and pushes `panes.changed`, which makes
-the shell reload. A failed rebuild or restart is recorded in the log and the
-next good edit recovers it. The restart resets the crash history, so a pane
-that was marked failed by a crash loop comes back once its code is fixed.
+An edit to a loaded pane's `src/client/`, `src/server/` or config files takes effect when
+`pane-ade ctl call userPane.reload '{"id":"<pane id>"}'` runs (the server does not watch
+pane folders). It re-reads the pane's `pane-ade.json` and `pane-ade.local.json`, rebuilds the
+client bundle, restarts the child process, and pushes `panes.changed`, which makes the shell
+reload. It returns the problems it logged: a failed rebuild or restart is recorded in the log
+and the next good reload recovers it. The restart resets the crash history, so a pane that was
+marked failed by a crash loop comes back once its code is fixed.
 
-A theme css file the pane declares in `themes` is the exception: it triggers none
-of this. The shell swaps the stylesheet in place, as it does for a configured theme
-file, so a style edit keeps the page and the pane's process as they are. The client
-must not import that file: it is served as a theme, not bundled, and an import would
-leave the bundle stale after an edit.
+A theme css file the pane declares in `themes` needs no reload. The shell swaps the stylesheet
+in place, as it does for a configured theme file, so a style edit keeps the page and the pane's
+process as they are. The client must not import that file: it is served as a theme, not
+bundled, and an import would leave the bundle stale after an edit.
 
 ## Recovery
 
@@ -118,13 +118,9 @@ leave the bundle stale after an edit.
 
 ## Known limits
 
-- Edits to a pane's server or client files reload live (a file watcher
-  restarts the child process, rebuilds the bundle, and the shell reloads).
-  Changes to the shared manifest or `package.json` need an pane-ade restart, and say
-  so in the log. Set `PANE_ADE_NO_WATCH=1` to turn watching off.
-- `pane-ade ctl call userPane.reload '{"id":"<pane id>"}'` runs the same reload on demand, with
-  or without the watcher: it rebuilds the client, restarts the server, reloads open browsers and
-  returns the problems it logged. It does not apply a shared or `package.json` change either.
+- `userPane.reload` does not apply a change to the shared manifest or `package.json`, which
+  the kernel imported at start, and it does not load a pane folder created after the start.
+  Those need a pane-ade restart.
 - A theme file is watched by path, so replacing a directory symlink above it while
   pane-ade runs silences it until the next restart. Edits through a symlinked
   folder, and atomic saves, are fine.

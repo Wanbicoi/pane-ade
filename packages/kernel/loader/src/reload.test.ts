@@ -1,0 +1,114 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { bunCommandRunner } from "@pane-ade/sdk/server";
+import { loadUserPanes, type UserPaneHost } from "./load.ts";
+import { reloadUserPane } from "./reload.ts";
+import { scaffoldPane } from "./scaffold.ts";
+import { captureLog } from "./test-support.ts";
+
+let configDir: string;
+let host: UserPaneHost | null = null;
+
+beforeEach(() => {
+  configDir = mkdtempSync(join(tmpdir(), "pane-ade-reload-"));
+});
+
+afterEach(async () => {
+  await host?.dispose();
+  host = null;
+  rmSync(configDir, { recursive: true, force: true });
+});
+
+const serverSource = (value: string) => `import { defineServerPane } from "@pane-ade/sdk/server";
+export default defineServerPane({ methods: { value: () => ${JSON.stringify(value)} } });
+`;
+
+async function start(prepare?: (dir: string) => void) {
+  scaffoldPane({ configDir, id: "notes" });
+  const dir = join(configDir, "user-panes/notes");
+  writeFileSync(join(dir, "src/server/index.ts"), serverSource("one"));
+  prepare?.(dir);
+  const logged = captureLog();
+  host = await loadUserPanes({
+    configDir,
+    builtinIds: [],
+    selection: { slots: {}, disabled: [] },
+    safeMode: false,
+    now: Date.now,
+    env: process.env,
+    runner: bunCommandRunner,
+    bridge: async () => ({
+      listWorkspaces: async () => [],
+      resolveInWorkspace: async (_id, p) => p,
+      systemDatabasePath: async () => ":memory:",
+    }),
+  });
+  const pane = host.pane("notes");
+  if (!pane) throw new Error("the pane did not load");
+  const changed: string[] = [];
+  const reload = () => reloadUserPane(pane, (id) => changed.push(id));
+  return { dir, logged, changed, reload, server: pane.server };
+}
+
+describe("reloadUserPane", () => {
+  test("restarts the server on the edited code, logs, notifies and returns no problems", async () => {
+    const { dir, changed, logged, reload, server } = await start();
+    expect(await server?.call("value", null)).toBe("one");
+    writeFileSync(join(dir, "src/server/index.ts"), serverSource("two"));
+    expect(await reload()).toEqual([]);
+    expect(await server?.call("value", null)).toBe("two");
+    expect(changed).toEqual(["notes"]);
+    expect(logged.entries().some((entry) => entry.message === "reloaded")).toBe(true);
+  });
+
+  test("returns a broken edit's problems, logs them and still notifies", async () => {
+    const { dir, changed, logged, reload } = await start();
+    writeFileSync(join(dir, "src/server/index.ts"), "export default {{");
+    const problems = await reload();
+    expect(problems.length).toBeGreaterThan(0);
+    expect(changed).toEqual(["notes"]);
+    expect(logged.entries().some((entry) => entry.message.startsWith("reload: "))).toBe(true);
+  });
+
+  test("applies an edit to the pane's own config file", async () => {
+    const { dir, reload, server } = await start((paneDir) => {
+      writeFileSync(
+        join(paneDir, "src/shared/index.ts"),
+        `${readFileSync(join(paneDir, "src/shared/index.ts"), "utf8")}
+export const config = { safeParse: (raw: unknown) => ({ success: true, data: raw }) };
+`,
+      );
+      writeFileSync(
+        join(paneDir, "src/server/index.ts"),
+        serverSource("one").replace('() => "one"', "(_p, ctx) => ctx.config() ?? null"),
+      );
+      writeFileSync(join(paneDir, "pane-ade.json"), JSON.stringify({ label: "one" }));
+    });
+    expect(await server?.call("value", null)).toEqual({ label: "one" });
+    writeFileSync(join(dir, "pane-ade.json"), JSON.stringify({ label: "two" }));
+    expect(await reload()).toEqual([]);
+    expect(await server?.call("value", null)).toEqual({ label: "two" });
+  });
+
+  test("reports a config file that is not valid JSON and keeps the last good section", async () => {
+    const { dir, reload, server } = await start((paneDir) => {
+      writeFileSync(
+        join(paneDir, "src/shared/index.ts"),
+        `${readFileSync(join(paneDir, "src/shared/index.ts"), "utf8")}
+export const config = { safeParse: (raw: unknown) => ({ success: true, data: raw }) };
+`,
+      );
+      writeFileSync(
+        join(paneDir, "src/server/index.ts"),
+        serverSource("one").replace('() => "one"', "(_p, ctx) => ctx.config() ?? null"),
+      );
+      writeFileSync(join(paneDir, "pane-ade.json"), JSON.stringify({ label: "one" }));
+    });
+    writeFileSync(join(dir, "pane-ade.json"), "{ nope");
+    const problems = await reload();
+    expect(problems.some((problem) => problem.includes("not valid JSON"))).toBe(true);
+    expect(await server?.call("value", null)).toEqual({ label: "one" });
+  });
+});

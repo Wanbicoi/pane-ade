@@ -163,7 +163,7 @@ around.
 - **Editing agent:** external agent in a terminal pane. pane-ade ships the
   `pane-ade` skill, SDK types, `pane-ade ref` (source, theme hooks, themes), and a diagnostics log file. No
   built-in agent.
-- **Reload:** file watcher rebuilds client code and restarts the pane's
+- **Reload:** `userPane.reload` rebuilds client code and restarts the pane's
   child process. A crash restarts with backoff; repeated failure falls back to
   the built-in.
 - **Recovery:** the config folder is a git repo, plus a safe mode that starts

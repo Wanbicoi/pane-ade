@@ -167,10 +167,8 @@ export async function run(
   await bootstrap(services, opts.cwd ?? process.cwd());
   // @call server.start-server Start server
   const server = await startServer(configService, services, opts.panes);
-  const stopWatching = opts.panes?.watch((method, params) => server.hub.send(method, params));
   const stop = server.stop;
   server.stop = async () => {
-    stopWatching?.();
     await stop();
     stopLogging?.();
   };

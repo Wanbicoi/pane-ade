@@ -26,7 +26,7 @@ A pane styles its own slots with `css`: that file joins every theme, so the pane
 The pane's config lives in its own `pane-ade.json`, not in the main config: the loader reads it,
 merges `pane-ade.local.json` over it when that file exists (objects key by key, arrays and scalars replace),
 checks the result against the shared entry's `config` schema, and gives the child the result. An edit to the
-file reaches the running pane without a restart. A file the schema rejects keeps the last good config
+file reaches the running pane with `userPane.reload`, without a restart of pane-ade. A file the schema rejects keeps the last good config
 and logs the problem; a file that is not JSON skips the pane at load, the way any other load failure does.
 
 Only `shared` is required. `pane-ade new <id> [--slot <built-in>]` writes a working

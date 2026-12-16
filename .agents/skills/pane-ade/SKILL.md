@@ -84,10 +84,10 @@ Skip the discovery steps above for these. `<me>` is `PANE_ADE_PANE_ID`; write it
 1. Run `pane-ade new <id>`, then `pane-ade bun install` in `user-panes/<id>/`. Done when that folder has `package.json`, `src/shared/index.ts` and `node_modules/`.
 2. Read [user-panes.md](./references/user-panes.md). Done when you know the contract for the part you change.
 3. Edit the files under `user-panes/<id>/`. Done when the edit is saved.
-4. After an edit to `src/client/` or `src/server/`, run `pane-ade ctl call userPane.reload '{"id":"<id>"}'`. Done when it returns `{"problems":[]}`; a listed problem is the build or start failure to fix.
+4. After an edit to `src/client/`, `src/server/` or `pane-ade.json`, run `pane-ade ctl call userPane.reload '{"id":"<id>"}'`. Done when it returns `{"problems":[]}`; a listed problem is the build or start failure to fix.
 5. Open the pane with `pane.create '{"type":"<id>"}'` and take `paneId` from its result, then exercise every server method with `pane-ade ctl call userPane.invoke '{"paneId":"<pane-id>","method":"<name>","params":{…}}'`, and try the UI. Done when each method returned the expected result; a pane that only loads is not tested.
 
-- A file watcher may also reload on save, but it did not fire on a Windows install; `userPane.reload` is the step that counts.
+- pane-ade does not watch a pane's code or config: an edit takes effect only when `userPane.reload` runs. A pane's theme css is the exception and applies on save.
 - Add an npm package with `pane-ade bun add <pkg>` in the pane's folder. pane-ade carries its own bun; never install bun separately.
 - A change to `src/shared/`, `package.json` or `userPanes.slots`, and a new pane folder, needs a restart of pane-ade. Ask the user to restart it; a restart stops the server your own chat runs on, so never do it yourself.
 - Check a replacement's contract with `pane-ade check-contract <pane-id>`.

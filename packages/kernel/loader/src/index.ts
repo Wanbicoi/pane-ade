@@ -27,6 +27,7 @@ export {
 } from "./market.ts";
 export { callPaneMethod } from "./method-schemas.ts";
 export { type PaneProblems, trackPaneProblems } from "./pane-problems.ts";
+export { reloadUserPane } from "./reload.ts";
 export { createPaneRoute } from "./routes.ts";
 export { scaffoldPane } from "./scaffold.ts";
 export {
@@ -34,4 +35,3 @@ export {
   type ServiceGateway,
   supervisePane,
 } from "./supervisor.ts";
-export { reloadUserPane, watchPanes } from "./watch.ts";
