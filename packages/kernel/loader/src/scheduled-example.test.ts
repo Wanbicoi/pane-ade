@@ -10,6 +10,7 @@ import { captureLog } from "./test-support.ts";
 const EXAMPLE = join(import.meta.dir, "../../../../docs/examples/user-panes/scheduled");
 const jobSchema = z.object({
   id: z.string(),
+  title: z.string(),
   cron: z.string(),
   code: z.string(),
   createdAt: z.string(),
@@ -81,11 +82,16 @@ describe("the scheduled example pane", () => {
     const { server } = await load();
     const created = jobSchema.parse(
       await server.call("create", {
+        title: "Run output example",
         cron: "0 0 1 1 *",
         code: 'console.log("run output")',
       }),
     );
-    expect(created).toMatchObject({ cron: "0 0 1 1 *", code: 'console.log("run output")' });
+    expect(created).toMatchObject({
+      title: "Run output example",
+      cron: "0 0 1 1 *",
+      code: 'console.log("run output")',
+    });
     expect(await server.call("list", {})).toEqual([created]);
     expect(await server.call("history", {})).toEqual([]);
     expect(await server.call("remove", { id: created.id })).toBe(true);
@@ -95,14 +101,33 @@ describe("the scheduled example pane", () => {
   test("rejects an invalid cron expression", async () => {
     const { server } = await load();
     expect(
-      await rejection(server.call("create", { cron: "not cron", code: "console.log(1)" })),
+      await rejection(
+        server.call("create", {
+          title: "Invalid cron example",
+          cron: "not cron",
+          code: "console.log(1)",
+        }),
+      ),
     ).not.toBe("the call did not fail");
+  }, 60_000);
+
+  test("requires a non-empty title of at most 120 characters", async () => {
+    const { server } = await load();
+    const base = { cron: "0 0 1 1 *", code: "console.log(1)" };
+    expect(await rejection(server.call("create", { ...base, title: "  " }))).not.toBe(
+      "the call did not fail",
+    );
+    expect(await rejection(server.call("create", { ...base, title: "x".repeat(121) }))).not.toBe(
+      "the call did not fail",
+    );
+    expect(await rejection(server.call("create", base))).not.toBe("the call did not fail");
   }, 60_000);
 
   test("keeps jobs when the pane server restarts", async () => {
     const first = await load();
     const created = jobSchema.parse(
       await first.server.call("create", {
+        title: "Restart persistence example",
         cron: "0 9 * * 1-5",
         code: "console.log(process.env.PANE_ADE_TASK_ID)",
       }),

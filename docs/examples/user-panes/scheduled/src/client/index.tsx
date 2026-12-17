@@ -64,7 +64,11 @@ function Job({ job, runs }: JobProps) {
   return (
     <details data-pane-ade-slot="scheduled-job">
       <summary>
-        <span data-pane-ade-slot="scheduled-cron">{job.cron}</span>
+        <span>
+          <strong>{job.title}</strong>
+          <br />
+          <span data-pane-ade-slot="scheduled-cron">{job.cron}</span>
+        </span>
         <span data-pane-ade-slot="scheduled-next">Next: {localTime(job.nextRunAt)}</span>
       </summary>
       <p data-pane-ade-slot="scheduled-last">Last run: {localTime(job.lastRunAt)}</p>

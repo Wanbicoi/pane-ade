@@ -17,11 +17,12 @@ the server's local timezone.
 
 ## Create a job through ctl
 
-Create jobs with exactly two values: `cron` and `code`. The pane generates the job id:
+Create jobs with `title`, `cron` and `code`. Titles are required, trimmed and limited to 120
+characters. The pane generates the job id:
 
 ```sh
 pane-ade ctl call userPane.invoke \
-  '{"paneId":"<scheduled-pane-id>","method":"create","params":{"cron":"0 9 * * 1-5","code":"import { ctl } from \"./ctl.mjs\";\nconsole.log(JSON.stringify(ctl(\"pane.list\")));"}}'
+  '{"paneId":"<scheduled-pane-id>","method":"create","params":{"title":"Weekday workspace report","cron":"0 9 * * 1-5","code":"import { ctl } from \"./ctl.mjs\";\nconsole.log(JSON.stringify(ctl(\"pane.list\")));"}}'
 ```
 
 The code is the complete `.mjs` source, not a function body. At each scheduled time the pane writes

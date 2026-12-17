@@ -8,7 +8,7 @@ import {
   type PaneHostContext,
 } from "@pane-ade/sdk/server";
 import { Cron } from "croner";
-import type { Kysely } from "kysely";
+import { type Kysely, sql } from "kysely";
 import type { ScheduledJob, ScheduledRun } from "../shared/index.ts";
 import { createParams, historyParams, removeParams } from "../shared/methods.ts";
 import { nextCronRun } from "./cron.ts";
@@ -17,6 +17,7 @@ import { paneAdeCommand } from "./pane-ade-command.ts";
 interface ScheduledSchema {
   scheduled_job: {
     id: string;
+    title: string;
     cron: string;
     code: string;
     created_at: string;
@@ -67,6 +68,15 @@ const migrations = {
         .execute();
     },
   },
+  "0002_scheduled_job_title": {
+    async up(db: Kysely<ScheduledSchema>) {
+      await db.schema
+        .alterTable("scheduled_job")
+        .addColumn("title", "text", (column) => column.notNull().defaultTo(""))
+        .execute();
+      await db.updateTable("scheduled_job").set({ title: sql`cron` }).execute();
+    },
+  },
 };
 
 type ScheduledDatabase = Kysely<ScheduledSchema>;
@@ -80,6 +90,7 @@ function database(ctx: PaneHostContext): Promise<ScheduledDatabase> {
 function jobFromRow(row: ScheduledSchema["scheduled_job"]): ScheduledJob {
   return {
     id: row.id,
+    title: row.title,
     cron: row.cron,
     code: row.code,
     createdAt: row.created_at,
@@ -258,8 +269,8 @@ export default defineServerPane({
     activeRuns.clear();
   },
   methods: {
-    // @unit scheduled.create-job Create a cron job from a cron expression and script
-    create: method(createParams, async ({ cron: expression, code }, ctx) => {
+    // @unit scheduled.create-job Create a titled cron job from a cron expression and script
+    create: method(createParams, async ({ title, cron: expression, code }, ctx) => {
       await start(ctx);
       const nextRunAt = nextCronRun(expression);
       const id = randomUUID();
@@ -269,6 +280,7 @@ export default defineServerPane({
         .insertInto("scheduled_job")
         .values({
           id,
+          title,
           cron: expression,
           code,
           created_at: createdAt,

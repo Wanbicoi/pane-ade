@@ -2,6 +2,7 @@ import { z } from "@pane-ade/sdk/server";
 
 const job = z.object({
   id: z.string(),
+  title: z.string(),
   cron: z.string(),
   code: z.string(),
   createdAt: z.string(),
@@ -21,7 +22,11 @@ const run = z.object({
   exitCode: z.number().nullable(),
 });
 
-export const createParams = z.object({ cron: z.string().trim().min(1), code: z.string().min(1) });
+export const createParams = z.object({
+  title: z.string().trim().min(1).max(120),
+  cron: z.string().trim().min(1),
+  code: z.string().min(1),
+});
 export const removeParams = z.object({ id: z.string().min(1) });
 export const historyParams = z.object({ jobId: z.string().optional() });
 

@@ -3,6 +3,7 @@ import { CONTRACT_VERSION, emptyPaneDefinition, type PaneManifest } from "@pane-
 /** One scheduled script, as the server stores and sends it. */
 export interface ScheduledJob {
   readonly id: string;
+  readonly title: string;
   readonly cron: string;
   readonly code: string;
   readonly createdAt: string;
