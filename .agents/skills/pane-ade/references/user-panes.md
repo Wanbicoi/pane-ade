@@ -44,7 +44,7 @@ Only `shared` is required. Start from `pane-ade new <id>`, not an empty folder: 
 
 Before you write UI, a type or a helper, check that `@pane-ade/ui` and `@pane-ade/sdk` do not already export it (`pane-ade ref source <dir>`, then `packages/kernel/ui/src/index.ts`, `packages/kernel/ui/src/ui/index.ts` and `packages/sdk/src/*/index.ts`). A hand-rolled copy is invisible to themes and drifts from the shell.
 
-- **Controls:** `Button`, `Input`, `Checkbox`, `Toggle`, `Badge`, `Card`, `List`, `ListItem`, `ListItemButton`, `DropdownMenu*`, `ResizableTable` and `Icon` from `@pane-ade/ui`. A raw `<button>`, `<input>` or `type="checkbox"` has no slot, so every theme leaves it unstyled. Pass `data-pane-ade-slot="<id>-…"` to a primitive only when the pane needs its own hook; it replaces the primitive's slot.
+- **Controls:** `Button`, `Input`, `Checkbox`, `Toggle`, `Badge`, `Card`, `List`, `ListItem`, `ListItemButton`, `DropdownMenu*`, `ResizableTable` and `Icon` from `@pane-ade/ui`. A raw `<button>`, `<input>` or `type="checkbox"` has no slot, so every theme leaves it unstyled. A primitive carries its own slot (`button`, `input`, `checkbox`, …), and the theme styles that slot. Set `data-pane-ade-slot` on your own elements and hook a primitive through a data attribute (see "Style the pane" below): a slot set on a primitive replaces its own, and a user pane's theme has no rule for the new one, so the control goes unstyled. `DropdownMenuTrigger` is the exception: it has no slot of its own, so give it `data-pane-ade-slot="button"` for the button look.
 - **Icons:** `<Icon name="…" />`, and a real `icon` name on the view and the bar command; replace the scaffold's `"square"`.
 - **Errors:** a failed action goes to `reportError(error, { source: "<id>" })`, which toasts and logs once. Render inline only when the pane has a place for the failure.
 - **Pane chrome:** `usePaneTitle`, `usePaneHeader` and `usePaneStatus` set the tab title, header and status.
@@ -53,10 +53,74 @@ Before you write UI, a type or a helper, check that `@pane-ade/ui` and `@pane-ad
 - **Server:** `ctx.publish` pushes to the browser instead of polling; the rest of `ctx` is in Contract above.
 - **Colours and sizes:** theme tokens with fallbacks (`var(--pane-ade-…)`); `pane-ade ref css-hooks` lists the names.
 
+## Style the pane
+
+The pane's `css` file adds layout and one-off tweaks. The theme keeps styling the primitives, because they keep their own slot.
+
+```tsx
+<div data-pane-ade-slot="todo-pane">
+  <form data-pane-ade-slot="todo-form" onSubmit={add}>
+    <Input value={draft} onChange={onDraft} placeholder="Add a todo" aria-label="New todo" />
+    <Button type="submit" variant="primary">
+      Add
+    </Button>
+  </form>
+  <List>
+    {todos.map((todo) => (
+      <ListItem key={todo.id} data-todo="row" data-done={todo.done}>
+        <Checkbox checked={todo.done} onCheckedChange={() => toggle(todo)} aria-label="Done" />
+        <span data-pane-ade-slot="todo-title">{todo.title}</span>
+        <Button data-todo="delete" variant="ghost" size="icon" aria-label="Delete">
+          <Icon name="trash-2" />
+        </Button>
+      </ListItem>
+    ))}
+  </List>
+</div>;
+```
+
+```css
+[data-pane-ade-slot="todo-pane"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+  padding: calc(var(--pane-ade-space, 4px) * 2);
+}
+[data-pane-ade-slot="todo-form"] {
+  display: flex;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+}
+[data-pane-ade-slot="todo-form"] [data-pane-ade-slot="input"] {
+  flex: 1;
+  min-width: 0;
+}
+[data-pane-ade-slot="todo-pane"] [data-todo="row"] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+  min-height: var(--pane-ade-row-h, 28px);
+}
+[data-todo="row"][data-done="true"] [data-pane-ade-slot="todo-title"] {
+  text-decoration: line-through;
+  color: var(--pane-ade-color-fg-muted);
+}
+[data-todo="row"] [data-todo="delete"] {
+  opacity: 0;
+}
+[data-todo="row"]:hover [data-todo="delete"],
+[data-todo="row"] [data-todo="delete"]:focus-visible {
+  opacity: 1;
+}
+```
+
+- Put `data-pane-ade-slot` only on your own elements (`div`, `form`, `span`), prefixed with the pane id. Use the pane's root slot to scope every rule, since a pane's stylesheet is global.
+- Hook one primitive with its own attribute, `data-<id>="<role>"`, and select `[data-pane-ade-slot="button"][data-<id>="<role>"]` or `[data-<id>="<role>"]` inside the root slot. A state the theme should see is a data attribute (`data-done`), not a class swap.
+- Reach for the primitive's props first (`variant`, `size`, `disabled`). Keep layout in the `css` file instead of an inline `style`, where a theme can override it.
+
 ## Patterns
 
 - Read a built-in before you write a similar pane: `pane-ade ref source <new-dir>` writes the source; the built-in is `packages/panes/<built-in>/`. Keep the copy outside the config folder; it does not load.
-- Style the pane through its own `css` in `package.json`. Prefix its slots with its id (`data-pane-ade-slot="<id>-row"`), and read the theme's tokens with fallbacks (`var(--pane-ade-space, 4px)`). Hard-coded colours break under every other theme; see [custom-theme.md](./custom-theme.md).
+- Style the pane through its own `css` in `package.json`, as in "Style the pane" above. Hard-coded colours break under every other theme; see [custom-theme.md](./custom-theme.md).
 - Declare traits, not layout: `headerless`, `fixedSize: "fit"`, `closable: false`, `narrow: true`. Set `narrow` only after trying the pane at about 360px wide.
 - Keep the pane's settings in its own `pane-ade.json`, checked by its schema. A schema rejection keeps the last good config.
 - Put a command on the bar with `bar: { side, order, icon }`. A command without a placement stays in the palette; give a pane's "open" command a bar entry unless the user wants it hidden.
