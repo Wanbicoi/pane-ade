@@ -11,6 +11,15 @@
   background: color-mix(in srgb, var(--pane-ade-color-danger) 12%, transparent);
 }
 
+/* ChatGPT-style: the user's message is a bubble on the right, never as wide as the 90ch column */
+[data-pane-ade-slot="acp-message"][data-role="user"] {
+  align-self: flex-end;
+  max-width: min(80%, 75ch);
+  margin-inline: 0;
+  border: none;
+  border-radius: calc(var(--pane-ade-radius) * 2);
+}
+
 [data-pane-ade-slot="acp-permission"] {
   border-color: color-mix(in srgb, var(--pane-ade-color-warning) 40%, transparent);
   border-left-width: var(--pane-ade-border-w);

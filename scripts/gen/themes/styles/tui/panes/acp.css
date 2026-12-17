@@ -329,13 +329,10 @@
   white-space: nowrap;
 }
 
-/* an image a collapsed block shows sits below its title line */
-[data-pane-ade-slot="acp-activity"] > [data-pane-ade-slot="acp-message-image"] {
-  margin-inline: auto;
-}
-
+/* an image a collapsed block shows sits below its title line, on the column's left edge */
+[data-pane-ade-slot="acp-activity"] > [data-pane-ade-slot="acp-message-image"],
 [data-pane-ade-slot="acp-activity"] > [data-pane-ade-slot="acp-image-open"] {
-  margin-inline: auto;
+  margin-inline: 0 auto;
 }
 
 [data-pane-ade-slot="acp-activity-body"] {

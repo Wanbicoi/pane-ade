@@ -1345,7 +1345,7 @@
   }
 
   [data-pane-ade-slot="markdown-body"] {
-    max-width: 86ch;
+    max-width: 90ch;
     margin: 0 auto;
     overflow-wrap: anywhere;
   }
@@ -2080,6 +2080,22 @@
     flex-direction: column;
     min-height: 0;
     overflow-y: auto;
+  }
+
+  /* the chat's column: one 90ch measure centred in the pane, each entry filling it.
+   * The transcript pads both sides instead of capping each entry, so an entry aligned to the
+   * end (a theme's user bubble) lines up with the column, and the scrollbar stays at the pane edge.
+   * The right side keeps a gutter for the jump rail, so a narrow pane's text never runs under it. */
+  [data-pane-ade-slot="acp-transcript"] {
+    padding-inline-start: max(0px, calc((100% - 90ch) / 2));
+    padding-inline-end: max(calc(var(--pane-ade-space, 4px) * 5), calc((100% - 90ch) / 2));
+  }
+
+  [data-pane-ade-slot="acp-queue"],
+  [data-pane-ade-slot="acp-composer"] {
+    width: 100%;
+    max-width: 90ch;
+    margin-inline: auto;
   }
 
   [data-pane-ade-slot="acp-thought-summary"] {
