@@ -95,11 +95,10 @@ describe("the subagent viewer", () => {
     expect(subagentViewState(undefined, [reply])).toEqual({ kind: "gone" });
   });
 
-  test("a subagent that is there shows its title, state and transcript", () => {
+  test("a subagent that is there shows its state and transcript", () => {
     expect(subagentViewState(running, [reply])).toEqual({
       kind: "ready",
       subagent: running,
-      title: "Find callers",
       stateLabel: "Running",
       entries: [reply],
       cancellable: true,

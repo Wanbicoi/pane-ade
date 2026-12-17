@@ -22,6 +22,7 @@ import { acpChatProvider, quoteSelection } from "./quote-selection.ts";
 import { SubagentPane } from "./SubagentPane.tsx";
 import { forgetClosed, pickSession, resync } from "./session.ts";
 import { useAcpState } from "./state.ts";
+import { useSubagentHeader } from "./subagent-header.ts";
 import { findSubagent, subagentTitle } from "./subagent-state.ts";
 
 // @unit acp.pane-acp Agent chat pane #pane
@@ -52,6 +53,7 @@ const subagentView: PaneView = {
       : undefined;
     return listed === undefined ? "Subagent" : subagentTitle(listed);
   },
+  // @call acp.subagent-header Show the subagent's description as the header's tooltip
   // @call acp.subagent-pane Show the subagent read-only
   View: ({ pane }) => <SubagentPane pane={pane} />,
 };
@@ -79,7 +81,7 @@ const subagentEntryPush = z.object({
 export const acpClientManifest: ClientManifest = {
   ...acpManifest,
   views: { acp: acpView, subagent: subagentView },
-  paneHeader: { acp: useAcpHeader },
+  paneHeader: { acp: useAcpHeader, subagent: useSubagentHeader },
   // @call acp.session-provider List earlier sessions in the search pane
   // @call acp.chat-provider List the open chats for a quote to pick one
   searchProviders: [acpSessionProvider, acpChatProvider],

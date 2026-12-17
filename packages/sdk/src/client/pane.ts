@@ -67,6 +67,8 @@ export interface PaneHeaderAction {
 export interface PaneHeader {
   /** Replaces the pane type's title for this pane. */
   title?: string;
+  /** Plain text the header shows as the title's tooltip (what the pane is for); no markup is rendered. */
+  hint?: string;
   /** The pane's own buttons, shown in the header or behind its menu (`layout.paneHeader`). */
   actions?: readonly PaneHeaderAction[];
 }

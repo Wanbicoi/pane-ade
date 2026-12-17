@@ -121,7 +121,9 @@ function PaneChrome({
           onPointerDown={startDrag}
         >
           <Icon name={icon} />
-          <span data-pane-ade-slot="pane-title">{title}</span>
+          <span data-pane-ade-slot="pane-title" title={paneHeader.hint}>
+            {title}
+          </span>
           {/* @call client.pane-relations Show the pane this one was opened by, and the panes it opened */}
           <PaneRelations pane={pane} />
           {status?.badge}

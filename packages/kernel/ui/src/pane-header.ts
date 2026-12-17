@@ -28,28 +28,32 @@ export function runPaneHandler(paneId: string, name: string): void {
   handlersByPane.get(paneId)?.()[name]?.();
 }
 
-/** A pane's header as shown: its title and every contributed action. */
+/** A pane's header as shown: its title, its tooltip and every contributed action. */
 interface ShownPaneHeader {
   title: string;
+  hint: string | undefined;
   actions: readonly PaneHeaderAction[];
 }
 
 // @unit ui.use-pane-header Read the header that panes contribute for one pane
 // Calls every contributed header hook on each render. The title is the pane's own name, else
-// the first title a hook sets, else the pane type's derived title; the actions
+// the first title a hook sets, else the pane type's derived title; the hint is the first one a
+// hook sets, shown as the title's tooltip; the actions
 // are every hook's actions, in hook order. The pane header reads it through this, so it
 // never names the pane that contributes the actions.
 export function usePaneHeader(pane: Pane): ShownPaneHeader {
   const runtime = useClient();
   let live: string | undefined;
+  let hint: string | undefined;
   const actions: PaneHeaderAction[] = [];
   for (const hook of runtime.paneHeaderHooks) {
     const header: PaneHeader | undefined = hook(pane);
     if (header === undefined) continue;
     if (live === undefined) live = header.title;
+    if (hint === undefined) hint = header.hint;
     actions.push(...(header.actions ?? []));
   }
-  return { title: pane.title ?? live ?? runtime.paneTitle(pane), actions };
+  return { title: pane.title ?? live ?? runtime.paneTitle(pane), hint, actions };
 }
 
 // @unit ui.use-pane-title Name a pane wherever it is shown, following its live state

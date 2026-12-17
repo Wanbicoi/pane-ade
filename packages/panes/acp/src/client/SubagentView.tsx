@@ -1,6 +1,5 @@
 import { Button, Icon } from "@pane-ade/ui";
 import type { ReactElement } from "react";
-import { AgentMarkdown } from "./AgentMarkdown.tsx";
 import { SubagentStateIcon } from "./SubagentStateIcon.tsx";
 import { type SubagentViewState, subagentSettingLines } from "./subagent-state.ts";
 import { Transcript } from "./Transcript.tsx";
@@ -15,9 +14,10 @@ interface Props {
 
 const ignore = (): void => {};
 
-// @unit acp.subagent-view Render one subagent read-only: its state, its description and its transcript
+// @unit acp.subagent-view Render one subagent read-only: its state and its transcript
 // There is no composer and no answer to a question: the viewer only watches. A stop button shows
-// only when the subagent advertised that it can be cancelled.
+// only when the subagent advertised that it can be cancelled. The pane header names the subagent
+// and carries its description.
 export function SubagentView({ paneId, state, onCancel }: Props): ReactElement {
   if (state.kind === "gone") {
     return (
@@ -28,7 +28,7 @@ export function SubagentView({ paneId, state, onCancel }: Props): ReactElement {
       </div>
     );
   }
-  const { subagent, title, stateLabel, entries, cancellable } = state;
+  const { subagent, stateLabel, entries, cancellable } = state;
   // @call acp.subagent-settings-lines Show the child's settings, read-only
   const settings = subagentSettingLines(subagent.configOptions);
   return (
@@ -36,18 +36,12 @@ export function SubagentView({ paneId, state, onCancel }: Props): ReactElement {
       <div data-pane-ade-slot="acp-subagent-head">
         {/* @call acp.subagent-state-icon Show the subagent's state icon at the start of its head */}
         <SubagentStateIcon state={subagent.state} label={stateLabel} />
-        <span data-pane-ade-slot="acp-subagent-title">{title}</span>
         {cancellable ? (
           <Button variant="outline" size="xs" onClick={onCancel}>
             <Icon name="square" /> Stop
           </Button>
         ) : null}
       </div>
-      {subagent.description ? (
-        <div data-pane-ade-slot="acp-subagent-description">
-          <AgentMarkdown>{subagent.description}</AgentMarkdown>
-        </div>
-      ) : null}
       {subagent.cwd ? <p data-pane-ade-slot="acp-subagent-cwd">{subagent.cwd}</p> : null}
       {settings.length === 0 ? null : (
         <ul data-pane-ade-slot="acp-subagent-settings">

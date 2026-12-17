@@ -62,4 +62,17 @@ describe("usePaneTitle", () => {
     });
     expect(result.current.title).toBe("live");
   });
+
+  test("the header carries the first hint a hook sets, for the title's tooltip", () => {
+    const hinted: ClientManifest = {
+      ...manifest(undefined),
+      paneHeader: { plain: () => ({ hint: "what it is for" }) },
+    };
+    const runtime = createTestRuntime([hinted]);
+    const { result } = renderHook(() => usePaneHeader(PANE), {
+      wrapper: ({ children }) => <ClientProvider runtime={runtime}>{children}</ClientProvider>,
+    });
+    expect(result.current.hint).toBe("what it is for");
+    expect(result.current.title).toBe("derived");
+  });
 });

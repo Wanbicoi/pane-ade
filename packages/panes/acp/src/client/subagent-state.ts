@@ -89,7 +89,6 @@ export type SubagentViewState =
   | {
       kind: "ready";
       subagent: AcpSubagent;
-      title: string;
       stateLabel: string;
       entries: readonly AcpEntry[];
       /** True when the subagent can be stopped now: it advertised a cancel and is running. */
@@ -108,7 +107,6 @@ export function subagentViewState(
   return {
     kind: "ready",
     subagent,
-    title: subagentTitle(subagent),
     stateLabel: subagentStateLabel(subagent.state),
     entries,
     cancellable: subagent.cancellable && subagent.state === "running",

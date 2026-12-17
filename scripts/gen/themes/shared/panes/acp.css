@@ -97,15 +97,8 @@
   gap: var(--pane-ade-space);
 }
 
-[data-pane-ade-slot="acp-subagent-title"] {
-  flex: 1;
-  min-width: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-[data-pane-ade-slot="acp-subagent-description"] {
-  color: var(--pane-ade-color-fg-muted);
+[data-pane-ade-slot="acp-subagent-head"] > [data-pane-ade-slot="button"] {
+  margin-inline-start: auto;
 }
 
 [data-pane-ade-slot="acp-subagent-cwd"] {
