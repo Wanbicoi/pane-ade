@@ -11,6 +11,7 @@ user pane loads.
 | `agent-kanban` | A board of the agents the `agents` pane lists, plus items the user adds by hand. The user drags cards between columns; an agent's state never moves a card. An ended agent card reopens its pane. |
 | `tasks`        | The tasks pane: lists what the workspace can run (`tasks.sources`, npm scripts, make, cargo) and runs each task in a terminal pane. It was the built-in tasks pane, moved out.                    |
 | `jira`         | A Jira Cloud viewer with two panes: a list (raw JQL and searchable saved queries) and a detail per issue (see its README).                                                                        |
+| `scheduled`    | A read-only cron-job and run-history viewer; agents manage jobs through ctl (see its README).                                                                                                     |
 
 ## todo
 

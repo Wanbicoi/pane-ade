@@ -65,6 +65,10 @@
       "prefix": "agent"
     },
     {
+      "path": "docs/examples/user-panes/scheduled/src",
+      "prefix": "scheduled"
+    },
+    {
       "path": "packages/kernel/config/src",
       "prefix": "config"
     },
