@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/node_modules", "!.claude"]
+    "includes": ["**", "!**/dist", "!**/node_modules", "!.claude", "!packages/sdk/pane-api"]
   },
   "formatter": {
     "enabled": true,

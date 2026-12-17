@@ -47,6 +47,7 @@ const STEPS: Record<string, string[]> = {
   requires: check("requires"),
   "theme-slots": check("theme-slots"),
   registry: gen("registry"),
+  "pane-api": gen("pane-api"),
   "css-hooks": gen("css-hooks"),
   themes: gen("themes"),
   icons: gen("icons"),

@@ -31,6 +31,7 @@ const STEPS: readonly Generator[] = [
   generator("config-docs", false),
   generator("behavior-tree", false),
   generator("registry", true),
+  generator("pane-api", true),
   generator("db", true),
   { name: "format", command: ["bunx", "biome", "check", "--write", "."], tracked: true },
   // The formatter may rewrite the theme sources (scripts/gen/themes), so the themes are

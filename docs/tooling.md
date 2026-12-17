@@ -42,7 +42,7 @@ Run `bun run verify` before committing; the hooks run it too. `scripts/verify/ve
 
 ## Fix
 
-`bun run fix` is the one generate command: every generator (themes, icons, css hooks, config docs, behavior tree, registry, db schema), then the formatter.
+`bun run fix` is the one generate command: every generator (themes, icons, css hooks, config docs, behavior tree, registry, pane API snapshot, db schema), then the formatter.
 
 ## Gate gotchas
 

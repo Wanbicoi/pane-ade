@@ -6,7 +6,8 @@ export type ContractVersion = ServiceContract["version"];
 
 /**
  * The pane contract this pane-ade provides. An additive change (a new export, a new method on
- * `ctx`) bumps `minor`; a removed or changed one bumps `major`.
+ * `ctx`) bumps `minor`; a removed or changed one bumps `major`. `bun run verify` compares the pane
+ * API with `packages/sdk/pane-api/` and fails when the bump is missing.
  */
 export const CONTRACT_VERSION: ContractVersion = { major: 1, minor: 0 };
 
