@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   contractCompatible,
+  contractProblem,
   errorMessage,
-  isCompatible,
   type PaneManifest,
   type PaneMethodSchemas,
   type ServiceContract,
@@ -238,9 +238,8 @@ async function loadOne(descriptor: PaneDescriptor, options: LoadOptions): Promis
       `manifest id "${manifest.id}" does not match package.json paneAde.id "${descriptor.id}"`,
     );
   }
-  if (!isCompatible(manifest)) {
-    throw new Error(`manifest contract ${manifest.contract} is not supported`);
-  }
+  const refused = contractProblem(manifest.contract);
+  if (refused !== null) throw new Error(`the manifest ${refused}`);
   let section = readPaneConfig(descriptor.dir, entry.config);
 
   let cachedClient: Promise<BundleResult> | null = null;

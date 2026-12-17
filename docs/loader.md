@@ -13,7 +13,7 @@ A folder in the config directory (`~/.config/pane-ade/user-panes/<id>/`) with th
 three ports a built-in has:
 
 ```text
-package.json           "pane-ade": { "id", "slot"?, "contract", "css"?, "themes"?, "provides"?, "requires"?, "capabilities"? } plus the pane's own npm deps
+package.json           "pane-ade": { "id", "slot"?, "contract" ("major.minor"), "css"?, "themes"?, "provides"?, "requires"?, "capabilities"? } plus the pane's own npm deps
 src/shared/index.ts    export const manifest: PaneManifest   (loaded in the kernel process)
 src/server/index.ts    export default defineServerPane(...)  (runs in a child process)
 src/client/index.tsx   export default ClientManifest            (bundled for the browser)

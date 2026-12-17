@@ -17,14 +17,21 @@ The config folder (`pane-ade user-panes` prints it on its first line) is the use
 
 ```
 user-panes/<id>/
-  package.json          { "pane-ade": { "id", "slot"?, "contract", "css"?, "themes"? } } + the pane's npm deps
+  package.json          { "pane-ade": { "id", "slot"?, "contract": "major.minor", "css"?, "themes"? } } + the pane's npm deps
   src/shared/index.ts   export const manifest  (panes, commands; pure, no node:*)
   src/server/index.ts   export default defineServerPane({ methods, http?, activate? })
   src/client/index.tsx  export default ClientManifest  (views, commandHandlers, activate)
   pane-ade.json         optional: the pane's own config, checked by the schema the shared entry exports
 ```
 
-Only `shared` is required. Start from `pane-ade new <id>`, not an empty folder: it writes a working pane with the right `contract` number. A pane whose `contract` differs from the running pane-ade is refused with a message.
+Only `shared` is required. Start from `pane-ade new <id>`, not an empty folder: it writes a working pane with the right `contract` (`"major.minor"`). The pane loads when it shares pane-ade's major and pane-ade's minor is at least its own.
+
+A refused pane keeps its folder, data and layout entries; `diagnostics.log` and `pane-ade ctl call doctor.report` name the reason. Repair it by the message:
+
+- `update the pane to contract N.x`: the pane is built for an older major. Read what changed in this version (`pane-ade ref source <new-dir>`), update the pane's code, then set `"contract"` to the version it names.
+- `update pane-ade`: the pane needs a newer pane-ade than the running one. Tell the user; do not lower the number to make it load.
+
+Declare the lowest minor the pane needs. A change to `package.json` needs a pane-ade restart.
 
 ## Contract
 

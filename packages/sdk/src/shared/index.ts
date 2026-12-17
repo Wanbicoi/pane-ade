@@ -58,7 +58,13 @@ export {
   type PaneStartOptions,
   type PaneStartResult,
 } from "./kernel.ts";
-export { CONTRACT_VERSION, isCompatible, type PaneManifest } from "./manifest.ts";
+export {
+  CONTRACT_VERSION,
+  type ContractVersion,
+  contractProblem,
+  type PaneManifest,
+  parseContractVersion,
+} from "./manifest.ts";
 export type {
   PaneMethodParams,
   PaneMethodResult,

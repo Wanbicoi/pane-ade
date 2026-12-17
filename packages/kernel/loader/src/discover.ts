@@ -1,7 +1,12 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { type Theme, themeSchema } from "@pane-ade/core";
-import { errorMessage, isCompatible } from "@pane-ade/sdk";
+import {
+  type ContractVersion,
+  contractProblem,
+  errorMessage,
+  parseContractVersion,
+} from "@pane-ade/sdk";
 import { z } from "zod";
 import { paneLog } from "./pane-log.ts";
 
@@ -10,7 +15,7 @@ export interface PaneDescriptor {
   id: string;
   version: string;
   slot: string | null;
-  contract: number;
+  contract: ContractVersion;
   capabilities: readonly string[];
   /** The pane's own stylesheet, added to every theme; undefined when it has none. */
   css: string | undefined;
@@ -35,7 +40,20 @@ const adeField = z
     provides: z.array(z.string()).optional(),
     requires: z.array(z.string()).optional(),
     optional: z.array(z.string()).optional(),
-    contract: z.number().int(),
+    contract: z
+      .unknown()
+      .transform((value, context) => {
+        const version = typeof value === "string" ? parseContractVersion(value) : null;
+        if (version === null) {
+          context.addIssue({ code: "custom", message: 'must be "major.minor", for example "1.0"' });
+          return z.NEVER;
+        }
+        return version;
+      })
+      .meta({
+        description:
+          'The pane contract the pane was built against, "major.minor". pane-ade loads it when the major is the same and its own minor is at least this one. Bump minor for a change that only adds, major for one that removes or changes.',
+      }),
     shared: z.string().optional(),
     server: z.string().optional(),
     client: z.string().optional(),
@@ -77,9 +95,8 @@ export function readDescriptor(dir: string): PaneDescriptor | string {
     return `invalid "pane-ade" manifest at ${where}: ${issue?.message ?? "unknown problem"}`;
   }
   const { "pane-ade": paneAde, version } = parsed.data;
-  if (!isCompatible({ id: paneAde.id, version: version ?? "0.0.0", contract: paneAde.contract })) {
-    return `requires contract ${paneAde.contract}, which this pane-ade does not provide`;
-  }
+  const refused = contractProblem(paneAde.contract);
+  if (refused !== null) return refused;
   const themes: Theme[] = [];
   for (const theme of paneAde.themes ?? []) {
     themes.push({ ...theme, css: resolve(dir, theme.css) });

@@ -73,3 +73,11 @@ dependency through that pane's contract, as `@pane-ade/contracts/<id>` (see
 [Services and pane processes](./services.md#services-and-pane-processes)). `server`
 never reaches `client`; `client` never reaches `server`, `@pane-ade/db`, or
 `@pane-ade/server`. `shared` is contract only.
+
+## The pane contract version
+
+A pane declares the contract it was built against as `"major.minor"` in its `package.json` (`"contract": "1.0"`). `CONTRACT_VERSION` is what this pane-ade provides. A pane loads when it shares the major and the host's minor is at least the pane's: the rule a service contract follows (`contractCompatible`), so panes and services answer one question one way. A refused pane keeps its folder, data and layout entries; the message names both versions and says who has to move.
+
+- **Minor** for a change that only adds: a new export, a new `ctx` method, a new optional field. An old pane keeps working.
+- **Major** for a change that removes or changes something a pane can already use: an export, a signature, a field's meaning, a manifest key. Every pane built for the old major is refused until its owner updates it.
+- **Declare the lowest minor you need.** A pane that uses nothing added after `1.0` declares `1.0` and loads on every `1.x`.

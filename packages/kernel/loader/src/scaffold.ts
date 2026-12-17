@@ -41,7 +41,7 @@ function templates(n: Names): Record<string, string> {
     "pane-ade": {
       id: n.id,
       ...(n.slot ? { slot: n.slot } : {}),
-      contract: CONTRACT_VERSION,
+      contract: `${CONTRACT_VERSION.major}.${CONTRACT_VERSION.minor}`,
       css: `./${n.id}.css`,
     },
     devDependencies: {

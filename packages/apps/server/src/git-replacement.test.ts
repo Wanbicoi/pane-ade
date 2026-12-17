@@ -39,7 +39,7 @@ function writeReplacement(sharedContract: string): string {
       "pane-ade": {
         id: "my-git",
         slot: "git",
-        contract: 3,
+        contract: "1.0",
         themes: [{ name: "T", css: "./t.css", scheme: "dark" }],
         provides: ["git"],
         requires: ["kernel"],

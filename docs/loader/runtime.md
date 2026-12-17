@@ -7,7 +7,9 @@ Part of [Pane loader](../loader.md). Read when you change how a pane boots, runs
 1. `loadPanes` (server) reads the raw config for `userPanes` before anything
    is validated, because panes add pane types, commands and config sections.
 2. Discovery validates each folder's `pane-ade` manifest. A bad folder is reported to
-   the log and skipped. Contract mismatch is refused with a message.
+   the log and skipped. A contract the host does not provide (another major, or a
+   higher minor) is refused with a message that names both versions and says who
+   has to move ([the contract version](../architecture/sdk-and-panes.md#the-pane-contract-version)).
 3. Classification: a pane with `slot` loads only when `userPanes.slots[slot]`
    names it; one without loads unless in `userPanes.disabled`. An id that equals a
    built-in is invalid, so replacing is always explicit. `--safe` /

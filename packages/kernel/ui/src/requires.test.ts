@@ -3,7 +3,12 @@ import type { ClientManifest } from "@pane-ade/sdk/client";
 import { satisfyRequires } from "./requires.ts";
 
 function pane(id: string, requires?: string[]): ClientManifest {
-  return { id, version: "0.0.0", contract: 3, ...(requires ? { requires } : {}) };
+  return {
+    id,
+    version: "0.0.0",
+    contract: { major: 1, minor: 0 },
+    ...(requires ? { requires } : {}),
+  };
 }
 
 describe("satisfyRequires", () => {

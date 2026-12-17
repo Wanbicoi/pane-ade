@@ -1,5 +1,5 @@
 import type { CommandMeta, PaneDefinition, PaneTraits } from "@pane-ade/core";
-import { isCompatible } from "@pane-ade/sdk";
+import { contractProblem } from "@pane-ade/sdk";
 import type {
   BarWidget,
   ClientManifest,
@@ -64,9 +64,8 @@ export function declare(
   for (const manifest of manifests) {
     if (ids.has(manifest.id)) throw new Error(`duplicate pane id: ${manifest.id}`);
     ids.add(manifest.id);
-    if (!isCompatible(manifest)) {
-      throw new Error(`pane "${manifest.id}" requires contract ${manifest.contract}`);
-    }
+    const refused = contractProblem(manifest.contract);
+    if (refused !== null) throw new Error(`pane "${manifest.id}" ${refused}`);
     // @call ui.declare-pane-types Record the manifest's pane types
     declarePaneTypes(manifest, definitions, paneOwners);
     // @call ui.declare-commands Record the manifest's command ids

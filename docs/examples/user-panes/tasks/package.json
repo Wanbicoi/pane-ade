@@ -5,7 +5,7 @@
   "type": "module",
   "pane-ade": {
     "id": "tasks",
-    "contract": 3,
+    "contract": "1.0",
     "requires": [
       "terminal",
       "kernel"

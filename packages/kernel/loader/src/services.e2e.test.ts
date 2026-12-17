@@ -60,7 +60,7 @@ function writePane(name: string, paneAde: Record<string, unknown>, shared: strin
       version: "1.0.0",
       "pane-ade": {
         id: name,
-        contract: 3,
+        contract: "1.0",
         themes: [{ name: "T", css: "./t.css", scheme: "dark" }],
         ...paneAde,
       },

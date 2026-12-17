@@ -42,7 +42,7 @@ afterEach(async () => {
 interface FixtureOptions {
   id?: string;
   slot?: string;
-  contract?: number;
+  contract?: string;
   server?: string;
   client?: string;
   withServer?: boolean;
@@ -62,7 +62,7 @@ function writePane(name: string, options: FixtureOptions = {}): string {
       version: "1.2.3",
       "pane-ade": {
         id,
-        contract: options.contract ?? 3,
+        contract: options.contract ?? "1.0",
         themes: [{ name: "T", css: "./t.css", scheme: "dark" }],
         ...(options.slot ? { slot: options.slot } : {}),
       },
@@ -178,7 +178,10 @@ describe("discover and classify", () => {
     const file = join(configDir, "user-panes", "bare", "package.json");
     writeFileSync(
       file,
-      JSON.stringify({ name: "bare", "pane-ade": { id: "bare", contract: 3, css: "./gone.css" } }),
+      JSON.stringify({
+        name: "bare",
+        "pane-ade": { id: "bare", contract: "1.0", css: "./gone.css" },
+      }),
     );
     const logged = captureLog();
     expect(discoverPanes(configDir)).toHaveLength(0);
@@ -193,7 +196,7 @@ describe("discover and classify", () => {
       join(dir, "package.json"),
       JSON.stringify({
         name: "styled",
-        "pane-ade": { id: "styled", contract: 3, css: "./styled.css" },
+        "pane-ade": { id: "styled", contract: "1.0", css: "./styled.css" },
       }),
     );
     const [pane] = discoverPanes(configDir);
@@ -201,11 +204,35 @@ describe("discover and classify", () => {
     expect(pane?.themes).toEqual([]);
   });
 
-  test("skips a pane with an unsupported contract and says why", () => {
-    writePane("old", { contract: 1 });
+  test("skips a pane built for another major or a newer minor, and says who has to move", () => {
+    writePane("older", { contract: "0.9" });
+    writePane("newer", { contract: "2.0" });
+    writePane("ahead", { contract: "1.1" });
     const logged = captureLog();
     expect(discoverPanes(configDir)).toHaveLength(0);
-    expect(logged.entries()[0]?.message).toContain("contract 1");
+    const messages = logged.entries().map((entry) => entry.message);
+    expect(messages).toContain(
+      "skipped: needs pane contract 0.9, this pane-ade provides 1.0: update the pane to contract 1.x",
+    );
+    expect(messages).toContain(
+      "skipped: needs pane contract 2.0, this pane-ade provides 1.0: update pane-ade",
+    );
+    expect(messages).toContain(
+      "skipped: needs pane contract 1.1, this pane-ade provides 1.0: update pane-ade",
+    );
+  });
+
+  test("a contract that is not major.minor, such as the old number, is a bad manifest", () => {
+    const dir = writePane("bare", { contract: "3" });
+    const logged = captureLog();
+    expect(discoverPanes(configDir)).toHaveLength(0);
+    expect(logged.entries()[0]?.message).toContain('must be "major.minor"');
+    writeFileSync(
+      join(dir, "package.json"),
+      JSON.stringify({ name: "bare", "pane-ade": { id: "bare", contract: 3 } }),
+    );
+    expect(discoverPanes(configDir)).toHaveLength(0);
+    expect(logged.entries()[1]?.message).toContain('must be "major.minor"');
   });
 
   test("a folder without package.json is reported, not fatal", () => {
@@ -297,11 +324,30 @@ describe("loadUserPanes", () => {
     const dir = writePane("fancy", { slot: "explorer" });
     writeFileSync(
       join(dir, "src/shared/index.ts"),
-      `export const manifest = { id: "other", version: "1", contract: 3 };`,
+      `export const manifest = { id: "other", version: "1", contract: { major: 1, minor: 0 } };`,
     );
     const { loaded, logged } = await load({ slots: { explorer: "fancy" } });
     expect(loaded.pane("fancy")).toBeUndefined();
     expect(logged.entries().some((entry) => entry.message.includes("does not match"))).toBe(true);
+  });
+
+  test("a manifest built for another contract is rejected with the versions", async () => {
+    const dir = writePane("fancy", { slot: "explorer" });
+    writeFileSync(
+      join(dir, "src/shared/index.ts"),
+      `export const manifest = { id: "fancy", version: "1", contract: { major: 2, minor: 0 } };`,
+    );
+    const { loaded, logged } = await load({ slots: { explorer: "fancy" } });
+    expect(loaded.pane("fancy")).toBeUndefined();
+    expect(
+      logged
+        .entries()
+        .some((entry) =>
+          entry.message.includes(
+            "the manifest needs pane contract 2.0, this pane-ade provides 1.0",
+          ),
+        ),
+    ).toBe(true);
   });
 
   test("the child asks the kernel for workspaces and resolved paths", async () => {
