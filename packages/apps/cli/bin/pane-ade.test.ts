@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { VERSION } from "@pane-ade/core";
@@ -154,6 +154,26 @@ describe("pane-ade commands", () => {
     expect(stderr).toContain("no marketplace index");
     expectNoStack(stderr);
   }, 20_000);
+
+  test.concurrent("user-panes lists a refused pane and a refused replacement with the reason", async () => {
+    const config = join(dir, "refused");
+    mkdirSync(config);
+    const file = join(config, "config.json");
+    writeFileSync(file, JSON.stringify({ userPanes: { slots: { explorer: "xplorer" } } }));
+    await runCli(["new", "future", "-c", file]);
+    await runCli(["new", "xplorer", "--slot", "explorer", "-c", file]);
+    for (const id of ["future", "xplorer"]) {
+      const manifest = join(config, "user-panes", id, "package.json");
+      writeFileSync(manifest, readFileSync(manifest, "utf8").replace('"1.0"', '"2.0"'));
+    }
+
+    const { exitCode, stdout } = await runCli(["user-panes", "-c", file]);
+
+    const reason = "needs pane contract 2.0, this pane-ade provides 1.0: update pane-ade";
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain(`future  [refused]   ${reason}`);
+    expect(stdout).toContain(`explorer   (xplorer is refused: ${reason}; the built-in stays)`);
+  }, 60_000);
 });
 
 describe("pane-ade bun", () => {

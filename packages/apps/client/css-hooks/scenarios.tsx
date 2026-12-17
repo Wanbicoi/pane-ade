@@ -825,7 +825,8 @@ const SHELL: ShellScenario[] = [
     section: "panes",
     name: "unknown",
     title: "Unsupported pane type",
-    about: "Shown where a pane's pane is not installed; the layout entry is kept.",
+    about:
+      "Shown where no loaded pane provides the type; the layout entry is kept, and user panes that did not load are listed with the reason.",
     render: () => <UnknownPane type="demo" />,
   },
   {

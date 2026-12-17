@@ -26,9 +26,9 @@ user-panes/<id>/
 
 Only `shared` is required. Start from `pane-ade new <id>`, not an empty folder: it writes a working pane with the right `contract` (`"major.minor"`). The pane loads when it shares pane-ade's major and pane-ade's minor is at least its own.
 
-A refused pane keeps its folder, data and layout entries; `diagnostics.log` and `pane-ade ctl call doctor.report` name the reason. Repair it by the message:
+A refused pane keeps its folder, data and layout entries; `diagnostics.log`, `pane-ade user-panes` (marked `[refused]`) and `pane-ade ctl call doctor.report` name the reason; an open pane of its type shows "unsupported pane type" and lists every user pane that did not load, with its reason. Repair it by the message:
 
-- `update the pane to contract N.x`: the pane is built for an older major. Read what changed in this version (`pane-ade ref source <new-dir>`), update the pane's code, then set `"contract"` to the version it names.
+- `update the pane to contract N.x`: the pane is built for an older major. Read what changed in this version (`pane-ade ref source <new-dir>`), update the pane's code, then set `"contract"` to `N.0`, or to the lowest `N.minor` it needs.
 - `update pane-ade`: the pane needs a newer pane-ade than the running one. Tell the user; do not lower the number to make it load.
 
 Declare the lowest minor the pane needs. A change to `package.json` needs a pane-ade restart.

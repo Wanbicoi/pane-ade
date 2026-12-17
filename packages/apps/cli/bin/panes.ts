@@ -31,23 +31,31 @@ export function listPanePackages(options: Common): void {
   const { dir, raw } = location(options);
   const builtins = builtinPaneIds();
   const selection = parseUserPanesConfig(raw.userPanes ?? {}) ?? { slots: {}, disabled: [] };
-  // NOTE: A pane that fails discovery is logged as it is found, so it prints above this list.
-  const found = classifyPanes(discoverPanes(dir), builtins, selection);
+  const refused = new Map<string, string>();
+  const found = classifyPanes(
+    discoverPanes(dir, (name, reason) => refused.set(name, reason)),
+    builtins,
+    selection,
+  );
 
   console.log(`config folder: ${dir}\n`);
   console.log("built-in:");
   for (const id of builtins) {
     const by = selection.slots[id];
-    console.log(`  ${id}${by ? `   (replaced by ${by} if it loads)` : ""}`);
+    const why = by === undefined ? undefined : refused.get(by);
+    if (by === undefined) console.log(`  ${id}`);
+    else if (why === undefined) console.log(`  ${id}   (replaced by ${by} if it loads)`);
+    else console.log(`  ${id}   (${by} is refused: ${why}; the built-in stays)`);
   }
   console.log("\nuser panes:");
-  if (found.length === 0)
+  if (found.length === 0 && refused.size === 0)
     console.log("  none. Create one with: pane-ade new <id> [--slot <built-in>]");
   for (const entry of found) {
     const { id, slot } = entry.descriptor;
     const note = entry.note ? `   ${entry.note}` : "";
     console.log(`  ${id}${slot ? ` (slot: ${slot})` : ""}  [${entry.state}]${note}`);
   }
+  for (const [name, reason] of refused) console.log(`  ${name}  [refused]   ${reason}`);
 }
 
 // @unit cli.panes-new Scaffold a working user pane

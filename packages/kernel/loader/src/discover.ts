@@ -137,12 +137,20 @@ function isDirectory(path: string): boolean {
   return statSync(path, { throwIfNoEntry: false })?.isDirectory() === true;
 }
 
+/** Reports a folder that discovery skipped: its name and the reason. */
+type SkippedPane = (name: string, reason: string) => void;
+
+const logSkipped: SkippedPane = (name, reason) => paneLog(name).error(`skipped: ${reason}`);
+
 // @unit loader.discover Find the pane folders in the config directory
 // Every subfolder, or symlink to a folder, with a `package.json` is a
 // candidate. A symlink that does not resolve is ignored. A folder that
-// fails validation is logged and skipped, so one broken
-// pane never blocks the others or the app.
-export function discoverPanes(configDir: string): PaneDescriptor[] {
+// fails validation is skipped and reported to `onSkipped` (the log by default), so one
+// broken pane never blocks the others or the app.
+export function discoverPanes(
+  configDir: string,
+  onSkipped: SkippedPane = logSkipped,
+): PaneDescriptor[] {
   const root = panesDir(configDir);
   if (!existsSync(root)) return [];
   const found: PaneDescriptor[] = [];
@@ -153,12 +161,12 @@ export function discoverPanes(configDir: string): PaneDescriptor[] {
     if (!isDirectory(dir)) continue;
     const result = readDescriptor(dir);
     if (typeof result === "string") {
-      paneLog(basename(dir)).error(`skipped: ${result}`);
+      onSkipped(basename(dir), result);
       continue;
     }
     const clash = ids.get(result.id);
     if (clash !== undefined) {
-      paneLog(result.id).error(`skipped: id also used by ${clash}`);
+      onSkipped(result.id, `id also used by ${clash}`);
       continue;
     }
     ids.set(result.id, dir);

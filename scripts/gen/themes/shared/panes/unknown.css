@@ -1,4 +1,4 @@
-/* Unknown pane: shown where a pane's package is not installed. */
+/* Unknown pane: shown where no loaded pane provides the pane type. */
 
 [data-pane-ade-slot="unknown-title"] {
   margin: 0 0 var(--pane-ade-space);
