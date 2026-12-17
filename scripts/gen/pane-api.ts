@@ -45,6 +45,7 @@ function explain(change: Change, need: "major" | "minor", then: typeof CONTRACT_
     `[pane-api] the pane API changed since contract ${formatVersion(then)}, and CONTRACT_VERSION is ${formatVersion(CONTRACT_VERSION)}:`,
     ...list("removed", change.removed),
     ...list("changed", change.changed),
+    ...list("extended", change.extended),
     ...list("added", change.added),
     `  A ${need} bump is needed: set CONTRACT_VERSION in packages/sdk/src/shared/manifest.ts to at least ${target}, then run \`bun run fix\`.`,
   ].join("\n");

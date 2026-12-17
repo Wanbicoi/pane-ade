@@ -1,8 +1,12 @@
 /*
  * The pane API snapshot: what the entry points a pane imports export, with the contract version
- * it was taken at, one file per entry point. This file holds the parts that need no compiler: the
- * file format, the change between two snapshots and the version bump that change calls for.
+ * it was taken at, one file per entry point. This file holds the file format, the change between
+ * two snapshots and the version bump that change calls for; reading a declaration is
+ * `pane-api-additive.ts (./scripts/gen/pane-api-additive.ts)`, and reading the packages is
+ * `pane-api-surface.ts (./scripts/gen/pane-api-surface.ts)`.
  */
+
+import { editOf } from "./pane-api-additive.ts";
 
 interface Version {
   readonly major: number;
@@ -28,6 +32,8 @@ export const SNAPSHOT_FORMAT = 2;
 export interface Change {
   readonly removed: readonly string[];
   readonly changed: readonly string[];
+  /** Declarations that only gained optional members or trailing optional parameters. */
+  readonly extended: readonly string[];
   readonly added: readonly string[];
 }
 
@@ -122,14 +128,30 @@ export function parseSnapshot(files: readonly string[]): Snapshot | null {
 export function diffSurface(before: Surface, after: Surface): Change {
   const removed = Object.keys(before).filter((key) => !(key in after));
   const added = Object.keys(after).filter((key) => !(key in before));
-  const changed = Object.keys(after).filter((key) => key in before && before[key] !== after[key]);
-  return { removed: removed.sort(), changed: changed.sort(), added: added.sort() };
+  const changed: string[] = [];
+  const extended: string[] = [];
+  for (const key of Object.keys(after)) {
+    const old = before[key];
+    if (old === undefined || old === after[key]) continue;
+    const edit = editOf(old, after[key] ?? "");
+    if (edit === "changed") changed.push(key);
+    else if (edit === "extended") extended.push(key);
+  }
+  return {
+    removed: removed.sort(),
+    changed: changed.sort(),
+    extended: extended.sort(),
+    added: added.sort(),
+  };
 }
 
-/** `major` when a pane could already use something that is gone or different; `minor` for additions only. */
+/**
+ * `major` when a pane could already use something that is gone or different; `minor` when the
+ * surface only grew, by an export or by an optional member or parameter an old pane can leave out.
+ */
 export function requiredBump(change: Change): "major" | "minor" | null {
   if (change.removed.length > 0 || change.changed.length > 0) return "major";
-  return change.added.length > 0 ? "minor" : null;
+  return change.added.length > 0 || change.extended.length > 0 ? "minor" : null;
 }
 
 /** True when `now` is far enough past `then` for the bump a change calls for. */

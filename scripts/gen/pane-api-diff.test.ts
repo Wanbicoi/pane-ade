@@ -58,6 +58,7 @@ describe("the change between two snapshots", () => {
     expect(diffSurface(before, after)).toEqual({
       removed: [sdk("c")],
       changed: [sdk("b")],
+      extended: [],
       added: [sdk("d")],
     });
   });
@@ -71,6 +72,32 @@ describe("the change between two snapshots", () => {
     expect(requiredBump(diffSurface(before, { ...before, [sdk("b")]: "b2" }))).toBe("major");
     const { [sdk("c")]: _gone, ...rest } = before;
     expect(requiredBump(diffSurface(before, rest))).toBe("major");
+  });
+});
+
+describe("the change a declaration with an optional addition makes", () => {
+  const props = (...members: string[]) => `export interface Props {\n${members.join("\n")}\n}`;
+  const before = { [sdk("Props")]: props("a: string;") };
+
+  test("is extended, and needs only a minor bump", () => {
+    const change = diffSurface(before, { [sdk("Props")]: props("a: string;", "b?: number;") });
+    expect(change).toEqual({ removed: [], changed: [], extended: [sdk("Props")], added: [] });
+    expect(requiredBump(change)).toBe("minor");
+  });
+
+  test("is not a change when only a comment on the declaration moved", () => {
+    const same = { [sdk("Props")]: `${props("a: string;")}\n// uses x#Y` };
+    expect(diffSurface(before, same)).toEqual({
+      removed: [],
+      changed: [],
+      extended: [],
+      added: [],
+    });
+  });
+
+  test("still needs a major bump with a required member beside it", () => {
+    const after = { [sdk("Props")]: props("a: string;", "b?: number;", "c: number;") };
+    expect(requiredBump(diffSurface(before, after))).toBe("major");
   });
 });
 
