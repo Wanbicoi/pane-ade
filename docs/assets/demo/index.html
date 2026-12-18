@@ -653,7 +653,9 @@
       tl.fromTo("#cap5", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 18.4);
       reveal("#u1", 18.6, 0.6, 19);
       tl.fromTo("#u2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 19.3);
-      ["#u3", "#u4", "#u5", "#u6"].forEach((s, i) => tl.fromTo(s, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3 }, 19.6 + i * 0.25));
+      ["#u3", "#u4", "#u5", "#u6"].forEach((s, i) => {
+        tl.fromTo(s, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3 }, 19.6 + i * 0.25);
+      });
       tl.fromTo("#urImg", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 18.8);
       reveal("#u7", 20.7, 0.6, 24);
       reveal("#u8", 21.3, 0.4, 15);
