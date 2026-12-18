@@ -1,5 +1,8 @@
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="pane-ade logo" width="120">
+</p>
+
 <h1 align="center">pane-ade</h1>
-<!-- TODO: logo (app icon from packages/apps/client) -->
 
 <p align="center">
   <b>A personal agentic development environment in your browser.</b><br>
@@ -14,7 +17,6 @@
   <a href="./CHANGELOG.md">Changelog</a>
 </p>
 
-<!-- TODO: demo video. Render with Hyperframes (docs/plans/readme-demo-video.md), then paste the GitHub asset URL on its own line, or use the GIF below. -->
 <p align="center">
   <img src="docs/assets/demo.gif" alt="pane-ade demo" width="800">
 </p>
@@ -28,8 +30,6 @@
 - **Yours to change.** Panes, themes and config are plain files. Drop in a user pane to add or replace a built-in.
 
 ## Screenshots
-
-<!-- TODO: capture with the `ui` skill, light + dark, wide + narrow -->
 
 | Agent chat + review | Splits and floats |
 | --- | --- |

@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=1920, height=1080" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
-      /* Placeholders: replace all three with the film's own palette and display face. */
       :root {
-        --ground: #000;
-        --ink: #ffffff;
-        --font-display: sans-serif;
+        --ground: #0d1117;
+        --ink: #e6edf3;
+        --accent: #00ffff;
+        --dim: #8b949e;
+        --font-display: "DejaVu Sans", "Segoe UI", system-ui, sans-serif;
       }
       * {
         margin: 0;
@@ -18,25 +19,105 @@
       }
       html,
       body {
-        margin: 0;
         width: 1920px;
         height: 1080px;
         overflow: hidden;
         background: var(--ground);
       }
       #root {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
         font-family: var(--font-display);
-      }
-      #title {
         color: var(--ink);
-        font-size: 72px;
-        font-weight: 600;
-        letter-spacing: -0.03em;
+        background: radial-gradient(circle at 50% 40%, #16202c 0%, var(--ground) 70%);
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+      }
+      .caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 56px;
+        text-align: center;
+        font-size: 56px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .caption span {
+        color: var(--accent);
+      }
+      .shot {
+        position: absolute;
+        left: 160px;
+        top: 70px;
+        width: 1600px;
+        height: 900px;
+        border-radius: 16px;
+        border: 2px solid #30363d;
+        box-shadow: 0 40px 120px rgba(0, 255, 255, 0.12);
+        object-fit: cover;
+        transform-origin: 50% 50%;
+      }
+      #logo {
+        position: absolute;
+        left: 810px;
+        top: 250px;
+        width: 300px;
+        height: 300px;
+      }
+      #name {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 590px;
+        text-align: center;
+        font-size: 120px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+      }
+      #tagline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 740px;
+        text-align: center;
+        font-size: 44px;
+        color: var(--dim);
+      }
+      #phone {
+        position: absolute;
+        left: 735px;
+        top: 70px;
+        width: 450px;
+        height: 880px;
+        border-radius: 48px;
+        border: 6px solid #30363d;
+        object-fit: cover;
+        object-position: top;
+        box-shadow: 0 40px 120px rgba(0, 255, 255, 0.15);
+      }
+      #cmd {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 440px;
+        text-align: center;
+        font-size: 64px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      #repo {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 580px;
+        text-align: center;
+        font-size: 40px;
+        color: var(--dim);
       }
     </style>
   </head>
@@ -45,15 +126,99 @@
       id="root"
       data-composition-id="main"
       data-start="0"
-      data-duration="10"
+      data-duration="32"
       data-width="1920"
       data-height="1080"
     >
-      <h1 id="title" class="clip" data-start="0" data-duration="10" data-track-index="0">Title</h1>
+      <div id="s1" class="scene clip" data-start="0" data-duration="4" data-track-index="0">
+        <img id="logo" src="assets/logo.svg" alt="pane-ade logo" />
+        <div id="name">pane-ade</div>
+        <div id="tagline">Your agentic dev environment</div>
+      </div>
+
+      <div id="s2" class="scene clip" data-start="4" data-duration="5" data-track-index="0">
+        <img id="img2" class="shot" src="assets/layout.png" alt="Panes in a workspace" />
+        <div id="cap2" class="caption">Everything is a <span>pane</span></div>
+      </div>
+
+      <div id="s3" class="scene clip" data-start="9" data-duration="7" data-track-index="0">
+        <img id="img3" class="shot" src="assets/agent.png" alt="Agent chat" />
+        <div id="cap3" class="caption">Agents <span>beside</span> your code</div>
+      </div>
+
+      <div id="s4" class="scene clip" data-start="16" data-duration="5" data-track-index="0">
+        <img id="img4" class="shot" src="assets/layout.png" alt="Splits and tabs" />
+        <div id="cap4" class="caption">Arrange <span>freely</span></div>
+      </div>
+
+      <div id="s5" class="scene clip" data-start="21" data-duration="4" data-track-index="0">
+        <img id="img5" class="shot" src="assets/themes.png" alt="Dark theme" />
+        <div id="cap5" class="caption">Make it <span>yours</span></div>
+      </div>
+
+      <div id="s6" class="scene clip" data-start="25" data-duration="3" data-track-index="0">
+        <img id="phone" src="assets/mobile.png" alt="Mobile view" />
+        <div id="cap6" class="caption" style="left: 1200px; right: 0; bottom: 420px; text-align: left; font-size: 64px">
+          On any <span>screen</span>
+        </div>
+      </div>
+
+      <div id="s7" class="scene clip" data-start="28" data-duration="4" data-track-index="0">
+        <div id="cmd">npm install -g pane-ade@beta</div>
+        <div id="repo">github.com/Wanbicoi/pane-ade</div>
+      </div>
     </div>
     <script>
+      window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
-      // Example: tl.fromTo("#title", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 0);
+
+      const fadeIn = (sel, at, y = 24) =>
+        tl.fromTo(sel, { opacity: 0, y }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, at);
+      const fadeOut = (sel, at) => tl.to(sel, { opacity: 0, duration: 0.4, ease: "power2.in" }, at);
+
+      // Scene 1: title (0-4)
+      tl.fromTo("#logo", { scale: 0.85 }, { scale: 1, duration: 0.7, ease: "back.out(1.6)" }, 0);
+      tl.fromTo("#name", { y: 12 }, { y: 0, duration: 0.5, ease: "power3.out" }, 0);
+      tl.fromTo("#tagline", { y: 12 }, { y: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+      fadeOut("#s1", 3.6);
+
+      // Scene 2: layout (4-9)
+      tl.fromTo("#img2", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 4);
+      tl.fromTo("#img2", { scale: 1.0 }, { scale: 1.04, duration: 5, ease: "none" }, 4);
+      fadeIn("#cap2", 4.4);
+      fadeOut("#s2", 8.6);
+
+      // Scene 3: agent (9-16)
+      tl.fromTo("#img3", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 9);
+      tl.fromTo("#img3", { scale: 1.0 }, { scale: 1.05, duration: 7, ease: "none" }, 9);
+      fadeIn("#cap3", 9.4);
+      fadeOut("#s3", 15.6);
+
+      // Scene 4: layout zoom on the right side (16-21)
+      tl.fromTo("#img4", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 16);
+      tl.fromTo(
+        "#img4",
+        { scale: 1.0, transformOrigin: "20% 30%" },
+        { scale: 1.35, transformOrigin: "20% 30%", duration: 5, ease: "power1.inOut" },
+        16,
+      );
+      fadeIn("#cap4", 16.4);
+      fadeOut("#s4", 20.6);
+
+      // Scene 5: theme (21-25)
+      tl.fromTo("#img5", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 21);
+      fadeIn("#cap5", 21.4);
+      fadeOut("#s5", 24.6);
+
+      // Scene 6: phone (25-28)
+      tl.fromTo("#phone", { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 25);
+      fadeIn("#cap6", 25.5);
+      fadeOut("#s6", 27.6);
+
+      // Scene 7: end card (28-30)
+      fadeIn("#cmd", 28.1);
+      fadeIn("#repo", 28.5);
+
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>

@@ -1,35 +1,34 @@
 # README demo video
 
-Plan, not current behavior. A ~30 s demo for `README.md`, made with [Hyperframes](https://hyperframes.heygen.com/) (HTML to deterministic MP4).
+How the demo in `README.md` is made: [Hyperframes](https://hyperframes.heygen.com/) (HTML to deterministic MP4) composes captured screenshots with motion. The project is `docs/assets/demo/`, a 32 s, 1920x1080 film.
 
-## Tooling
+## Render
 
-- Needs Node.js 22+ and FFmpeg; Puppeteer brings Chromium.
-- `npx hyperframes dev` previews; `npx hyperframes render -o demo.mp4` renders. Docs list MP4, MOV, WebM, GIF and PNG-sequence output.
-- Keep the Hyperframes project in `docs/assets/demo/` (HTML + captured screenshots/clips). Do not commit the rendered MP4.
+Needs Node.js 22+ and FFmpeg. On NixOS the bundled Chrome lacks libraries, so point it at the Playwright headless shell and expose the nix-ld libraries:
 
-## Approach
+```sh
+cd docs/assets/demo
+export LD_LIBRARY_PATH="$NIX_LD_LIBRARY_PATH"
+export PRODUCER_HEADLESS_SHELL_PATH=~/.cache/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell
+npx hyperframes@0.10.46 check
+npx hyperframes@0.10.46 render -o /tmp/demo.mp4
+ffmpeg -i /tmp/demo.mp4 -vf "fps=8,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" ../demo.gif
+```
 
-Hyperframes renders HTML, not a live browser. So: capture real UI clips or screenshots first (the `ui` skill, example config, both themes), then compose them in HTML with titles, zooms and cuts.
+The MP4 is not committed (gitignored); `docs/assets/demo.gif` (under 10 MB) is.
 
 ## Storyboard
 
-| Time | Scene | Caption |
-| --- | --- | --- |
-| 0-3 s | Logo, tagline | "Your agentic dev environment" |
-| 3-8 s | Empty workspace, terminal + editor open | "Everything is a pane" |
-| 8-16 s | Ask the agent; it edits; diff review | "Agents beside your code" |
-| 16-21 s | Split, tab, float | "Arrange freely" |
-| 21-25 s | Switch theme, light to dark | "Make it yours" |
-| 25-28 s | Phone view | "On any screen" |
-| 28-30 s | End card: install command, repo URL | |
+| Time     | Scene                         | Caption                       |
+| -------- | ----------------------------- | ----------------------------- |
+| 0-4 s    | Logo, name, tagline           | "Your agentic dev environment" |
+| 4-9 s    | Workspace of panes            | "Everything is a pane"        |
+| 9-16 s   | Agent chat with a table reply | "Agents beside your code"     |
+| 16-21 s  | Zoom into the layout          | "Arrange freely"              |
+| 21-25 s  | Dark theme                    | "Make it yours"               |
+| 25-28 s  | Phone view                    | "On any screen"               |
+| 28-32 s  | Install command, repo URL     |                               |
 
-## Delivery
+## Refresh the footage
 
-- MP4: attach in a GitHub issue or PR comment, paste the asset URL on its own line in `README.md`.
-- GIF fallback (under 10 MB, 800 px wide) at `docs/assets/demo.gif`, committed.
-
-## Open
-
-- Verify the Hyperframes composition API and licence (sources disagree; one lists Apache-2.0).
-- Clips need a real chat history: every entry type, both themes, wide and narrow.
+Screenshots (`docs/assets/{layout,agent,themes,mobile}.png`, copied into `docs/assets/demo/assets/`) come from `bun run dev` with the example config, driven in a browser with a real monospace font (this WSL has none, so use Windows Edge over CDP). Mobile view: command `shell.toggleMobileView`. Themes: `bun run shots:themes`.

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>pane-ade</title>
+  <path d="M32 0C57 0 64 7 64 32S57 64 32 64 0 57 0 32 7 0 32 0z" fill="#0d1117" />
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M17.5 50V14h18a11 11 0 0 1 0 22H28.5v14z" stroke="#00ffff" stroke-width="4.5" />
+    <path d="M28.5 14v22" stroke="#00ffff" stroke-width="4.5" />
+    <path d="M33 20.5l4 4.5-4 4.5" stroke="#33ffff" stroke-width="3.5" />
+  </g>
+  <rect x="38.5" y="27" width="4.5" height="3" rx="1" fill="#33ffff" />
+  <rect x="20" y="18" width="6" height="2.5" rx="1" fill="#00b3b3" />
+  <rect x="20" y="23" width="6" height="2.5" rx="1" fill="#00b3b3" />
+</svg>
