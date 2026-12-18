@@ -3,14 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
       :root {
-        --ground: #0d1117;
-        --ink: #e6edf3;
-        --accent: #00ffff;
-        --dim: #8b949e;
-        --font-display: "DejaVu Sans", "Segoe UI", system-ui, sans-serif;
+        --paper: #faf4ed;
+        --grid: #ece1d1;
+        --ink: #575279;
+        --rose: #b4637a;
+        --pine: #286983;
+        --muted: #6e6a86;
+        --font: "JetBrains Mono", "DejaVu Sans Mono", monospace;
       }
       * {
         margin: 0;
@@ -22,16 +26,20 @@
         width: 1920px;
         height: 1080px;
         overflow: hidden;
-        background: var(--ground);
+        background: var(--paper);
       }
       #root {
         position: relative;
         width: 1920px;
         height: 1080px;
         overflow: hidden;
-        font-family: var(--font-display);
+        font-family: var(--font);
         color: var(--ink);
-        background: radial-gradient(circle at 50% 40%, #16202c 0%, var(--ground) 70%);
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 24px 24px;
       }
       .scene {
         position: absolute;
@@ -51,6 +59,9 @@
         top: 40px;
         width: 1700px;
         height: 926px;
+        background: var(--paper);
+        border: 3px solid var(--ink);
+        box-shadow: 14px 14px 0 var(--ink);
       }
       .frame img {
         position: absolute;
@@ -58,61 +69,160 @@
         width: 100%;
         height: 100%;
       }
-      .pane {
-        filter: drop-shadow(0 20px 40px rgba(0, 255, 255, 0.12));
-      }
       .caption {
         position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 40px;
-        text-align: center;
-        font-size: 64px;
+        left: 50%;
+        bottom: 34px;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        padding: 10px 34px;
+        font-size: 54px;
         font-weight: 800;
-        letter-spacing: -0.02em;
-        text-shadow:
-          0 4px 30px #000,
-          0 0 12px #000;
+        letter-spacing: -0.03em;
+        background: var(--paper);
+        border: 3px solid var(--ink);
+        box-shadow: 8px 8px 0 var(--ink);
+      }
+      .caption b {
+        color: var(--rose);
       }
       .caption span {
-        color: var(--accent);
+        color: var(--pine);
       }
       #logo {
         position: absolute;
-        left: 810px;
-        top: 230px;
-        width: 300px;
-        height: 300px;
+        left: 820px;
+        top: 190px;
+        width: 280px;
+        height: 280px;
       }
       #name {
         position: absolute;
         left: 0;
         right: 0;
-        top: 570px;
+        top: 500px;
         text-align: center;
-        font-size: 140px;
+        font-size: 150px;
         font-weight: 800;
-        letter-spacing: -0.04em;
+        letter-spacing: -0.06em;
       }
       #tagline {
         position: absolute;
         left: 0;
         right: 0;
-        top: 760px;
+        top: 720px;
         text-align: center;
-        font-size: 48px;
-        color: var(--dim);
+        font-size: 46px;
+        font-weight: 700;
+        color: var(--pine);
       }
       #hi {
         position: absolute;
-        border: 4px solid var(--accent);
-        border-radius: 12px;
-        box-shadow: 0 0 40px rgba(0, 255, 255, 0.5);
+        border: 4px solid var(--rose);
+        border-radius: 8px;
         opacity: 0;
         left: 26.02%;
         top: 6.76%;
         width: 47.97%;
         height: 8.16%;
+      }
+      .card {
+        position: absolute;
+        top: 120px;
+        height: 615px;
+        background: var(--paper);
+        border: 3px solid var(--ink);
+        box-shadow: 12px 12px 0 var(--ink);
+        overflow: hidden;
+      }
+      #cardL {
+        left: 60px;
+        width: 700px;
+      }
+      #cardR {
+        left: 820px;
+        width: 1040px;
+      }
+      .head {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 46px;
+        background: var(--ink);
+        color: var(--paper);
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 46px;
+        padding-left: 18px;
+      }
+      .tfile,
+      .tlabel {
+        position: absolute;
+        left: 18px;
+        opacity: 0;
+      }
+      #count {
+        position: absolute;
+        right: 18px;
+        top: 0;
+        color: #f6c177;
+      }
+      #codeclip {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 46px;
+        bottom: 0;
+        overflow: hidden;
+      }
+      #code {
+        position: absolute;
+        left: 0;
+        top: 12px;
+        padding: 0 14px;
+        font-size: 19px;
+        line-height: 27px;
+        white-space: pre;
+        color: var(--ink);
+      }
+      #code .ln {
+        color: var(--muted);
+        margin-right: 18px;
+      }
+      #shots {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 46px;
+        height: 563px;
+      }
+      .tshot {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1034px;
+        height: 563px;
+        opacity: 0;
+      }
+      #cfg {
+        position: absolute;
+        left: 60px;
+        top: 810px;
+        width: 1800px;
+        height: 84px;
+        background: var(--ink);
+        color: var(--paper);
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 84px;
+        padding-left: 28px;
+        box-shadow: 8px 8px 0 var(--rose);
+        clip-path: inset(0 100% 0 0);
+        white-space: nowrap;
+      }
+      #cfg b {
+        color: #f6c177;
       }
       #phone {
         position: absolute;
@@ -120,55 +230,59 @@
         top: 60px;
         width: 450px;
         height: 920px;
-        border-radius: 48px;
-        border: 6px solid #30363d;
+        border-radius: 36px;
+        border: 6px solid var(--ink);
         object-fit: cover;
         object-position: top;
-        box-shadow: 0 40px 120px rgba(0, 255, 255, 0.2);
+        box-shadow: 14px 14px 0 var(--ink);
       }
       #cap6 {
         position: absolute;
         left: 960px;
-        top: 400px;
-        font-size: 96px;
+        top: 390px;
+        font-size: 100px;
         font-weight: 800;
         line-height: 1.05;
-        letter-spacing: -0.03em;
+        letter-spacing: -0.05em;
       }
       #cap6 span {
-        color: var(--accent);
+        color: var(--rose);
       }
       #cmdwrap {
         position: absolute;
         left: 0;
         right: 0;
-        top: 400px;
+        top: 390px;
         text-align: center;
       }
       #cmd {
         display: inline-block;
-        font-size: 76px;
+        font-size: 84px;
         font-weight: 800;
-        color: var(--accent);
+        letter-spacing: -0.04em;
+      }
+      #cmd i {
+        font-style: normal;
+        color: var(--rose);
       }
       #repo {
         position: absolute;
         left: 0;
         right: 0;
-        top: 570px;
+        top: 560px;
         text-align: center;
         font-size: 44px;
-        color: var(--dim);
+        font-weight: 700;
+        color: var(--pine);
       }
       #bar {
         position: absolute;
         left: 0;
         bottom: 0;
         width: 1920px;
-        height: 8px;
-        background: var(--accent);
+        height: 10px;
+        background: var(--rose);
         transform-origin: 0 0;
-        box-shadow: 0 0 20px var(--accent);
       }
     </style>
   </head>
@@ -187,7 +301,7 @@
         <div id="tagline">Your agentic dev environment</div>
       </div>
 
-      <div id="s2" class="scene clip" data-start="2.5" data-duration="6" data-track-index="0">
+      <div id="s2" class="scene clip" data-start="2.5" data-duration="5" data-track-index="0">
         <div id="stage2" class="stage">
           <div class="frame">
             <img id="p_ws" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 82.99% 49.30% 0.51% round 10px)" />
@@ -198,27 +312,181 @@
             <img id="p_ex" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 0.51% 1.17% 82.99% round 10px)" />
           </div>
         </div>
-        <div id="cap2" class="caption">Everything is a <span>pane</span></div>
+        <div id="cap2" class="caption">Everything is a <b>pane</b></div>
       </div>
 
-      <div id="s3" class="scene clip" data-start="8.5" data-duration="6.5" data-track-index="0">
+      <div id="s3" class="scene clip" data-start="7.5" data-duration="6" data-track-index="0">
         <div id="stage3" class="stage">
           <div class="frame">
             <img src="assets/agent.png" alt="Agent chat" />
             <div id="hi"></div>
           </div>
         </div>
-        <div id="cap3" class="caption">Ask your <span>agent</span></div>
+        <div id="cap3" class="caption">Ask your <b>agent</b></div>
       </div>
 
-      <div id="s4" class="scene clip" data-start="15" data-duration="3.5" data-track-index="0">
-        <div class="stage">
-          <div class="frame">
-            <img src="assets/agent.png" alt="Light theme" />
-            <img id="dark" src="assets/themes.png" alt="Dark theme" style="clip-path: inset(0 100% 0 0)" />
+      <div id="s4" class="scene clip" data-start="13.5" data-duration="5" data-track-index="0">
+        <div id="cardL" class="card">
+          <div class="head">
+            <span id="tf_0" class="tfile">rose-pine-dawn.css</span>
+            <span id="tf_1" class="tfile">catppuccin-mocha.css</span>
+            <span id="tf_2" class="tfile">monokai-pro.css</span>
+            <span id="tf_3" class="tfile">catppuccin-latte.css</span>
+            <span id="tf_4" class="tfile">monokai-pro-ristretto.css</span>
+            <span id="tf_5" class="tfile">rose-pine.css</span>
+            <span id="count">1 lines</span>
+          </div>
+          <div id="codeclip"><div id="code"><span class="ln">  17</span>:root {
+<span class="ln">  18</span>  --pane-ade-mono-font:
+<span class="ln">  19</span>    &quot;JetBrainsMono Nerd Font&quot;, &quot;JetBrains Mono&quot;, ui-monosp
+<span class="ln">  21</span>  --pane-ade-ui-font: var(--pane-ade-mono-font);
+<span class="ln">  24</span>  --pane-ade-ui-font-size: 14px;
+<span class="ln">  25</span>  --pane-ade-editor-font-size: 14px;
+<span class="ln">  27</span>  --pane-ade-row-h: 21px;
+<span class="ln">  30</span>  --pane-ade-icon-size: 1.75ch;
+<span class="ln">  31</span>  --pane-ade-terminal-font-size: 14;
+<span class="ln">  33</span>  --pane-ade-split-overflow: visible;
+<span class="ln">  34</span>  --pane-ade-radius: 0;
+<span class="ln">  36</span>  --pane-ade-dock-resize: 5px;
+<span class="ln">  37</span>  --pane-ade-dock-resize-overlap: 0px;
+<span class="ln">  38</span>
+<span class="ln">  40</span>  --pane-ade-hue-red: #b4637a;
+<span class="ln">  41</span>  --pane-ade-hue-yellow: #ea9d34;
+<span class="ln">  42</span>  --pane-ade-hue-green: #286983;
+<span class="ln">  43</span>  --pane-ade-hue-cyan: #56949f;
+<span class="ln">  44</span>  --pane-ade-hue-blue: #56949f;
+<span class="ln">  45</span>  --pane-ade-hue-magenta: #907aa9;
+<span class="ln">  47</span>  --pane-ade-color-bg: #faf4ed;
+<span class="ln">  48</span>  --pane-ade-color-surface: #fffaf3;
+<span class="ln">  49</span>  --pane-ade-color-raised: #f2e9e1;
+<span class="ln">  50</span>  --pane-ade-color-fg: #575279;
+<span class="ln">  51</span>  --pane-ade-color-fg-muted: #9893a5;
+<span class="ln">  52</span>  --pane-ade-color-border: #dfdad9;
+<span class="ln">  53</span>  --pane-ade-color-accent: var(--pane-ade-hue-green);
+<span class="ln">  54</span>  --pane-ade-color-accent-fg: var(--pane-ade-color-bg);
+<span class="ln">  55</span>  --pane-ade-color-danger: var(--pane-ade-hue-red);
+<span class="ln">  56</span>  --pane-ade-color-warning: var(--pane-ade-hue-yellow);
+<span class="ln">  57</span>  --pane-ade-color-success: var(--pane-ade-hue-green);
+<span class="ln">  58</span>  --pane-ade-color-info: var(--pane-ade-hue-cyan);
+<span class="ln">  59</span>  --pane-ade-color-selection: color-mix(in srgb, var(--pan
+<span class="ln">  60</span>  --pane-ade-color-focus-ring: var(--pane-ade-hue-magenta)
+<span class="ln">  62</span>  --pane-ade-color-shadow: #000000;
+<span class="ln">  64</span>  --pane-ade-syntax-number: #d7827e;
+<span class="ln">  66</span>  --tui-fg-subtle: #797593;
+<span class="ln">  67</span>  --tui-tint: #f4ede8;
+<span class="ln">  68</span>  --pane-ade-editor-indent-guide: var(--pane-ade-color-bor
+<span class="ln">  69</span>  --pane-ade-editor-indent-guide-active: var(--pane-ade-co
+<span class="ln">  70</span>  --pane-ade-terminal-bg: #faf4ed;
+<span class="ln">  71</span>  --pane-ade-terminal-fg: #575279;
+<span class="ln">  72</span>  --pane-ade-terminal-cursor: #cecacd;
+<span class="ln">  73</span>  --pane-ade-terminal-cursor-accent: #575279;
+<span class="ln">  76</span>  --pane-ade-terminal-selection: #c9bfdb;
+<span class="ln">  80</span>  --pane-ade-terminal-black: var(--pane-ade-color-raised);
+<span class="ln">  81</span>  --pane-ade-terminal-red: var(--pane-ade-hue-red);
+<span class="ln">  82</span>  --pane-ade-terminal-green: var(--pane-ade-hue-green);
+<span class="ln">  83</span>  --pane-ade-terminal-yellow: var(--pane-ade-hue-yellow);
+<span class="ln">  84</span>  --pane-ade-terminal-blue: var(--pane-ade-hue-cyan);
+<span class="ln">  85</span>  --pane-ade-terminal-magenta: var(--pane-ade-hue-magenta)
+<span class="ln">  86</span>  --pane-ade-terminal-cyan: #d7827e;
+<span class="ln">  87</span>  --pane-ade-terminal-white: var(--pane-ade-color-fg);
+<span class="ln">  88</span>  --pane-ade-terminal-bright-black: var(--pane-ade-color-f
+<span class="ln">  89</span>  --pane-ade-terminal-bright-red: var(--pane-ade-hue-red);
+<span class="ln">  90</span>  --pane-ade-terminal-bright-green: var(--pane-ade-hue-gre
+<span class="ln">  91</span>  --pane-ade-terminal-bright-yellow: var(--pane-ade-hue-ye
+<span class="ln">  92</span>  --pane-ade-terminal-bright-blue: var(--pane-ade-hue-cyan
+<span class="ln">  93</span>  --pane-ade-terminal-bright-magenta: var(--pane-ade-hue-m
+<span class="ln">  94</span>  --pane-ade-terminal-bright-cyan: #d7827e;
+<span class="ln">  95</span>  --pane-ade-terminal-bright-white: var(--pane-ade-color-f
+<span class="ln">  96</span>  --pane-ade-editor-gutter: #9893a5;
+<span class="ln">  97</span>  --pane-ade-md-bg: #faf4ed;
+<span class="ln">  98</span>  --pane-ade-md-text: #575279;
+<span class="ln">  99</span>  --pane-ade-md-heading: #575279;
+<span class="ln"> 100</span>  --pane-ade-md-link: #286983;
+<span class="ln"> 101</span>  --pane-ade-md-muted: #9893a5;
+<span class="ln"> 102</span>  --pane-ade-md-border: #dfdad9;
+<span class="ln"> 103</span>  --pane-ade-md-code-bg: #f4ede8;
+<span class="ln"> 104</span>  --pane-ade-md-code-text: #575279;
+<span class="ln"> 105</span>  --pane-ade-md-blockquote-border: #d7827e;
+<span class="ln"> 106</span>}
+<span class="ln"> 107</span>
+<span class="ln"> 110</span>@layer pane-ade.shared {
+<span class="ln"> 112</span>
+<span class="ln"> 127</span>
+<span class="ln"> 128</span>:where(:root) {
+<span class="ln"> 129</span>  --pane-ade-ui-font:
+<span class="ln"> 130</span>    ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI&quot;, R
+<span class="ln"> 131</span>  --pane-ade-mono-font:
+<span class="ln"> 132</span>    &quot;JetBrains Mono&quot;, &quot;JetBrainsMono Nerd Font&quot;, ui-monosp
+<span class="ln"> 133</span>    monospace;
+<span class="ln"> 134</span>  --pane-ade-ui-font-size: 14px;
+<span class="ln"> 135</span>  --pane-ade-editor-font-size: 13px;
+<span class="ln"> 137</span>  --pane-ade-terminal-font-size: 13;
+<span class="ln"> 138</span>
+<span class="ln"> 139</span>  --pane-ade-radius: 0;
+<span class="ln"> 140</span>  --pane-ade-border-w: 1px;
+<span class="ln"> 141</span>  --pane-ade-shadow: 0 4px 16px color-mix(in srgb, var(--p
+<span class="ln"> 142</span>  --pane-ade-space: 4px;
+<span class="ln"> 146</span>  --pane-ade-space-group: calc(var(--pane-ade-space) * 6);
+<span class="ln"> 147</span>  --pane-ade-space-section: calc(var(--pane-ade-space) * 8
+<span class="ln"> 149</span>  --pane-ade-space-page: calc(var(--pane-ade-space) * 4);
+<span class="ln"> 152</span>  --pane-ade-gutter: var(--pane-ade-space);
+<span class="ln"> 154</span>  --pane-ade-dock-resize: var(--pane-ade-gutter);
+<span class="ln"> 155</span>  --pane-ade-dock-resize-overlap: calc(var(--pane-ade-gutt
+<span class="ln"> 156</span>  --pane-ade-row-h: 24px;
+<span class="ln"> 157</span>  --pane-ade-icon-size: 14px;
+<span class="ln"> 158</span>
+<span class="ln"> 159</span>  --pane-ade-color-hover: color-mix(in srgb, var(--pane-ad
+<span class="ln"> 160</span>  --pane-ade-color-active: color-mix(in srgb, var(--pane-a
+<span class="ln"> 162</span>  --pane-ade-tint-status: 15%;
+<span class="ln"> 164</span>  --pane-ade-focus-width: 2px;
+<span class="ln"> 165</span>  --pane-ade-focus-offset: -2px;
+<span class="ln"> 166</span>
+<span class="ln"> 167</span>  --pane-ade-app-bg: var(--pane-ade-color-bg);
+<span class="ln"> 168</span>
+<span class="ln"> 169</span>  --pane-ade-syntax-comment: var(--pane-ade-color-fg-muted
+<span class="ln"> 170</span>  --pane-ade-syntax-keyword: var(--pane-ade-color-accent);
+<span class="ln"> 171</span>  --pane-ade-syntax-string: var(--pane-ade-hue-yellow);
+<span class="ln"> 172</span>  --pane-ade-syntax-number: var(--pane-ade-hue-red);
+<span class="ln"> 173</span>  --pane-ade-syntax-type: var(--pane-ade-hue-cyan);
+<span class="ln"> 174</span>  --pane-ade-syntax-function: var(--pane-ade-hue-magenta);
+<span class="ln"> 175</span>  --pane-ade-syntax-property: var(--pane-ade-hue-magenta);
+<span class="ln"> 176</span>  --pane-ade-syntax-punctuation: var(--pane-ade-color-fg-m
+<span class="ln"> 177</span>}
+<span class="ln"> 178</span>
+<span class="ln"> 181</span>::selection {
+<span class="ln"> 182</span>  background: var(--pane-ade-color-selection);
+<span class="ln"> 183</span>  color: inherit;
+<span class="ln"> 184</span>}
+<span class="ln"> 185</span>
+<span class="ln"> 186</span>body {
+<span class="ln"> 187</span>  background: var(--pane-ade-color-bg);
+<span class="ln"> 188</span>  color: var(--pane-ade-color-fg);
+<span class="ln"> 189</span>  font-family: var(--pane-ade-ui-font);
+<span class="ln"> 190</span>  font-size: var(--pane-ade-ui-font-size);
+<span class="ln"> 191</span>}
+<span class="ln"> 192</span>
+<span class="ln"> 194</span></div></div>
+        </div>
+        <div id="cardR" class="card">
+          <div class="head">
+            <span id="tl_0" class="tlabel">rose-pine-dawn</span>
+            <span id="tl_1" class="tlabel">catppuccin-mocha</span>
+            <span id="tl_2" class="tlabel">monokai-pro</span>
+            <span id="tl_3" class="tlabel">catppuccin-latte</span>
+            <span id="tl_4" class="tlabel">monokai-pro-ristretto</span>
+            <span id="tl_5" class="tlabel">rose-pine</span>
+          </div>
+          <div id="shots">
+            <img id="t_0" class="tshot" src="assets/themes/rose-pine-dawn.png" alt="rose-pine-dawn" />
+            <img id="t_1" class="tshot" src="assets/themes/catppuccin-mocha.png" alt="catppuccin-mocha" />
+            <img id="t_2" class="tshot" src="assets/themes/monokai-pro.png" alt="monokai-pro" />
+            <img id="t_3" class="tshot" src="assets/themes/catppuccin-latte.png" alt="catppuccin-latte" />
+            <img id="t_4" class="tshot" src="assets/themes/monokai-pro-ristretto.png" alt="monokai-pro-ristretto" />
+            <img id="t_5" class="tshot" src="assets/themes/rose-pine.png" alt="rose-pine" />
           </div>
         </div>
-        <div id="cap4" class="caption">Light. Dark. <span>Yours.</span></div>
+        <div id="cfg">{ <b>"name"</b>: "rose-pine", <b>"css"</b>: "built-in:tui/rose-pine", <b>"scheme"</b>: "dark" }</div>
+        <div id="cap4" class="caption"><b>One CSS file.</b> One <span>theme.</span></div>
       </div>
 
       <div id="s5" class="scene clip" data-start="18.5" data-duration="2.5" data-track-index="0">
@@ -227,7 +495,7 @@
       </div>
 
       <div id="s6" class="scene clip" data-start="21" data-duration="3" data-track-index="0">
-        <div id="cmdwrap"><span id="cmd">npx pane-ade@beta</span></div>
+        <div id="cmdwrap"><span id="cmd"><i>$</i> npx pane-ade@beta</span></div>
         <div id="repo">github.com/Wanbicoi/pane-ade</div>
       </div>
 
@@ -236,45 +504,59 @@
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
+      const N = 6;
 
       // Progress bar
       tl.fromTo("#bar", { scaleX: 0 }, { scaleX: 1, duration: 24, ease: "none" }, 0);
 
       // Scene 1 (0-2.5): snap-in title
       tl.fromTo("#logo", { scale: 0.5, rotation: -12 }, { scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2)" }, 0);
-      tl.fromTo("#name", { y: 40, scale: 0.9 }, { y: 0, scale: 1, duration: 0.5, ease: "power4.out" }, 0.15);
+      tl.fromTo("#name", { y: 40 }, { y: 0, duration: 0.5, ease: "power4.out" }, 0.15);
       tl.fromTo("#tagline", { y: 30 }, { y: 0, duration: 0.5, ease: "power3.out" }, 0.3);
 
-      // Scene 2 (2.5-8.5): panes assemble one by one, then push in
+      // Scene 2 (2.5-7.5): panes assemble one by one, then push in
       const from = { l: { x: -500 }, r: { x: 500 }, t: { y: -400 }, b: { y: 400 } };
       const order = [["ex", "r"], ["ws", "l"], ["ed", "t"], ["ch", "b"], ["tm", "b"], ["ag", "l"]];
       order.forEach(([k, d], i) => {
-        tl.fromTo("#p_" + k, { opacity: 0, ...from[d] }, { opacity: 1, x: 0, y: 0, duration: 0.55, ease: "power3.out" }, 2.6 + i * 0.4);
+        tl.fromTo("#p_" + k, { opacity: 0, ...from[d] }, { opacity: 1, x: 0, y: 0, duration: 0.55, ease: "power3.out" }, 2.6 + i * 0.35);
       });
-      tl.fromTo("#cap2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 5.2);
-      tl.fromTo("#stage2", { scale: 1 }, { scale: 1.08, x: -70, y: -30, duration: 3, ease: "power1.inOut" }, 5.4);
+      tl.fromTo("#cap2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 4.7);
+      tl.fromTo("#stage2", { scale: 1 }, { scale: 1.06, x: -50, y: -24, duration: 2.6, ease: "power1.inOut" }, 4.9);
 
-      // Scene 3 (8.5-15): zoom to the prompt, then to the table
-      tl.fromTo("#cap3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 8.7);
-      tl.to("#cap3", { opacity: 0, duration: 0.2 }, 10.2);
-      tl.to("#stage3", { scale: 1.9, x: 960 - 960 * 1.9, y: 540 - 140 * 1.9, duration: 1.0, ease: "power3.inOut" }, 10.3);
-      tl.to("#hi", { opacity: 1, duration: 0.3 }, 11.1);
-      tl.to("#hi", { opacity: 0, duration: 0.2 }, 12.0);
-      tl.set("#hi", { top: "21.68%", height: "9.79%" }, 12.2);
-      tl.to("#stage3", { scale: 2.2, x: 960 - 960 * 2.2, y: 540 - 286 * 2.2, duration: 1.0, ease: "power3.inOut" }, 12.1);
-      tl.to("#hi", { opacity: 1, duration: 0.3 }, 13.1);
-      tl.fromTo("#hi", { boxShadow: "0 0 10px rgba(0,255,255,0.3)" }, { boxShadow: "0 0 60px rgba(0,255,255,0.9)", duration: 0.45, yoyo: true, repeat: 3, ease: "sine.inOut" }, 13.1);
+      // Scene 3 (7.5-13.5): zoom to the prompt, then to the table
+      tl.fromTo("#cap3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 7.7);
+      tl.to("#cap3", { opacity: 0, duration: 0.2 }, 8.9);
+      tl.to("#stage3", { scale: 1.9, x: 960 - 960 * 1.9, y: 540 - 140 * 1.9, duration: 1.0, ease: "power3.inOut" }, 9.0);
+      tl.to("#hi", { opacity: 1, duration: 0.3 }, 9.9);
+      tl.to("#hi", { opacity: 0, duration: 0.2 }, 10.9);
+      tl.set("#hi", { top: "21.68%", height: "9.79%" }, 11.0);
+      tl.to("#stage3", { scale: 2.2, x: 960 - 960 * 2.2, y: 540 - 286 * 2.2, duration: 1.0, ease: "power3.inOut" }, 10.9);
+      tl.to("#hi", { opacity: 1, duration: 0.3 }, 11.9);
+      tl.fromTo("#hi", { scale: 1 }, { scale: 1.03, duration: 0.45, yoyo: true, repeat: 2, ease: "sine.inOut" }, 11.9);
 
-      // Scene 4 (15-18.5): wipe light to dark
-      tl.fromTo("#cap4", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 15.2);
-      tl.fromTo("#dark", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.0, ease: "power2.inOut" }, 15.8);
+      // Scene 4 (13.5-18.5): one CSS file, many themes
+      tl.fromTo("#cardL", { x: -800 }, { x: 0, duration: 0.5, ease: "power3.out" }, 13.5);
+      tl.fromTo("#cardR", { x: 1000 }, { x: 0, duration: 0.5, ease: "power3.out" }, 13.5);
+      tl.fromTo("#cap4", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 14.0);
+      tl.fromTo("#code", { y: 0 }, { y: -2300, duration: 2.8, ease: "power2.out" }, 13.6);
+      const counter = { n: 1 };
+      tl.to(counter, { n: 7087, duration: 2.4, ease: "power2.out", onUpdate: () => { document.getElementById("count").textContent = Math.round(counter.n).toLocaleString("en-US") + " lines"; } }, 14.0);
+      for (let i = 0; i < N; i++) {
+        const at = i === 0 ? 13.5 : 14.2 + (i - 1) * 0.4;
+        const next = 14.2 + i * 0.4;
+        ["#t_", "#tl_", "#tf_"].forEach((p) => {
+          tl.set(p + i, { opacity: 1 }, at);
+          if (i < N - 1) tl.set(p + i, { opacity: 0 }, next);
+        });
+      }
+      tl.fromTo("#cfg", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "steps(30)" }, 16.5);
 
       // Scene 5 (18.5-21): phone
       tl.fromTo("#phone", { y: 220, opacity: 0, rotation: 6 }, { y: 0, opacity: 1, rotation: 0, duration: 0.7, ease: "back.out(1.4)" }, 18.5);
       tl.fromTo("#cap6", { x: 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 18.9);
 
       // Scene 6 (21-24): command types in, then hold
-      tl.fromTo("#cmd", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.0, ease: "steps(17)" }, 21.1);
+      tl.fromTo("#cmd", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.0, ease: "steps(19)" }, 21.1);
       tl.fromTo("#repo", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 22.0);
 
       window.__timelines.main = tl;

@@ -31,27 +31,27 @@
 
 ## Screenshots
 
-| Agent chat + review | Splits and floats |
-| --- | --- |
+| Agent chat + review             | Splits and floats                 |
+| ------------------------------- | --------------------------------- |
 | ![agent](docs/assets/agent.png) | ![layout](docs/assets/layout.png) |
 
-| Themes | Mobile view |
-| --- | --- |
+| 14 palettes, 2 styles             | Mobile view                       |
+| --------------------------------- | --------------------------------- |
 | ![themes](docs/assets/themes.png) | ![mobile](docs/assets/mobile.png) |
 
 ## Built-in panes
 
-| Pane | What it does |
-| --- | --- |
-| `acp` | Agent chat: sessions, forks, model/effort pickers, history |
-| `agents` | State of agents running in your terminals |
-| `terminal` | Terminals on local or SSH hosts |
-| `editor` | Code editor |
-| `explorer` | File tree |
-| `git` | Status, diffs, review |
-| `web` | Embedded web view |
-| `media` | Images and other media |
-| `navigator` | Back/forward history across panes |
+| Pane        | What it does                                               |
+| ----------- | ---------------------------------------------------------- |
+| `acp`       | Agent chat: sessions, forks, model/effort pickers, history |
+| `agents`    | State of agents running in your terminals                  |
+| `terminal`  | Terminals on local or SSH hosts                            |
+| `editor`    | Code editor                                                |
+| `explorer`  | File tree                                                  |
+| `git`       | Status, diffs, review                                      |
+| `web`       | Embedded web view                                          |
+| `media`     | Images and other media                                     |
+| `navigator` | Back/forward history across panes                          |
 
 ## Try it in one command
 
@@ -102,6 +102,12 @@ npx skills use Wanbicoi/pane-ade@pane-ade
 
 ## Make it yours
 
+A theme is one CSS file. 28 ship (14 palettes in two styles, `minimal` and `tui`); switching is one line of config:
+
+```json
+{ "name": "rose-pine", "css": "built-in:tui/rose-pine", "scheme": "dark" }
+```
+
 Config lives in `~/.config/pane-ade/`; a workspace can add its own `pane-ade.json`. See [`pane-ade.example.json`](./docs/examples/pane-ade.example.json).
 
 ```sh
@@ -109,13 +115,13 @@ Config lives in `~/.config/pane-ade/`; a workspace can add its own `pane-ade.jso
 cp -r docs/examples/user-panes/todo ~/.config/pane-ade/user-panes/
 ```
 
-| Example | Shows |
-| --- | --- |
-| [`todo`](./docs/examples/user-panes/todo) | A new pane type with its own storage |
-| [`agent-kanban`](./docs/examples/user-panes/agent-kanban) | A board of your running agents |
-| [`jira`](./docs/examples/user-panes/jira) | A Jira Cloud viewer |
-| [`file-tree`](./docs/examples/user-panes/file-tree) | A full replacement for the built-in explorer |
-| [`minimal`, `tui`](./docs/examples/themes) | Themes |
+| Example                                                   | Shows                                        |
+| --------------------------------------------------------- | -------------------------------------------- |
+| [`todo`](./docs/examples/user-panes/todo)                 | A new pane type with its own storage         |
+| [`agent-kanban`](./docs/examples/user-panes/agent-kanban) | A board of your running agents               |
+| [`jira`](./docs/examples/user-panes/jira)                 | A Jira Cloud viewer                          |
+| [`file-tree`](./docs/examples/user-panes/file-tree)       | A full replacement for the built-in explorer |
+| [`minimal`, `tui`](./docs/examples/themes)                | Themes                                       |
 
 Guides: [loader](./docs/loader.md), [marketplace](./docs/marketplace.md).
 

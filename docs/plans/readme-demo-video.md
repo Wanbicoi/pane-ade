@@ -19,16 +19,16 @@ The MP4 is not committed (gitignored); `docs/assets/demo.gif` (under 10 MB) is.
 
 ## Storyboard
 
-| Time      | Scene                                            | Caption                        |
-| --------- | ------------------------------------------------ | ------------------------------ |
-| 0-2.5 s   | Logo snaps in, name, tagline                     | "Your agentic dev environment" |
-| 2.5-8.5 s | Six panes fly in one by one, then a slow push-in | "Everything is a pane"         |
-| 8.5-15 s  | Agent chat: zoom to the prompt, then the table   | "Ask your agent"               |
-| 15-18.5 s | Wipe from the light theme to the dark one        | "Light. Dark. Yours."          |
-| 18.5-21 s | Phone slides up                                  | "On any screen"                |
-| 21-24 s   | `npx pane-ade@beta` types in, repo URL           |                                |
+| Time        | Scene                                                                                                         | Caption                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| 0-2.5 s     | Logo snaps in, name, tagline                                                                                  | "Your agentic dev environment" |
+| 2.5-7.5 s   | Six panes fly in one by one, then a slow push-in                                                              | "Everything is a pane"         |
+| 7.5-13.5 s  | Agent chat: zoom to the prompt, then the table                                                                | "Ask your agent"               |
+| 13.5-18.5 s | Split screen: a CSS file scrolls (7,087 lines) while the app flashes six TUI themes, then the one config line | "One CSS file. One theme."     |
+| 18.5-21 s   | Phone slides up                                                                                               | "On any screen"                |
+| 21-24 s     | `$ npx pane-ade@beta` types in, repo URL                                                                      |                                |
 
-A cyan progress bar runs along the bottom for the whole film. The composition is generated from stills, so the pane reveals clip `layout.png` into six regions (`#p_ws`, `#p_ag`, `#p_ed`, `#p_ch`, `#p_tm`, `#p_ex`); redo those regions if the layout changes.
+Look: flat cream paper with a one-cell grid, JetBrains Mono, square cards with hard offset shadows, rose and pine accents from rose-pine-dawn. A rose progress bar runs along the bottom. The pane reveals clip `layout.png` into six regions (`#p_ws`, `#p_ag`, `#p_ed`, `#p_ch`, `#p_tm`, `#p_ex`); redo those regions if the layout changes. Theme shots are `docs/assets/demo/assets/themes/*.png`, taken with `bun run shots:themes --all` with the terminal pane closed (xterm keeps its own colours).
 
 ## Refresh the footage
 
