@@ -461,8 +461,6 @@
 
 [data-pane-ade-slot="acp-question-field"] > [data-pane-ade-slot="input"] {
   width: 100%;
-  field-sizing: content;
-  resize: none;
 }
 
 [data-pane-ade-slot="acp-question-hint"] {

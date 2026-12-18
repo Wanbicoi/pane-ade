@@ -1,4 +1,4 @@
-import { Toggle } from "@pane-ade/ui";
+import { Textarea, Toggle } from "@pane-ade/ui";
 import type { ReactElement } from "react";
 import type { AcpAnswerValue, AcpQuestionField } from "../shared/index.ts";
 import { QuestionText } from "./QuestionText.tsx";
@@ -66,8 +66,8 @@ export function QuestionField({ field, value, onChange }: Props): ReactElement {
       {field.kind === "text" && (
         // A text answer can run to several lines, so the box is a textarea that grows with
         // its text and sends on Enter; the agent's description is its placeholder, not a hint above it.
-        <textarea
-          data-pane-ade-slot="input"
+        <Textarea
+          autoGrow
           rows={1}
           autoComplete="off"
           placeholder={field.description}

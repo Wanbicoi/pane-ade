@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { CONTRACT_VERSION } from "@pane-ade/sdk";
 import { bunCommandRunner } from "@pane-ade/sdk/server";
 import { normalize } from "pathe";
 import { discoverPanes } from "./discover.ts";
@@ -205,20 +206,23 @@ describe("discover and classify", () => {
   });
 
   test("skips a pane built for another major or a newer minor, and says who has to move", () => {
+    const { major, minor } = CONTRACT_VERSION;
+    const provides = `${major}.${minor}`;
+    const ahead = `${major}.${minor + 1}`;
     writePane("older", { contract: "0.9" });
     writePane("newer", { contract: "2.0" });
-    writePane("ahead", { contract: "1.1" });
+    writePane("ahead", { contract: ahead });
     const logged = captureLog();
     expect(discoverPanes(configDir)).toHaveLength(0);
     const messages = logged.entries().map((entry) => entry.message);
     expect(messages).toContain(
-      "skipped: needs pane contract 0.9, this pane-ade provides 1.0: update the pane to contract 1.x",
+      `skipped: needs pane contract 0.9, this pane-ade provides ${provides}: update the pane to contract ${major}.x`,
     );
     expect(messages).toContain(
-      "skipped: needs pane contract 2.0, this pane-ade provides 1.0: update pane-ade",
+      `skipped: needs pane contract 2.0, this pane-ade provides ${provides}: update pane-ade`,
     );
     expect(messages).toContain(
-      "skipped: needs pane contract 1.1, this pane-ade provides 1.0: update pane-ade",
+      `skipped: needs pane contract ${ahead}, this pane-ade provides ${provides}: update pane-ade`,
     );
   });
 
@@ -344,7 +348,7 @@ describe("loadUserPanes", () => {
         .entries()
         .some((entry) =>
           entry.message.includes(
-            "the manifest needs pane contract 2.0, this pane-ade provides 1.0",
+            `the manifest needs pane contract 2.0, this pane-ade provides ${CONTRACT_VERSION.major}.${CONTRACT_VERSION.minor}`,
           ),
         ),
     ).toBe(true);

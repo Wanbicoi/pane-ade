@@ -1,4 +1,4 @@
-import { Button, Icon, notify, reportError } from "@pane-ade/ui";
+import { Button, Icon, notify, reportError, Textarea } from "@pane-ade/ui";
 import {
   type ClipboardEvent,
   type KeyboardEvent,
@@ -6,7 +6,6 @@ import {
   type ReactNode,
   type RefObject,
   type SyntheticEvent,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -40,7 +39,8 @@ interface Props {
   footer?: ReactNode;
 }
 
-const MAX_HEIGHT = 200;
+// The box grows with the draft up to this many lines, then it scrolls.
+const MAX_ROWS = 8;
 
 // @unit acp.composer Write a prompt and send it, or stop the running turn
 // While a turn runs Enter queues the message instead (the session sends it when the turn
@@ -137,13 +137,6 @@ export function Composer({
         reportError(error, { source: "acp.paste-image" });
       });
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the draft is what changes the height
-  useLayoutEffect(() => {
-    const box = input.current;
-    if (!box) return;
-    box.style.height = "auto";
-    box.style.height = `${Math.min(box.scrollHeight, MAX_HEIGHT)}px`;
-  }, [draft, input]);
   const onKeyDown = (event: KeyboardEvent): void => {
     // A touch-only device has no Shift on its keyboard: there Enter starts a new line and the
     // send button sends. A hardware keyboard or a mouse (any fine pointer) keeps Enter as send.
@@ -184,11 +177,11 @@ export function Composer({
         />
       )}
       {open && <CommandMenu commands={matches} active={current} onPick={complete} />}
-      <textarea
+      <Textarea
         ref={input}
-        data-pane-ade-slot="input"
+        autoGrow
+        maxRows={MAX_ROWS}
         rows={1}
-        style={{ resize: "none", overflowY: "auto" }}
         // NOTE: The box has its own menus for / and @; the browser's history dropdown only gets in the way.
         autoComplete="off"
         aria-label="Message the agent"

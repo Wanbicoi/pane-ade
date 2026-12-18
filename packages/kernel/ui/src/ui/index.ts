@@ -21,4 +21,5 @@ export { List } from "./list.tsx";
 export { ListItem } from "./list-item.tsx";
 export { ListItemButton } from "./list-item-button.tsx";
 export { ResizableTable } from "./resizable-table.tsx";
+export { Textarea } from "./textarea.tsx";
 export { Toggle } from "./toggle.tsx";

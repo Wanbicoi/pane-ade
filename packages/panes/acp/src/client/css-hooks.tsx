@@ -1,5 +1,5 @@
 import type { CssHooksScenario } from "@pane-ade/sdk/client";
-import { Button, Icon, seedClientState } from "@pane-ade/ui";
+import { Button, Icon, seedClientState, Textarea } from "@pane-ade/ui";
 import type {
   AcpCommand,
   AcpConfigOption,
@@ -734,12 +734,7 @@ export const acpCssHooks: readonly CssHooksScenario[] = [
     render: () => (
       <div data-pane-ade-slot="acp-pane">
         <form data-pane-ade-slot="acp-composer">
-          <textarea
-            data-pane-ade-slot="input"
-            rows={1}
-            aria-label="Message the agent"
-            defaultValue="Refactor the parser"
-          />
+          <Textarea rows={1} aria-label="Message the agent" defaultValue="Refactor the parser" />
           <div data-pane-ade-slot="acp-composer-bar">
             <div data-pane-ade-slot="acp-config">
               <span title="42,000 of 200,000 tokens in the context window (21%)">42k / 200k</span>

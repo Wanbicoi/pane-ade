@@ -1,4 +1,4 @@
-import { Button } from "@pane-ade/ui";
+import { Button, Textarea } from "@pane-ade/ui";
 import { type ReactElement, useId, useState } from "react";
 
 interface Props {
@@ -32,7 +32,7 @@ export function SelectionNote({
         <span>{title}</span>
         <span data-pane-ade-slot="selection-note-cite">{cite}</span>
       </div>
-      <textarea
+      <Textarea
         data-pane-ade-slot="selection-note-text"
         aria-labelledby={labelId}
         placeholder={placeholder}

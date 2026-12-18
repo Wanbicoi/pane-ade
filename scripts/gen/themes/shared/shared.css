@@ -176,6 +176,11 @@
   font: inherit;
 }
 
+/* textarea: no drag handle; a pane that wants one sets `resize` on its own slot */
+textarea[data-pane-ade-slot="input"] {
+  resize: none;
+}
+
 [data-pane-ade-slot="input"]::placeholder {
   color: var(--pane-ade-color-fg-muted);
 }
