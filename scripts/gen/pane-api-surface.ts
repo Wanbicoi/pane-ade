@@ -98,6 +98,11 @@ function packageOf(fileName: string): string {
   return parts[0]?.startsWith("@") ? parts.slice(0, 2).join("/") : (parts[0] ?? rest);
 }
 
+/** A file's path in one spelling, so the same file has one key on every platform. */
+function samePath(file: string): string {
+  return file.replaceAll("\\", "/").replace(/^[a-zA-Z]:/, (drive) => drive.toLowerCase());
+}
+
 /** A name in one of the program's emitted declaration files. */
 interface Located {
   readonly file: ts.SourceFile;
@@ -109,14 +114,19 @@ class EmittedDeclarations {
   private readonly parsed = new Map<string, ts.SourceFile>();
   private readonly names = new Map<ts.SourceFile, Map<string, ts.Statement[]>>();
 
+  private readonly emitted: ReadonlyMap<string, string>;
+
   constructor(
-    private readonly emitted: ReadonlyMap<string, string>,
+    emitted: ReadonlyMap<string, string>,
     private readonly options: ts.CompilerOptions,
-  ) {}
+  ) {
+    // Windows paths reach `tsc` and the checker in different spellings (slashes, drive case).
+    this.emitted = new Map([...emitted].map(([name, text]) => [samePath(name), text]));
+  }
 
   /** The declarations `tsc` emitted for a source file, or undefined when it emitted none. */
   of(source: string): ts.SourceFile | undefined {
-    const text = this.emitted.get(source.replace(/\.tsx?$/, ".d.ts"));
+    const text = this.emitted.get(samePath(source.replace(/\.tsx?$/, ".d.ts")));
     if (text === undefined) return undefined;
     if (!this.parsed.has(source)) {
       this.parsed.set(source, ts.createSourceFile(source, text, ts.ScriptTarget.ESNext, true));

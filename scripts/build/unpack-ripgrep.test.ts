@@ -15,6 +15,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { unpackRipgrep } from "./unpack-ripgrep.ts";
 
+/** The name a copy of `text` has in the cache: its first 12 hex digits, and `.exe` on Windows. */
+const rgName = (text: string) =>
+  `rg-${sha(text).slice(0, 12)}${process.platform === "win32" ? ".exe" : ""}`;
 const sha = (text: string) => new Bun.CryptoHasher("sha256").update(text).digest("hex");
 let scratch: string;
 let source: string;
@@ -35,7 +38,7 @@ afterEach(() => {
 describe("unpacking the embedded ripgrep", () => {
   test("copies it once into the cache folder under a name that carries its hash, as an executable", () => {
     const out = unpackRipgrep(source, sha("a ripgrep"), { home });
-    expect(out).toContain(join(".cache", "pane-ade", "bin", `rg-${sha("a ripgrep").slice(0, 12)}`));
+    expect(out).toContain(join(".cache", "pane-ade", "bin", rgName("a ripgrep")));
     expect(readFileSync(out, "utf8")).toBe("a ripgrep");
     if (process.platform !== "win32") expect(statSync(out).mode & 0o111).not.toBe(0);
   });
@@ -102,9 +105,7 @@ describe("unpacking the embedded ripgrep", () => {
     writeFileSync(join(bin, "rg"), "old");
     writeFileSync(join(bin, "rg-other"), "another version");
     unpackRipgrep(source, sha("a ripgrep"), { home });
-    expect(readdirSync(bin).sort()).toEqual(
-      ["rg-other", `rg-${sha("a ripgrep").slice(0, 12)}`].sort(),
-    );
+    expect(readdirSync(bin).sort()).toEqual(["rg-other", rgName("a ripgrep")].sort());
   });
 
   describe.skipIf(process.platform === "win32")("the folders it runs the program from", () => {
@@ -156,7 +157,7 @@ console.log(unpackRipgrep(${JSON.stringify(source)}, ${JSON.stringify(sha("a rip
     expect(runs.map((run) => run.code)).toEqual([0, 0, 0, 0]);
     expect(new Set(runs.map((run) => run.out)).size).toBe(1);
     const bin = join(home, ".cache", "pane-ade", "bin");
-    expect(readdirSync(bin)).toEqual([`rg-${sha("a ripgrep").slice(0, 12)}`]);
+    expect(readdirSync(bin)).toEqual([rgName("a ripgrep")]);
     expect(readFileSync(runs[0]?.out ?? "", "utf8")).toBe("a ripgrep");
   });
 });

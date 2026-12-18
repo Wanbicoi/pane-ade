@@ -32,6 +32,9 @@ async function makeRoot(): Promise<string> {
 async function makeRepo(): Promise<string> {
   const root = await makeRoot();
   execFileSync("git", ["init", "-q", root]);
+  // A runner has no global identity, and a merge commits with one.
+  execFileSync("git", ["-C", root, "config", "user.email", "test@example.com"]);
+  execFileSync("git", ["-C", root, "config", "user.name", "test"]);
   return root;
 }
 

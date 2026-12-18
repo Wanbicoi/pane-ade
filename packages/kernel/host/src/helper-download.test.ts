@@ -44,10 +44,15 @@ describe("fetchHelperBuild", () => {
     expect(seen).not.toContain("pane-ade-host-linux-x64");
   });
 
-  test("downloads a platform's helper checked against the sums and executable", async () => {
+  test("downloads a platform's helper checked against the sums", async () => {
     const build = await fetchHelperBuild({ ...base(), fetch: release(files()) });
     const file = await build?.artifactFor("linux-x64");
     expect(file && (await readFile(file, "utf8"))).toBe(HELPER);
+  });
+
+  test.skipIf(process.platform === "win32")("the downloaded helper is executable", async () => {
+    const build = await fetchHelperBuild({ ...base(), fetch: release(files()) });
+    const file = await build?.artifactFor("linux-x64");
     expect(file && (await stat(file)).mode & 0o111).not.toBe(0);
   });
 

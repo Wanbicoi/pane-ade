@@ -60,7 +60,9 @@ function recorder(answer: (call: Call, script: string) => typeof ok | undefined)
   return { calls, run };
 }
 
-const NEVER_HELLO = { ssh: "/bin/true", helloTimeoutMs: 200 };
+// A program that exits at once: `/bin/true` on POSIX, and this program on Windows.
+const TRUE = process.platform === "win32" ? process.execPath : "/bin/true";
+const NEVER_HELLO = { ssh: TRUE, helloTimeoutMs: 200 };
 
 describe("a Windows host's paths and commands", () => {
   test("a drive or a UNC prefix names a Windows path, a POSIX path does not", () => {
@@ -153,7 +155,7 @@ describe("connecting to a Windows host", () => {
       connectSsh("win", config, { ...NEVER_HELLO, build, kinds: new Map() }, run),
     ).rejects.toThrow("did not start a helper");
 
-    expect(calls.map((call) => call.program)).toEqual(["/bin/true", "sftp", "/bin/true"]);
+    expect(calls.map((call) => call.program)).toEqual([TRUE, "sftp", TRUE]);
     const sftp = calls[1];
     expect(sftp?.last).toBe("paneade@127.0.0.1");
     expect(sftp?.batch).toMatch(
@@ -219,7 +221,7 @@ describe("connecting to a Windows host", () => {
         run,
       ),
     ).rejects.toThrow("did not start a helper");
-    expect(calls.map((call) => call.program)).toEqual(["/bin/true"]);
+    expect(calls.map((call) => call.program)).toEqual([TRUE]);
   });
 
   test("every login that only asks is bounded in time", async () => {

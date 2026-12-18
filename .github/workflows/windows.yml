@@ -19,8 +19,12 @@ jobs:
         run: |
           bun scripts/gen/registry.ts --check
           bun scripts/gen/themes.ts
+          bun scripts/gen/css-hooks.ts
       - name: User pane example dependencies
         working-directory: docs/examples/user-panes/jira
+        run: bun install --ignore-scripts
+      - name: User pane example dependencies (scheduled)
+        working-directory: docs/examples/user-panes/scheduled
         run: bun install --ignore-scripts
       - name: Every test
         run: bun test --isolate

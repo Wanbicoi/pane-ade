@@ -238,7 +238,7 @@ describe("builtinContractEntries", () => {
     const written = { terminal: "/config/node_modules/@pane-ade/contract-sources/terminal.ts" };
     expect(builtinContractEntries(keys, "/config", written)).toEqual(written);
     const fromRepo = builtinContractEntries(keys, "/config", {});
-    expect(fromRepo.terminal).toMatch(/contracts\/src\/terminal\.ts$/);
+    expect(fromRepo.terminal).toMatch(/contracts[\\/]src[\\/]terminal\.ts$/);
     expect("no-such-contract" in fromRepo).toBe(false);
   });
 });
