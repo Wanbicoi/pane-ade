@@ -1,6 +1,6 @@
 import { errorMessage, type Pane } from "@pane-ade/sdk";
 import { clientState, fileWorkspaceId, reportError, workbench } from "@pane-ade/ui";
-import { loadSession, openSession, readSnapshot, restartSession } from "./api.ts";
+import { forkSession, loadSession, openSession, readSnapshot, restartSession } from "./api.ts";
 import { ACP_SESSION_KIND, isPickedSession } from "./history.ts";
 import { allPanes, canListSessions, type Launch, paneLaunch, sessionKey } from "./panes.ts";
 import { forgetScroll } from "./scroll-memory.ts";
@@ -121,6 +121,21 @@ export async function pickSession(pane: Pane, options: { inChat?: boolean } = {}
       kind: "pane",
       type: "acp",
       config: { cwd: value.cwd, session: value.sessionId, ...launchOf(value) },
+    },
+    duplicate: true,
+  });
+}
+
+// @unit acp.fork-chat Fork the chat's session and open the copy in a new chat
+export async function forkChat(pane: Pane, workspaceId: string): Promise<void> {
+  // @call acp.fork-client Fork the session the chat runs
+  const forked = await forkSession(workspaceId, pane.id);
+  // @call ui.open Open the copy in a new chat, with the agent the chat ran with
+  await workbench.open({
+    target: {
+      kind: "pane",
+      type: "acp",
+      config: { cwd: forked.cwd, session: forked.sessionId, ...launchOf(paneLaunch(pane) ?? {}) },
     },
     duplicate: true,
   });

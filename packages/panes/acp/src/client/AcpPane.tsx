@@ -26,7 +26,7 @@ import { formatContextBlock } from "./context-block.ts";
 import { AgentLinkContext } from "./link-context.ts";
 import { type Mention, mentionLabel } from "./mention.ts";
 import { allPanes } from "./panes.ts";
-import { pickSession, restart, start } from "./session.ts";
+import { forkChat, pickSession, restart, start } from "./session.ts";
 import { useAcpState } from "./state.ts";
 import { findSubagentPane } from "./subagent-state.ts";
 import { acpViewState } from "./view-state.ts";
@@ -144,6 +144,12 @@ export function AcpPane({ pane }: Props): ReactElement {
     copyContext: () => void copyContext(),
     viewSnapshot: () => void viewSnapshot(),
     restart: restartSession,
+    fork: () => {
+      if (workspaceId === null) return;
+      forkChat(pane, workspaceId).catch((error: unknown) =>
+        reportError(error, { source: "acp.fork" }),
+      );
+    },
   });
 
   // @call acp.view-state Pick loading, error or the conversation

@@ -2,6 +2,7 @@ import { trpcMutate, trpcQuery, trpcSend } from "@pane-ade/ui";
 import type {
   AcpAnswerParams,
   AcpAnswerQuestionParams,
+  AcpForkedSession,
   AcpImage,
   AcpLoadParams,
   AcpOpenParams,
@@ -35,6 +36,7 @@ declare module "@pane-ade/ui" {
     "acp.open": { input: AcpOpenParams; output: AcpSnapshot };
     "acp.restart": { input: AcpOpenParams; output: AcpSnapshot };
     "acp.load": { input: AcpLoadParams; output: AcpSnapshot };
+    "acp.fork": { input: AcpOpenParams; output: AcpForkedSession };
     "acp.dumpSnapshot": { input: AcpOpenParams; output: string };
     "acp.prompt": { input: AcpPromptParams; output: null };
     "acp.cancel": { input: AcpPaneParams; output: null };
@@ -60,6 +62,13 @@ export function restartSession(workspaceId: string, paneId: string): Promise<Acp
   // @call acp.method-restart The server drops the stored session and starts a new one
   // @call ui.trpc-mutate Restart the session
   return trpcMutate("acp.restart", { workspaceId, paneId });
+}
+
+// @unit acp.fork-client Fork the chat's session into a copy through RPC
+export function forkSession(workspaceId: string, paneId: string): Promise<AcpForkedSession> {
+  // @call acp.service-fork The server refuses an agent that cannot fork, or a chat mid-turn
+  // @call ui.trpc-mutate Fork the session
+  return trpcMutate("acp.fork", { workspaceId, paneId });
 }
 
 // @unit acp.load-client Load an earlier session into an empty chat through RPC

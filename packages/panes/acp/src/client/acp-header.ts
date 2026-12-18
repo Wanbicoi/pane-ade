@@ -5,7 +5,7 @@ import { statusCanList } from "./panes.ts";
 import { useAcpState } from "./state.ts";
 import { acpViewState } from "./view-state.ts";
 
-// @unit acp.pane-acp-header The session's title and its earlier-sessions, copy, snapshot and new-session buttons in the pane header
+// @unit acp.pane-acp-header The session's title and its earlier-sessions, fork, copy, snapshot and new-session buttons in the pane header
 // Shown while the chat is ready. The body hands the actions the handlers they call.
 export function useAcpHeader(pane: Pane): PaneHeader | undefined {
   const session = useAcpState((state) => state.panes[pane.id]);
@@ -41,6 +41,18 @@ export function useAcpHeader(pane: Pane): PaneHeader | undefined {
       // @call acp.view-snapshot Open the session's raw snapshot in an editor tab
       onSelect: () => runPaneHandler(pane.id, "viewSnapshot"),
     },
+    ...(status.canFork === true
+      ? [
+          {
+            id: "fork-chat",
+            label: "Fork chat",
+            icon: "git-fork",
+            disabled: status.state !== "ready" || view.entries.length === 0,
+            // @call acp.fork-chat Fork the chat's session and open the copy in a new chat
+            onSelect: () => runPaneHandler(pane.id, "fork"),
+          },
+        ]
+      : []),
     {
       id: "new-session",
       label: "Start a new session",
