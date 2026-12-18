@@ -2,6 +2,8 @@
 export { ensureConfigRepo } from "./config-folder.ts";
 export { discoverPanes } from "./discover.ts";
 export { embedHost } from "./embedded.ts";
+export { iconNamesInSource } from "./icon-names.ts";
+export { builtinIconNames } from "./icons.ts";
 export { embeddedContractEntries, linkHostPackages } from "./links.ts";
 export {
   classifyPanes,

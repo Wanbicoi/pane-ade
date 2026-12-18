@@ -12,6 +12,7 @@
         "@pane-ade/composition": "workspace:*",
         "@pane-ade/core": "workspace:*",
         "@pane-ade/db": "workspace:*",
+        "@pane-ade/loader": "workspace:*",
         "@pane-ade/sdk": "workspace:*",
         "@pane-ade/ui": "workspace:*",
         "@testing-library/dom": "^10.4.2",

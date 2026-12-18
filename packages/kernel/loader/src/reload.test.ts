@@ -25,7 +25,7 @@ const serverSource = (value: string) => `import { defineServerPane } from "@pane
 export default defineServerPane({ methods: { value: () => ${JSON.stringify(value)} } });
 `;
 
-async function start(prepare?: (dir: string) => void) {
+async function start(prepare?: (dir: string) => void, builtinIcons?: ReadonlySet<string>) {
   scaffoldPane({ configDir, id: "notes" });
   const dir = join(configDir, "user-panes/notes");
   writeFileSync(join(dir, "src/server/index.ts"), serverSource("one"));
@@ -36,6 +36,7 @@ async function start(prepare?: (dir: string) => void) {
     builtinIds: [],
     selection: { slots: {}, disabled: [] },
     safeMode: false,
+    ...(builtinIcons ? { builtinIcons } : {}),
     now: Date.now,
     env: process.env,
     runner: bunCommandRunner,
@@ -93,6 +94,30 @@ describe("reloadUserPane", () => {
     expect(problems.length).toBeGreaterThan(0);
     expect(changed).toEqual(["notes"]);
     expect(logged.entries().some((entry) => entry.message.startsWith("reload: "))).toBe(true);
+  });
+
+  test("warns at load and returns a problem on reload for an icon no theme defines, yet still notifies", async () => {
+    const { dir, changed, logged, reload } = await start(undefined, new Set(["plus"]));
+    // The scaffold's view uses "square", which this theme set lacks.
+    expect(
+      logged
+        .entries()
+        .some((entry) => entry.level === "warn" && entry.message.includes('"square"')),
+    ).toBe(true);
+    const problems = await reload();
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('icon "square" is defined by no built-in theme');
+    expect(changed).toEqual(["notes"]);
+
+    writeFileSync(join(dir, "notes.css"), '[data-icon="square"] { --icon: url(x); }');
+    const manifest = join(dir, "package.json");
+    expect(readFileSync(manifest, "utf8")).toContain("notes.css");
+    expect(await reload()).toEqual([]);
+  });
+
+  test("checks no icon when the host names no built-in icons", async () => {
+    const { reload } = await start();
+    expect(await reload()).toEqual([]);
   });
 
   test("applies an edit to the pane's own config file", async () => {

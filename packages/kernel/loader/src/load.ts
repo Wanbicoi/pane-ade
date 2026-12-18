@@ -19,6 +19,7 @@ import {
 } from "@pane-ade/sdk/server";
 import { type BundleResult, bundleClient } from "./bundle.ts";
 import { discoverPanes, type PaneDescriptor } from "./discover.ts";
+import { undefinedIcons, undefinedIconsMessage } from "./icons.ts";
 import { kernelInputs } from "./kernel-inputs.ts";
 import { type ContractEntries, linkContracts, linkHostPackages } from "./links.ts";
 import { readPaneConfig } from "./pane-config.ts";
@@ -107,6 +108,8 @@ export interface UserPane {
   serverManifest(): ServerManifest<Record<string, unknown>>;
   /** The schemas the pane declared for its server methods, as of the last load or reload. */
   methodSchemas(): PaneMethodSchemas | undefined;
+  /** The icon names its source uses that no built-in theme and no css of its own defines. */
+  undefinedIcons(): readonly string[];
 }
 
 interface LoadOptions {
@@ -123,6 +126,8 @@ interface LoadOptions {
    */
   builtinKey?: (serviceId: string) => ServiceKey<unknown> | undefined;
   builtinContracts?: ContractEntries;
+  /** The icon names the built-in themes define; without it, icon names are not checked. */
+  builtinIcons?: ReadonlySet<string>;
   dataRoot?: string;
   now: () => number;
   env: Readonly<Record<string, string | undefined>>;
@@ -199,6 +204,8 @@ export async function loadUserPanes(options: LoadOptions): Promise<UserPaneHost>
       paneLog(descriptor.id).info(
         descriptor.slot ? `loaded, replacing built-in "${descriptor.slot}"` : "loaded",
       );
+      const unknown = pane.undefinedIcons();
+      if (unknown.length > 0) paneLog(descriptor.id).warn(undefinedIconsMessage(unknown));
     } catch (error) {
       paneLog(descriptor.id).error(
         `not loaded${descriptor.slot ? `; built-in "${descriptor.slot}" stays` : ""}: ${errorMessage(error)}`,
@@ -365,6 +372,8 @@ async function loadOne(descriptor: PaneDescriptor, options: LoadOptions): Promis
     restartNeeded: () => kernelInputs(descriptor) !== loadedInputs,
     serverManifest,
     methodSchemas: () => methodSchemas,
+    undefinedIcons: () =>
+      options.builtinIcons === undefined ? [] : undefinedIcons(descriptor, options.builtinIcons),
   };
 }
 

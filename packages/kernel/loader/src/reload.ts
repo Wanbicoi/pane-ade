@@ -1,3 +1,4 @@
+import { undefinedIconsMessage } from "./icons.ts";
 import type { UserPane } from "./load.ts";
 import { paneLog } from "./pane-log.ts";
 
@@ -18,6 +19,8 @@ export async function reloadUserPane(
       "src/shared/ or package.json changed, and a reload cannot apply it: restart pane-ade",
     );
   }
+  const unknown = pane.undefinedIcons();
+  if (unknown.length > 0) problems.push(undefinedIconsMessage(unknown));
   if (problems.length === 0) paneLog(id).info("reloaded");
   for (const problem of problems) paneLog(id).error(`reload: ${problem}`);
   notify(id);

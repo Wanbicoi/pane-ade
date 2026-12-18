@@ -11,8 +11,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { getIconCSS, getIconData } from "@iconify/utils";
 import { icons } from "@iconify-json/lucide";
+import { iconNamesInSource } from "@pane-ade/loader";
 import { walkFiles } from "../lib/fs.ts";
-import { iconNamesInSource } from "./icon-names.ts";
 
 const ROOT = join(import.meta.dir, "../..");
 const EXAMPLES = join(ROOT, "docs", "examples");

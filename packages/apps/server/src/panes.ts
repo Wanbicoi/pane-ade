@@ -1,5 +1,6 @@
 import { builtinPaneIds, createCatalog, type PaneSet } from "@pane-ade/composition";
 import {
+  BUNDLED_THEMES,
   type Composition,
   createComposition,
   createServerPaneRegistry,
@@ -11,6 +12,7 @@ import { errorMessage, PaneAdeError } from "@pane-ade/core";
 import { type RawConfig, readRawConfig } from "@pane-ade/core/config";
 import {
   attachLogFile,
+  builtinIconNames,
   createPaneRoute,
   diagnosticsLogPath,
   embeddedContractEntries,
@@ -140,6 +142,7 @@ export async function loadPanes(options: LoadPanesOptions = {}): Promise<PanePac
     services: () => gateway,
     builtinKey: (serviceId) => builtinKeys.get(serviceId),
     builtinIds: builtinPaneIds(),
+    builtinIcons: new Set(builtinIconNames(BUNDLED_THEMES)),
     selection: selectionFrom(rawConfig),
     safeMode,
     bridge: () => bridge,
