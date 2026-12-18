@@ -33,7 +33,7 @@ When this skill and its references do not answer a question, read pane-ade's own
 2. Search it (`rg <term> <new-dir>`). Done when you found the code that answers the question.
 
 - `packages/panes/<id>/` is a built-in pane; `packages/kernel/` is the shell; `docs/` explains the architecture.
-- `pane-ade ref --help` lists the other reference material: the theme hooks and the built-in themes.
+- `pane-ade ref --help` lists the other reference material: the theme hooks, the icon names and the built-in themes.
 
 ## Locate and inspect
 
@@ -51,7 +51,8 @@ When this skill and its references do not answer a question, read pane-ade's own
 3. Run `pane-ade ctl call <path> '<json>'`. Done when the call returns without error.
 4. Read back with `pane.list`, `surface.get` or `terminal.read`. Done when the read-back shows the change.
 
-- Outside a pane-ade terminal, pass `--url http://host:port`; the default is `127.0.0.1:4780`.
+- Outside a pane-ade terminal, pass `--url http://host:port` right after `ctl` or after the verb (`pane-ade ctl --url … call …`); the default is `127.0.0.1:4780`. `--port <n>` and the `PANE_ADE_PORT` variable name only the port.
+- `pane.create` and `pane.split` return the new pane's record, so its id is `.id`. `userPane.invoke` returns `{"result": …}`. `--field <path>` on `call` prints one value of the result without a JSON tool: `pane-ade ctl call --field id pane.create '{"type":"<type>"}'` prints the id, and `--field result.0.name` walks an array.
 - On Windows, run `ctl` from PowerShell 7 (`pwsh`) or `cmd`, never Windows PowerShell 5.1: it splits a JSON argument that holds a space. In `cmd`, quote the JSON as `"{\"title\":\"my build\"}"`.
 - A command (the palette, a shortcut) runs in the browser. Run one with `pane-ade eval "runCommand('<id>')"`; it needs `"dev": { "eval": true }` in the config, and `pane-ade ctl procedures eval.client` describes the rest.
 - Guardrail: `terminal.input` runs with the user's permissions, and the server accepts any local caller. Send only what the user asked for, and never close or kill your own pane.
@@ -84,13 +85,22 @@ Skip the discovery steps above for these. `<me>` is `PANE_ADE_PANE_ID`; write it
 1. Run `pane-ade new <id>`, then `pane-ade bun install` in `user-panes/<id>/`. Done when that folder has `package.json`, `src/shared/index.ts` and `node_modules/`.
 2. Read [user-panes.md](./references/user-panes.md). Done when you know the contract for the part you change.
 3. Edit the files under `user-panes/<id>/`. Done when the edit is saved.
-4. After an edit to `src/client/`, `src/server/` or `pane-ade.json`, run `pane-ade ctl call userPane.reload '{"id":"<id>"}'`. Done when it returns `{"problems":[]}`; a listed problem is the build or start failure to fix, except one that says to restart pane-ade: that one is for the user (see below).
-5. Open the pane with `pane.create '{"type":"<id>"}'` and take `paneId` from its result, then exercise every server method with `pane-ade ctl call userPane.invoke '{"paneId":"<pane-id>","method":"<name>","params":{…}}'`, and try the UI. Done when each method returned the expected result; a pane that only loads is not tested.
+4. After an edit to `src/client/`, `src/server/` or `pane-ade.json`, run `pane-ade ctl call userPane.reload '{"id":"<id>"}'`. Done when it returns `{"problems":[]}`; a listed problem is the build or start failure to fix, except one that says to restart pane-ade: that one is for the user (see below). A problem that starts `icon "…" is defined by no built-in theme` is advice and the pane did reload: the view or bar icon would draw a square, so pick a name from `pane-ade ref icons` or define it in the pane's css (see user-panes.md).
+5. Open the pane with `pane.create '{"type":"<id>"}'` and take `id` from its result (`--field id`), then exercise every server method with `pane-ade ctl call userPane.invoke '{"paneId":"<pane-id>","method":"<name>","params":{…}}'`, and try the UI. Done when each method returned the expected result; a pane that only loads is not tested.
 
 - pane-ade does not watch a pane's code or config: an edit takes effect only when `userPane.reload` runs. A pane's theme css is the exception and applies on save.
 - Add an npm package with `pane-ade bun add <pkg>` in the pane's folder. pane-ade carries its own bun; never install bun separately.
 - A change to `src/shared/` (`methods.ts` aside), `package.json` or `userPanes.slots`, and a new pane folder, needs a restart of pane-ade. Ask the user to restart it; a restart stops the server your own chat runs on, so never do it yourself.
 - Check a replacement's contract with `pane-ade check-contract <pane-id>`.
+
+## Test a new pane
+
+A new pane folder loads only after a restart, and you never restart the server your chat runs on. Start a scratch pane-ade of your own instead: its own port, database and config folder, so nothing of the user's changes. `<scratch>` is a new folder such as `/tmp/pane-ade-scratch`, and `<port>` a free port.
+
+1. Make the scratch config folder, with the pane linked in and the user's themes. Done when `<scratch>/config.json` holds `{ "ui": <the user's ui section> }` (without `ui.themes` the page renders unstyled) and `<scratch>/user-panes/<id>` links to the real pane folder: `mkdir -p <scratch>/user-panes && ln -s <config folder>/user-panes/<id> <scratch>/user-panes/<id>`. The link means an edit to the real folder is live here, and `pane-ade bun install` in the real folder serves both.
+2. Start it detached. The `PANE_ADE*` variables of your own pane point at the user's server, so remove them for this one command: `env -u PANE_ADE -u PANE_ADE_PORT -u PANE_ADE_HOST -u PANE_ADE_PANE_ID -u PANE_ADE_SELF setsid nohup pane-ade --port <port> --db <scratch>/pane-ade.db --config <scratch>/config.json > <scratch>/server.log 2>&1 & echo $! > <scratch>/pid`. Done when `<scratch>/server.log` says `listening on http://127.0.0.1:<port>` and `[pane-ade:<id>] loaded`. A port in use fails with `EADDRINUSE`: pick another.
+3. Drive it with the port on each call: `PANE_ADE_PORT=<port> pane-ade ctl call userPane.reload '{"id":"<id>"}'`, then `pane.create`, `userPane.invoke` and the rest of "Build a pane". A browser is optional: with `"dev": { "eval": true }` in the scratch config, `pane-ade eval` runs a script in a page opened at `http://127.0.0.1:<port>`.
+4. Stop it when done: `kill $(cat <scratch>/pid)`. Kill by that pid and not with `pkill -f <pattern>`: the pattern also matches your own shell command and kills it.
 
 ## Replace a built-in
 

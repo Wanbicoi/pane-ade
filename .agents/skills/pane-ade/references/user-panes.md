@@ -52,7 +52,7 @@ Declare the lowest minor the pane needs. A change to `package.json` needs a pane
 Before you write UI, a type or a helper, check that `@pane-ade/ui` and `@pane-ade/sdk` do not already export it (`pane-ade ref source <dir>`, then `packages/kernel/ui/src/index.ts`, `packages/kernel/ui/src/ui/index.ts` and `packages/sdk/src/*/index.ts`). A hand-rolled copy is invisible to themes and drifts from the shell.
 
 - **Controls:** `Button`, `Input`, `Checkbox`, `Toggle`, `Badge`, `Card`, `List`, `ListItem`, `ListItemButton`, `DropdownMenu*`, `ResizableTable` and `Icon` from `@pane-ade/ui`. A raw `<button>`, `<input>` or `type="checkbox"` has no slot, so every theme leaves it unstyled. A primitive carries its own slot (`button`, `input`, `checkbox`, …), and the theme styles that slot. Set `data-pane-ade-slot` on your own elements and hook a primitive through a data attribute (see "Style the pane" below): a slot set on a primitive replaces its own, and a user pane's theme has no rule for the new one, so the control goes unstyled. `DropdownMenuTrigger` is the exception: it has no slot of its own, so give it `data-pane-ade-slot="button"` for the button look.
-- **Icons:** `<Icon name="…" />`, and a real `icon` name on the view and the bar command; replace the scaffold's `"square"`.
+- **Icons:** `<Icon name="…" />`, and a real `icon` name on the view and the bar command; replace the scaffold's `"square"`. An icon is css, not an image the component carries: a name no theme defines draws a plain square. `pane-ade ref icons` lists the names every built-in theme defines. For a glyph that is not there, define it in the pane's own css (see "Your own icon" below). `userPane.reload` tells you about a name nothing defines.
 - **Errors:** a failed action goes to `reportError(error, { source: "<id>" })`, which toasts and logs once. Render inline only when the pane has a place for the failure.
 - **Pane chrome:** `usePaneTitle`, `usePaneHeader` and `usePaneStatus` set the tab title, header and status.
 - **Markdown, files, workbench:** `Markdown`, `useFileWatch`, `workbench.open`, `notify`, `useClientState`.
@@ -124,9 +124,24 @@ The pane's `css` file adds layout and one-off tweaks. The theme keeps styling th
 - Hook one primitive with its own attribute, `data-<id>="<role>"`, and select `[data-pane-ade-slot="button"][data-<id>="<role>"]` or `[data-<id>="<role>"]` inside the root slot. A state the theme should see is a data attribute (`data-done`), not a class swap.
 - Reach for the primitive's props first (`variant`, `size`, `disabled`). Keep layout in the `css` file instead of an inline `style`, where a theme can override it.
 
+## Your own icon
+
+The pane's `css` file joins every theme, so it can define an icon the built-in set lacks. A theme draws `data-icon="<name>"` as a mask painted in the current text colour, from the `--icon` variable:
+
+```css
+[data-icon="inbox"] {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cg fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpolyline points='22 12 16 12 14 15 10 15 8 12 2 12'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/g%3E%3C/svg%3E");
+}
+```
+
+- Draw the SVG in `black` strokes or fills on a `24` box, the way the built-in icons are drawn: the mask takes the shape and the theme takes the colour. Percent-encode `<`, `>` and `#` in the data URL.
+- Use the name as any other: `icon: "inbox"` on the view and the bar command, `<Icon name="inbox" />` in a component. The name is yours alone, so prefix it with the pane id if another pane could pick the same one.
+- A name the built-in themes and the pane's css and themes do not define is reported by `userPane.reload` and in `diagnostics.log`. A theme you wrote yourself may define it; the report is advice and the pane still loads.
+
 ## Patterns
 
 - Read a built-in before you write a similar pane: `pane-ade ref source <new-dir>` writes the source; the built-in is `packages/panes/<built-in>/`. Keep the copy outside the config folder; it does not load.
+- `@pane-ade/ui` has no select or combobox. The filter menu (`DropdownMenuFilterProvider`, `DropdownMenuInput`, `DropdownMenuList` and the checkbox items) is the building block; the agent chat's `ConfigOptionPicker.tsx` in `packages/panes/acp/src/client/` shows it, and `pane-ade ref source` writes that source.
 - Style the pane through its own `css` in `package.json`, as in "Style the pane" above. Hard-coded colours break under every other theme; see [custom-theme.md](./custom-theme.md).
 - Declare traits, not layout: `headerless`, `fixedSize: "fit"`, `closable: false`, `narrow: true`. Set `narrow` only after trying the pane at about 360px wide.
 - Keep the pane's settings in its own `pane-ade.json`, checked by its schema. A schema rejection keeps the last good config.
