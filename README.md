@@ -102,6 +102,10 @@ npx skills use Wanbicoi/pane-ade@pane-ade
 
 ## Make it yours
 
+![Three user panes: todo, agent kanban, inbox](docs/assets/userpane.png)
+
+A pane is a package you drop into `user-panes/`. `pane-ade new todo` scaffolds one; `--slot explorer` replaces a built-in. The three above are the [`todo`](./docs/examples/user-panes/todo), [`agent-kanban`](./docs/examples/user-panes/agent-kanban) and [`inbox`](./docs/examples/user-panes/inbox) examples.
+
 A theme is one CSS file. 28 ship (14 palettes in two styles, `minimal` and `tui`); switching is one line of config:
 
 ```json

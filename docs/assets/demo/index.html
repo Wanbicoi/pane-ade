@@ -224,6 +224,65 @@
       #cfg b {
         color: #f6c177;
       }
+      .mono {
+        position: absolute;
+        left: 28px;
+        right: 20px;
+        font-size: 28px;
+        font-weight: 700;
+        white-space: pre;
+      }
+      .mono i {
+        font-style: normal;
+        color: var(--rose);
+      }
+      .mono em {
+        font-style: normal;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      #input {
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        top: 80px;
+        height: 100px;
+        border: 3px solid var(--ink);
+        font-size: 37px;
+        font-weight: 700;
+        line-height: 94px;
+        padding-left: 22px;
+        white-space: nowrap;
+        color: var(--ink);
+      }
+      #input span {
+        color: var(--rose);
+      }
+      .chip {
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        height: 84px;
+        border: 3px solid var(--ink);
+        background: var(--paper);
+        box-shadow: 6px 6px 0 var(--pine);
+        font-size: 31px;
+        font-weight: 700;
+        line-height: 78px;
+        padding-left: 22px;
+        opacity: 0;
+      }
+      .chip b {
+        color: var(--rose);
+        margin-right: 14px;
+      }
+      #urImg {
+        position: absolute;
+        left: 0;
+        top: 46px;
+        width: 1034px;
+        height: 563px;
+      }
       #phone {
         position: absolute;
         left: 420px;
@@ -291,7 +350,7 @@
       id="root"
       data-composition-id="main"
       data-start="0"
-      data-duration="24"
+      data-duration="28.5"
       data-width="1920"
       data-height="1080"
     >
@@ -315,17 +374,26 @@
         <div id="cap2" class="caption">Everything is a <b>pane</b></div>
       </div>
 
-      <div id="s3" class="scene clip" data-start="7.5" data-duration="6" data-track-index="0">
-        <div id="stage3" class="stage">
-          <div class="frame">
-            <img src="assets/agent.png" alt="Agent chat" />
-            <div id="hi"></div>
-          </div>
+      <div id="s3" class="scene clip" data-start="7.5" data-duration="5.5" data-track-index="0">
+        <div id="skillL" class="card" style="left: 60px; width: 780px">
+          <div class="head">terminal</div>
+          <div class="mono" id="k1" style="top: 84px; font-size: 36px"><i>$</i> npx skills add</div>
+          <div class="mono" id="k2" style="top: 142px; font-size: 36px">    Wanbicoi/pane-ade \</div>
+          <div class="mono" id="k3" style="top: 200px; font-size: 36px">    --skill pane-ade</div>
+          <div class="mono" id="k4" style="top: 320px; font-size: 26px"><em># adds the pane-ade skill to your agent</em></div>
         </div>
-        <div id="cap3" class="caption">Ask your <b>agent</b></div>
+        <div id="skillR" class="card" style="left: 900px; width: 960px">
+          <div class="head">your coding agent</div>
+          <div id="input"><span>/pane-ade</span> scaffold a pane for my todos</div>
+          <div class="chip" id="c1" style="top: 205px"><b>&#10003;</b>drive the running app with pane-ade ctl</div>
+          <div class="chip" id="c2" style="top: 305px"><b>&#10003;</b>read its state, troubleshoot it</div>
+          <div class="chip" id="c3" style="top: 405px"><b>&#10003;</b>scaffold or replace a pane</div>
+          <div class="chip" id="c4" style="top: 505px"><b>&#10003;</b>install a pane from a marketplace</div>
+        </div>
+        <div id="cap3" class="caption">Teach your agent <b>/pane-ade</b></div>
       </div>
 
-      <div id="s4" class="scene clip" data-start="13.5" data-duration="5" data-track-index="0">
+      <div id="s4" class="scene clip" data-start="13" data-duration="5" data-track-index="0">
         <div id="cardL" class="card">
           <div class="head">
             <span id="tf_0" class="tfile">rose-pine-dawn.css</span>
@@ -489,17 +557,37 @@
         <div id="cap4" class="caption"><b>One CSS file.</b> One <span>theme.</span></div>
       </div>
 
-      <div id="s5" class="scene clip" data-start="18.5" data-duration="2.5" data-track-index="0">
+      <div id="s5" class="scene clip" data-start="18" data-duration="5" data-track-index="0">
+        <div id="upL" class="card" style="left: 60px; width: 700px">
+          <div class="head">terminal</div>
+          <div class="mono" id="u1" style="top: 70px"><i>$</i> pane-ade new todo</div>
+          <div class="mono" id="u2" style="top: 114px">created user-panes/todo</div>
+          <div class="mono" id="u3" style="top: 158px">  package.json  todo.css</div>
+          <div class="mono" id="u4" style="top: 196px">  src/shared/  <em>contract</em></div>
+          <div class="mono" id="u5" style="top: 234px">  src/server/  <em>process side</em></div>
+          <div class="mono" id="u6" style="top: 272px">  src/client/  <em>React pane</em></div>
+          <div class="mono" id="u7" style="top: 360px"><i>$</i> pane-ade new file-tree \</div>
+          <div class="mono" id="u8" style="top: 398px">    --slot explorer</div>
+          <div class="mono" id="u9" style="top: 454px"><em># replaces a built-in pane</em></div>
+        </div>
+        <div id="upR" class="card" style="left: 820px; width: 1040px">
+          <div class="head">todo · agent kanban · inbox</div>
+          <img id="urImg" src="assets/userpane.png" alt="Three user panes" />
+        </div>
+        <div id="cap5" class="caption">Build your own <b>pane</b></div>
+      </div>
+
+      <div id="s6" class="scene clip" data-start="23" data-duration="2.5" data-track-index="0">
         <img id="phone" src="assets/mobile.png" alt="Mobile view" />
         <div id="cap6">On any<br /><span>screen</span></div>
       </div>
 
-      <div id="s6" class="scene clip" data-start="21" data-duration="3" data-track-index="0">
+      <div id="s7" class="scene clip" data-start="25.5" data-duration="3" data-track-index="0">
         <div id="cmdwrap"><span id="cmd"><i>$</i> npx pane-ade@beta</span></div>
         <div id="repo">github.com/Wanbicoi/pane-ade</div>
       </div>
 
-      <div id="bar" class="clip" data-start="0" data-duration="24" data-track-index="1"></div>
+      <div id="bar" class="clip" data-start="0" data-duration="28.5" data-track-index="1"></div>
     </div>
     <script>
       window.__timelines = window.__timelines || {};
@@ -507,7 +595,7 @@
       const N = 6;
 
       // Progress bar
-      tl.fromTo("#bar", { scaleX: 0 }, { scaleX: 1, duration: 24, ease: "none" }, 0);
+      tl.fromTo("#bar", { scaleX: 0 }, { scaleX: 1, duration: 28.5, ease: "none" }, 0);
 
       // Scene 1 (0-2.5): snap-in title
       tl.fromTo("#logo", { scale: 0.5, rotation: -12 }, { scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2)" }, 0);
@@ -523,41 +611,61 @@
       tl.fromTo("#cap2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 4.7);
       tl.fromTo("#stage2", { scale: 1 }, { scale: 1.06, x: -50, y: -24, duration: 2.6, ease: "power1.inOut" }, 4.9);
 
-      // Scene 3 (7.5-13.5): zoom to the prompt, then to the table
-      tl.fromTo("#cap3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 7.7);
-      tl.to("#cap3", { opacity: 0, duration: 0.2 }, 8.9);
-      tl.to("#stage3", { scale: 1.9, x: 960 - 960 * 1.9, y: 540 - 140 * 1.9, duration: 1.0, ease: "power3.inOut" }, 9.0);
-      tl.to("#hi", { opacity: 1, duration: 0.3 }, 9.9);
-      tl.to("#hi", { opacity: 0, duration: 0.2 }, 10.9);
-      tl.set("#hi", { top: "21.68%", height: "9.79%" }, 11.0);
-      tl.to("#stage3", { scale: 2.2, x: 960 - 960 * 2.2, y: 540 - 286 * 2.2, duration: 1.0, ease: "power3.inOut" }, 10.9);
-      tl.to("#hi", { opacity: 1, duration: 0.3 }, 11.9);
-      tl.fromTo("#hi", { scale: 1 }, { scale: 1.03, duration: 0.45, yoyo: true, repeat: 2, ease: "sine.inOut" }, 11.9);
+      const reveal = (sel, at, dur, steps) =>
+        tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "steps(" + steps + ")" }, at);
+      const pop = (sel, at) =>
+        tl.fromTo(sel, { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, at);
 
-      // Scene 4 (13.5-18.5): one CSS file, many themes
-      tl.fromTo("#cardL", { x: -800 }, { x: 0, duration: 0.5, ease: "power3.out" }, 13.5);
-      tl.fromTo("#cardR", { x: 1000 }, { x: 0, duration: 0.5, ease: "power3.out" }, 13.5);
-      tl.fromTo("#cap4", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 14.0);
-      tl.fromTo("#code", { y: 0 }, { y: -2300, duration: 2.8, ease: "power2.out" }, 13.6);
+      // Scene 3 (7.5-13): the pane-ade skill
+      tl.fromTo("#skillL", { x: -900 }, { x: 0, duration: 0.5, ease: "power3.out" }, 7.5);
+      tl.fromTo("#skillR", { x: 1000 }, { x: 0, duration: 0.5, ease: "power3.out" }, 7.5);
+      tl.fromTo("#cap3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 7.9);
+      reveal("#k1", 8.1, 0.5, 17);
+      reveal("#k2", 8.6, 0.5, 19);
+      reveal("#k3", 9.1, 0.5, 20);
+      tl.fromTo("#k4", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 9.7);
+      reveal("#input", 9.8, 1.0, 38);
+      pop("#c1", 11.0);
+      pop("#c2", 11.4);
+      pop("#c3", 11.8);
+      pop("#c4", 12.2);
+
+      // Scene 4 (13-18): one CSS file, many themes
+      tl.fromTo("#cardL", { x: -800 }, { x: 0, duration: 0.5, ease: "power3.out" }, 13);
+      tl.fromTo("#cardR", { x: 1000 }, { x: 0, duration: 0.5, ease: "power3.out" }, 13);
+      tl.fromTo("#cap4", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 13.5);
+      tl.fromTo("#code", { y: 0 }, { y: -2300, duration: 2.8, ease: "power2.out" }, 13.1);
       const counter = { n: 1 };
-      tl.to(counter, { n: 7087, duration: 2.4, ease: "power2.out", onUpdate: () => { document.getElementById("count").textContent = Math.round(counter.n).toLocaleString("en-US") + " lines"; } }, 14.0);
+      tl.to(counter, { n: 7087, duration: 2.4, ease: "power2.out", onUpdate: () => { document.getElementById("count").textContent = Math.round(counter.n).toLocaleString("en-US") + " lines"; } }, 13.5);
       for (let i = 0; i < N; i++) {
-        const at = i === 0 ? 13.5 : 14.2 + (i - 1) * 0.4;
-        const next = 14.2 + i * 0.4;
+        const at = i === 0 ? 13 : 13.7 + (i - 1) * 0.4;
+        const next = 13.7 + i * 0.4;
         ["#t_", "#tl_", "#tf_"].forEach((p) => {
           tl.set(p + i, { opacity: 1 }, at);
           if (i < N - 1) tl.set(p + i, { opacity: 0 }, next);
         });
       }
-      tl.fromTo("#cfg", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "steps(30)" }, 16.5);
+      tl.fromTo("#cfg", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "steps(30)" }, 16);
 
-      // Scene 5 (18.5-21): phone
-      tl.fromTo("#phone", { y: 220, opacity: 0, rotation: 6 }, { y: 0, opacity: 1, rotation: 0, duration: 0.7, ease: "back.out(1.4)" }, 18.5);
-      tl.fromTo("#cap6", { x: 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 18.9);
+      // Scene 5 (18-23): your own pane
+      tl.fromTo("#upL", { x: -800 }, { x: 0, duration: 0.5, ease: "power3.out" }, 18);
+      tl.fromTo("#upR", { x: 1000 }, { x: 0, duration: 0.5, ease: "power3.out" }, 18);
+      tl.fromTo("#cap5", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 18.4);
+      reveal("#u1", 18.6, 0.6, 19);
+      tl.fromTo("#u2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 19.3);
+      ["#u3", "#u4", "#u5", "#u6"].forEach((s, i) => tl.fromTo(s, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3 }, 19.6 + i * 0.25));
+      tl.fromTo("#urImg", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 18.8);
+      reveal("#u7", 20.7, 0.6, 24);
+      reveal("#u8", 21.3, 0.4, 15);
+      tl.fromTo("#u9", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 21.8);
 
-      // Scene 6 (21-24): command types in, then hold
-      tl.fromTo("#cmd", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.0, ease: "steps(19)" }, 21.1);
-      tl.fromTo("#repo", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 22.0);
+      // Scene 6 (23-25.5): phone
+      tl.fromTo("#phone", { y: 220, opacity: 0, rotation: 6 }, { y: 0, opacity: 1, rotation: 0, duration: 0.7, ease: "back.out(1.4)" }, 23);
+      tl.fromTo("#cap6", { x: 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 23.4);
+
+      // Scene 7 (25.5-28.5): command types in, then hold
+      tl.fromTo("#cmd", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.0, ease: "steps(19)" }, 25.6);
+      tl.fromTo("#repo", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 26.5);
 
       window.__timelines.main = tl;
       tl.seek(0);

@@ -1,6 +1,6 @@
 # README demo video
 
-How the demo in `README.md` is made: [Hyperframes](https://hyperframes.heygen.com/) (HTML to deterministic MP4) composes captured screenshots with motion. The project is `docs/assets/demo/`, a 24 s, 1920x1080 film.
+How the demo in `README.md` is made: [Hyperframes](https://hyperframes.heygen.com/) (HTML to deterministic MP4) composes captured screenshots with motion. The project is `docs/assets/demo/`, a 28.5 s, 1920x1080 film.
 
 ## Render
 
@@ -19,14 +19,15 @@ The MP4 is not committed (gitignored); `docs/assets/demo.gif` (under 10 MB) is.
 
 ## Storyboard
 
-| Time        | Scene                                                                                                         | Caption                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| 0-2.5 s     | Logo snaps in, name, tagline                                                                                  | "Your agentic dev environment" |
-| 2.5-7.5 s   | Six panes fly in one by one, then a slow push-in                                                              | "Everything is a pane"         |
-| 7.5-13.5 s  | Agent chat: zoom to the prompt, then the table                                                                | "Ask your agent"               |
-| 13.5-18.5 s | Split screen: a CSS file scrolls (7,087 lines) while the app flashes six TUI themes, then the one config line | "One CSS file. One theme."     |
-| 18.5-21 s   | Phone slides up                                                                                               | "On any screen"                |
-| 21-24 s     | `$ npx pane-ade@beta` types in, repo URL                                                                      |                                |
+| Time        | Scene                                                                                                              | Caption                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| 0-2.5 s     | Logo snaps in, name, tagline                                                                                       | "Your agentic dev environment" |
+| 2.5-7.5 s   | Six panes fly in one by one, then a slow push-in                                                                   | "Everything is a pane"         |
+| 7.5-13 s    | `npx skills add Wanbicoi/pane-ade --skill pane-ade` types in; `/pane-ade` prompt and what the skill teaches        | "Teach your agent /pane-ade"   |
+| 13-18 s     | Split screen: a CSS file scrolls (7,087 lines) while the app flashes six TUI themes, then the one config line      | "One CSS file. One theme."     |
+| 18-23 s     | `pane-ade new todo` and its real scaffold tree, `--slot explorer`; todo, agent kanban and inbox panes on the right | "Build your own pane"          |
+| 23-25.5 s   | Phone slides up                                                                                                    | "On any screen"                |
+| 25.5-28.5 s | `$ npx pane-ade@beta` types in, repo URL                                                                           |                                |
 
 Look: flat cream paper with a one-cell grid, JetBrains Mono, square cards with hard offset shadows, rose and pine accents from rose-pine-dawn. A rose progress bar runs along the bottom. The pane reveals clip `layout.png` into six regions (`#p_ws`, `#p_ag`, `#p_ed`, `#p_ch`, `#p_tm`, `#p_ex`); redo those regions if the layout changes. Theme shots are `docs/assets/demo/assets/themes/*.png`, taken with `bun run shots:themes --all` with the terminal pane closed (xterm keeps its own colours).
 
