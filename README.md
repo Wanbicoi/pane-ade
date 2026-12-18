@@ -53,12 +53,26 @@
 | `media` | Images and other media |
 | `navigator` | Back/forward history across panes |
 
-## Quick start
+## Try it in one command
 
-Target install, once `0.1.0-beta.1` is published:
+No install. Pick your runner; it prints a URL to open.
 
 ```sh
-npm install -g pane-ade@beta
+npx pane-ade@beta
+```
+
+```sh
+bunx pane-ade@beta
+```
+
+```sh
+pnpm dlx pane-ade@beta
+```
+
+## Install
+
+```sh
+npm install -g pane-ade@beta   # or: bun add -g pane-ade@beta
 pane-ade
 ```
 
@@ -67,10 +81,24 @@ From source (needs git and Bun 1.4.4):
 ```sh
 git clone https://github.com/Wanbicoi/pane-ade.git && cd pane-ade
 bun install && bun run build
-bun run pane-ade   # prints the URL to open
+bun run pane-ade
 ```
 
-Release binaries for Linux, macOS and Windows come from the GitHub releases page once a tag is pushed. Full steps, the background service and uninstall: [docs/install.md](./docs/install.md).
+Release binaries for Linux, macOS and Windows are on the GitHub releases page. Background service, setup and uninstall: [docs/install.md](./docs/install.md).
+
+## Let your agent drive it
+
+pane-ade ships a `pane-ade` agent skill: your coding agent can open panes, read state, scaffold a user pane and troubleshoot the app through `pane-ade ctl`.
+
+```sh
+npx skills add Wanbicoi/pane-ade --skill pane-ade
+```
+
+Or try it once without installing: this prints a ready-to-paste prompt that loads the skill.
+
+```sh
+npx skills use Wanbicoi/pane-ade@pane-ade
+```
 
 ## Make it yours
 
