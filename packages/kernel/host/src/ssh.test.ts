@@ -230,9 +230,9 @@ describe.skipIf(process.platform === "win32")("connecting over ssh", () => {
     await mkdir(empty);
     process.env.PANE_ADE_HOST_DIR = empty;
     try {
-      await expect(connectSsh("troy", config(), { ssh: fakeSsh })).rejects.toThrow(
-        /no helper build.*bun run build:host/,
-      );
+      await expect(
+        connectSsh("troy", config(), { ssh: fakeSsh, releaseBuild: async () => null }),
+      ).rejects.toThrow(/no helper build.*bun run build:host/);
     } finally {
       delete process.env.PANE_ADE_HOST_DIR;
     }

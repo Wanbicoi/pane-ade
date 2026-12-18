@@ -89,6 +89,7 @@ darwin-arm64 and windows-x64 from any one of them.
   served (`native-windows.md (./docs/plans/native-windows.md:1)`, "A Windows machine as an SSH host"), so windows-x64 is in the default list. `scripts/test/helper-targets.ts (./scripts/test/helper-targets.ts:1)`
   repeats it: it builds the three, checks each header and runs the one for this machine. The helper never carries or downloads `claude` or
   `codex`: a host's chats run its own, and `host-contents.test.ts (./scripts/build/host-contents.test.ts:1)` fails if the bundle takes in a package for either, or any native file other than the one ripgrep of its platform.
+- **Helper download.** A server with no `dist/host` (a compiled one) fetches `helper-id` and `HELPER-SHA256SUMS` from the GitHub release of its own version, then a platform's helper when a host needs one, into `~/.local/state/pane-ade/host/<version>/` (0700), with a size cap, a timeout and a digest check before every use; offline it keeps the last run's id. `release.yml (./.github/workflows/release.yml:1)` builds the five helpers and attaches them with the sums. Not run against a real release yet.
 - **Not run:** macOS (the launchd job is only rendered and unit-tested) and ARM builds, an upgrade over an older binary's
   extracted ripgrep when the sizes match.
 

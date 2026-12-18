@@ -38,6 +38,11 @@ jobs:
       - name: Checksums for the install script
         working-directory: dist/bin
         run: sha256sum pane-ade-* > SHA256SUMS && cat SHA256SUMS
+      - name: Build the SSH helper of every platform (a server with no local build downloads these)
+        run: bun scripts/build/host.ts
+      - name: Checksums for the helper download (the build id is listed so it cannot differ from the helpers)
+        working-directory: dist/host
+        run: sha256sum pane-ade-host-* helper-id > HELPER-SHA256SUMS && cat HELPER-SHA256SUMS
       - name: Lay out the npm packages (launcher and one package per platform)
         run: bun scripts/release/npm-packages.ts
       - name: Publish the npm packages with Trusted Publishing (OIDC, no token)
@@ -78,4 +83,5 @@ jobs:
             $prerelease \
             dist/bin/pane-ade-linux-x64 dist/bin/pane-ade-linux-arm64 \
             dist/bin/pane-ade-darwin-x64 dist/bin/pane-ade-darwin-arm64 \
-            dist/bin/pane-ade-windows-x64.exe dist/bin/SHA256SUMS
+            dist/bin/pane-ade-windows-x64.exe dist/bin/SHA256SUMS \
+            dist/host/pane-ade-host-* dist/host/helper-id dist/host/HELPER-SHA256SUMS

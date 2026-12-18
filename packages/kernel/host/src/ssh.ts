@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { HOST_CACHE_DIR, isWindowsPath, type SshHostConfig } from "@pane-ade/core";
 import { connectHelper, type HelperConnection } from "./connect.ts";
+import { fetchHelperBuild, helperFileName } from "./helper-download.ts";
 import {
   CONNECT_TIMEOUT_S,
   PROBE_TIMEOUT_MS,
@@ -44,6 +45,8 @@ export interface SshOptions {
   sftp?: string;
   /** The helper build to send and expect; the one `bun run build:host` wrote by default. */
   build?: HelperBuild;
+  /** Where a build comes from when this machine has none of its own; the helpers of this version's release by default. */
+  releaseBuild?: () => Promise<HelperBuild | null>;
   helloTimeoutMs?: number;
   /** What is already known of each host's kind, by what reaches it; this process's own record by default. */
   kinds?: Map<string, HostKind>;
@@ -53,8 +56,8 @@ export interface SshOptions {
 export interface HelperBuild {
   /** The id of the build: what a helper of it says in its hello and is named by. */
   id: string;
-  /** The local file that holds the helper for a platform, or null when there is none. */
-  artifactFor(platform: string): string | null;
+  /** The local file that holds the helper for a platform, or null when there is none; a release's is downloaded first. */
+  artifactFor(platform: string): string | null | Promise<string | null>;
 }
 
 function shellQuote(value: string): string {
@@ -148,11 +151,6 @@ function lastLine(text: string): string {
   return powershellReason(text).trim().split("\n").at(-1)?.trim() ?? "";
 }
 
-/** The file `bun run build:host` writes for a platform. */
-function helperFileName(platform: string): string {
-  return `pane-ade-host-${platform}${platform.startsWith("windows-") ? ".exe" : ""}`;
-}
-
 // @unit host.read-helper-build Read which helper build this server sends and expects
 // `bun run build:host` writes the build's id next to the helpers it builds; that file is
 // the one source of the id, so the helpers and this server cannot disagree about it. A
@@ -189,12 +187,12 @@ function reachFailure(login: Login, run: SshRun): Error {
 }
 
 function noHelperToSend(id: string, platform: string): string {
-  return `host ${id} is ${platform} and there is no helper for it to send: build it with \`bun run build:host\` (\`bun scripts/build/host.ts ${platform}\` for one platform), or set helperPath to a helper installed on the host`;
+  return `host ${id} is ${platform} and there is no helper for it to send: this release has none to download, so build it with \`bun run build:host\` (\`bun scripts/build/host.ts ${platform}\` for one platform), or set helperPath to a helper installed on the host`;
 }
 
 /** The local file to send for the host's platform, or the reason there is none. */
 async function helperToSend(login: Login, platform: string): Promise<string> {
-  const artifact = login.build.artifactFor(platform);
+  const artifact = await login.build.artifactFor(platform);
   if (!artifact || !(await Bun.file(artifact).exists())) {
     throw new Error(noHelperToSend(login.id, platform));
   }
@@ -363,7 +361,11 @@ export async function connectSsh(
   options: SshOptions = {},
   run: SshRunner = runSsh,
 ): Promise<HelperConnection> {
-  const build = options.build ?? (await readHelperBuild());
+  // @call host.fetch-helper-build Fetch this release's helper build when this machine has none
+  const build =
+    options.build ??
+    (await readHelperBuild()) ??
+    (await (options.releaseBuild ?? fetchHelperBuild)());
   if (!build) {
     throw new Error(
       `there is no helper build to send to host ${id} or to check its helper against: build it with \`bun run build:host\``,
