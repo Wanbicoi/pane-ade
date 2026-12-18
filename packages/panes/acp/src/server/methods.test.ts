@@ -56,6 +56,7 @@ function setup(options: SetupOptions = {}) {
     restart: started,
     load: started,
     listSessions: unused,
+    fork: unused,
     snapshot: async () => ({
       status: { state: "ready", resumed: false, sessionId: options.session },
       entries: [],

@@ -4,6 +4,7 @@ import {
   acpCommandSchema,
   acpConfigOptionSchema,
   acpEntrySchema,
+  acpForkedSessionSchema,
   acpImageSchema,
   acpModesSchema,
   acpOpenOptionsSchema,
@@ -26,8 +27,10 @@ const none = z.null();
  */
 export const ACP_CONTRACT = defineContract({
   id: "acp",
-  version: { major: 4, minor: 4 },
+  version: { major: 4, minor: 5 },
   methods: {
+    /** Fork the chat's session into a copy the caller opens in a new chat; refused when the agent cannot fork. */
+    fork: { params: pane, result: acpForkedSessionSchema },
     /** The agent's earlier sessions in every directory, newest first; empty when it cannot list. */
     listSessions: { params: pane, result: z.array(acpSessionInfoSchema) },
     open: { params: z.tuple([z.string(), acpOpenOptionsSchema]), result: acpSnapshotSchema },

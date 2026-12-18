@@ -105,6 +105,11 @@ export function createAcpService(deps: AcpServiceDeps): AcpService {
       }
       return snapshot;
     },
+    // @unit acp.service-fork Fork the pane's session into a new one, which the caller opens in a new chat
+    async fork(paneId) {
+      // @call acp.session-fork Fork the session the pane runs
+      return need(paneId).fork();
+    },
     async listSessions(paneId) {
       // @call acp.session-list List the agent's earlier sessions
       return need(paneId).listSessions();

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { TransformStream } from "node:stream/web";
 import { pathToFileURL } from "node:url";
 import { type AgentApp, agent, methods, type SessionConfigOption } from "@agentclientprotocol/sdk";
+import { AGENT_METHODS as UNSTABLE_AGENT_METHODS } from "@agentclientprotocol/sdk/unstable";
 import type { Host } from "@pane-ade/sdk";
 import {
   localEndpoint,
@@ -12,6 +13,7 @@ import {
   runConformance,
   serializingEndpoint,
 } from "@pane-ade/sdk/server";
+import { z } from "zod";
 import { createLocalHost } from "../../../../kernel/host/src/index.ts";
 import { acpConformance } from "../conformance/index.ts";
 import {
@@ -38,6 +40,9 @@ async function scratch(): Promise<string> {
   return dir;
 }
 
+/** The part of a `session/fork` request the fake reads: an unstable method, so the stable builder takes its parser. */
+const forkRequest = z.object({ sessionId: z.string() });
+
 interface FakeOptions {
   loadSession?: boolean;
   images?: boolean;
@@ -53,6 +58,9 @@ interface FakeOptions {
   configOptions?: SessionConfigOption[];
   onSetConfigOption?: (configId: string, value: string | boolean) => void;
   sessions?: { sessionId: string; cwd: string; title?: string; updatedAt?: string }[];
+  /** Advertise `session/fork`, and record the session each fork copies. */
+  forks?: boolean;
+  onFork?: (sessionId: string) => void;
   onList?: (cwd: string | null | undefined) => void;
   /** A title the agent replays when it loads the session. */
   replayTitle?: string;
@@ -76,11 +84,26 @@ function fakeAgent(options: FakeOptions = {}): AgentConnector {
             agentCapabilities: {
               loadSession: options.loadSession ?? true,
               ...(options.images ? { promptCapabilities: { image: true } } : {}),
-              ...(options.sessions ? { sessionCapabilities: { list: {} } } : {}),
+              ...(options.sessions || options.forks
+                ? {
+                    sessionCapabilities: {
+                      ...(options.sessions ? { list: {} } : {}),
+                      ...(options.forks ? { fork: {} } : {}),
+                    },
+                  }
+                : {}),
             },
             agentInfo: { name: "fake", version: "1" },
           };
         })
+        .onRequest(
+          UNSTABLE_AGENT_METHODS.session_fork,
+          { parse: (params) => forkRequest.parse(params) },
+          ({ params }) => {
+            options.onFork?.(params.sessionId);
+            return { sessionId: `${params.sessionId}-fork` };
+          },
+        )
         .onRequest(methods.agent.session.list, ({ params }) => {
           options.onList?.(params.cwd);
           return {
@@ -1137,6 +1160,31 @@ describe("acp service", () => {
     const snapshot = await second.open("p1", first.options);
     expect(snapshot.status.title).toBe("Renamed by the agent");
     expect(await first.store.get("p1")).toMatchObject({ title: "Renamed by the agent" });
+  });
+
+  test("fork copies the chat's session and returns the copy", async () => {
+    const forked: string[] = [];
+    const h = await harness(fakeAgent({ forks: true, onFork: (id) => forked.push(id) }));
+    await h.service.open("p1", h.options);
+    await h.service.prompt("p1", "hi", [], []);
+    for (let i = 0; i < 200 && (await h.service.snapshot("p1"))?.status.state !== "ready"; i++) {
+      await new Promise((done) => setTimeout(done, 5));
+    }
+    const copy = await h.service.fork("p1");
+    expect(copy).toEqual({ sessionId: "s1-fork", cwd: h.options.cwd });
+    expect(forked).toEqual(["s1"]);
+  });
+
+  test("fork refuses an empty chat, which has no session on disk yet", async () => {
+    const h = await harness(fakeAgent({ forks: true }));
+    await h.service.open("p1", h.options);
+    await expect(h.service.fork("p1")).rejects.toThrow("no messages");
+  });
+
+  test("an agent without fork refuses a fork", async () => {
+    const h = await harness(fakeAgent());
+    await h.service.open("p1", h.options);
+    await expect(h.service.fork("p1")).rejects.toThrow("cannot fork");
   });
 
   test("an agent without loadSession starts a new session", async () => {

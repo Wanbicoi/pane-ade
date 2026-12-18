@@ -5,7 +5,12 @@ import {
   resolveWirePath,
   type WorkspaceLookup,
 } from "@pane-ade/sdk";
-import type { AcpOpenOptions, AcpService, AcpSnapshot } from "../shared/contract/index.ts";
+import type {
+  AcpForkedSession,
+  AcpOpenOptions,
+  AcpService,
+  AcpSnapshot,
+} from "../shared/contract/index.ts";
 import { type AcpPaneConfig, acpPaneConfigSchema } from "../shared/pane.ts";
 import type { AcpLoadParams } from "../shared/params.ts";
 
@@ -30,6 +35,7 @@ interface AcpMethods {
   open(workspaceId: string, paneId: string): Promise<AcpSnapshot>;
   restart(workspaceId: string, paneId: string): Promise<AcpSnapshot>;
   load(workspaceId: string, paneId: string, picked: AcpLoadParams): Promise<AcpSnapshot>;
+  fork(workspaceId: string, paneId: string): Promise<AcpForkedSession>;
   dumpSnapshot(workspaceId: string, paneId: string): Promise<string>;
   setMode(paneId: string, modeId: string): Promise<void>;
   setConfigOption(paneId: string, configId: string, value: string | boolean): Promise<void>;
@@ -182,6 +188,11 @@ export function createAcpMethods(deps: AcpMethodDeps): AcpMethods {
       await app.updatePane(paneId, { config });
       await remember(paneId);
       return started;
+    },
+    // @unit acp.method-fork Fork the pane's session; the client opens the copy in a new chat
+    async fork(_workspaceId, paneId) {
+      // @call acp.service-fork Fork the session the pane runs
+      return acp.fork(paneId);
     },
     // @unit acp.method-restart Start the pane's agent session over
     async restart(workspaceId, paneId) {

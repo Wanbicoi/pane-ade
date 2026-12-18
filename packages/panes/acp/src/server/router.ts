@@ -1,6 +1,7 @@
 import { t } from "@pane-ade/sdk/server";
 import { z } from "zod";
 import {
+  acpForkedSessionSchema,
   acpImageSchema,
   acpSessionInfoSchema,
   acpSnapshotSchema,
@@ -38,6 +39,15 @@ function buildAcpRouter(deps: AcpMethodDeps) {
       .input(acpOpenParams)
       .output(acpSnapshotSchema)
       .mutation(({ input }) => methods.open(input.workspaceId, input.paneId)),
+    // @call acp.method-fork Serve a session fork
+    fork: t.procedure
+      .meta({
+        description:
+          "Forks the pane's session into a copy and returns the copy's id and directory; the caller opens it in a new chat. Refused when the agent cannot fork or the chat is mid-turn.",
+      })
+      .input(acpOpenParams)
+      .output(acpForkedSessionSchema)
+      .mutation(({ input }) => methods.fork(input.workspaceId, input.paneId)),
     // @call acp.method-restart Serve a session restart
     restart: t.procedure
       .meta({

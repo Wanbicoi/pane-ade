@@ -10,6 +10,7 @@ export {
   type AcpConfigOption,
   type AcpConfigValue,
   type AcpEntry,
+  type AcpForkedSession,
   type AcpImage,
   type AcpModes,
   type AcpOpenOptions,

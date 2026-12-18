@@ -11,6 +11,7 @@ import {
   type SessionConfigOption,
   type SubagentUpdate,
 } from "@agentclientprotocol/sdk";
+import { AGENT_METHODS as UNSTABLE_AGENT_METHODS } from "@agentclientprotocol/sdk/unstable";
 import {
   errorMessage,
   type Host,
@@ -19,12 +20,14 @@ import {
   PaneAdeError,
 } from "@pane-ade/sdk";
 import { basename, extname } from "pathe";
+import { z } from "zod";
 import type {
   AcpAnswerValue,
   AcpCommand,
   AcpConfigOption,
   AcpConfigValue,
   AcpEntry,
+  AcpForkedSession,
   AcpImage,
   AcpModes,
   AcpOpenOptions,
@@ -115,6 +118,14 @@ interface PendingQuestion {
 }
 
 export type SessionStart = { kind: "stored" } | { kind: "new" };
+
+const forkedId = z.object({ sessionId: z.string() });
+
+/** The stable schema leaves out `sessionCapabilities.fork`, an unstable field an agent may still send. */
+function canFork(capabilities: { sessionCapabilities?: object } | undefined): boolean {
+  const sessions = capabilities?.sessionCapabilities;
+  return sessions !== undefined && "fork" in sessions && sessions.fork != null;
+}
 
 // @unit acp.session One agent session for one pane: the ACP client, its transcript and its requests
 // The session is the client side of ACP. The agent asks it to show a
@@ -390,6 +401,7 @@ export class AcpSession {
         resumed,
         canList: init.agentCapabilities?.sessionCapabilities?.list != null,
         canImage: init.agentCapabilities?.promptCapabilities?.image === true,
+        canFork: canFork(init.agentCapabilities),
         ...(agent === undefined || agent === "" ? {} : { agent }),
       });
     } catch (error) {
@@ -913,6 +925,29 @@ export class AcpSession {
       );
       return undefined;
     }
+  }
+
+  // @unit acp.session-fork Fork the session into a new one the pane does not run
+  async fork(): Promise<AcpForkedSession> {
+    const connection = this.connection;
+    const sessionId = this.sessionId;
+    if (!connection || sessionId === undefined || this.status.canFork !== true) {
+      throw new PaneAdeError("this agent cannot fork its session");
+    }
+    if (this.status.state !== "ready") {
+      throw new PaneAdeError("the chat must be idle to fork its session");
+    }
+    // An agent writes a session to disk only once it has a message, so an empty chat has none to copy.
+    if (this.transcript.list().length === 0) {
+      throw new PaneAdeError("the chat has no messages to fork");
+    }
+    // Ask the agent for a copy of the session's history.
+    const forked = await connection.agent.request(UNSTABLE_AGENT_METHODS.session_fork, {
+      sessionId,
+      cwd: this.options.cwd,
+      mcpServers: [],
+    });
+    return { sessionId: forkedId.parse(forked).sessionId, cwd: this.options.cwd };
   }
 
   // @unit acp.session-list List the agent's earlier sessions, whatever directory they ran in

@@ -2,6 +2,7 @@ import type {
   AcpCommand,
   AcpConfigOption,
   AcpEntry,
+  AcpForkedSession,
   AcpImage,
   AcpModes,
   AcpOpenOptions,
@@ -28,6 +29,7 @@ export interface AcpService {
    * messages, and when the agent cannot load the session.
    */
   load(paneId: string, options: AcpOpenOptions): Promise<AcpSnapshot>;
+  fork(paneId: string): Promise<AcpForkedSession>;
   /** The agent's earlier sessions in every directory, newest first; empty when it cannot list. */
   listSessions(paneId: string): Promise<AcpSessionInfo[]>;
   snapshot(paneId: string): Promise<AcpSnapshot | null>;

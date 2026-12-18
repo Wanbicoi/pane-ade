@@ -52,6 +52,8 @@ export const acpStatusSchema = z.object({
   canList: z.boolean().optional(),
   /** True when the agent takes images in a prompt (`promptCapabilities.image`). */
   canImage: z.boolean().optional(),
+  /** True when the agent can fork a session into a new one (`session/fork`). */
+  canFork: z.boolean().optional(),
   agent: z.string().optional(),
   /** The session's name, from the agent's `session_info_update`; none until it sends one. */
   title: z.string().optional(),
@@ -285,6 +287,11 @@ export const acpSessionInfoSchema = z.object({
 });
 
 export type AcpSessionInfo = z.infer<typeof acpSessionInfoSchema>;
+
+/** The session a fork made: a copy of the chat's history, in the directory the chat ran in. */
+export const acpForkedSessionSchema = z.object({ sessionId: z.string(), cwd: z.string() });
+
+export type AcpForkedSession = z.infer<typeof acpForkedSessionSchema>;
 
 /**
  * A subagent session the agent runs for a chat: a child the agent announced with `subagent_update`.
