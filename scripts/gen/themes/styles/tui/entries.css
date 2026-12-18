@@ -18,6 +18,12 @@
   outline: none;
 }
 
+/* The tick of a checked item is accent-coloured, so it would vanish on the accent highlight:
+ * it takes the item's inverted text colour while the row is highlighted. */
+[data-pane-ade-slot="menu-item"][data-highlighted] > [data-pane-ade-slot="menu-item-indicator"] {
+  color: inherit;
+}
+
 [data-pane-ade-slot="menu-item"][data-disabled] {
   opacity: 0.4;
 }
