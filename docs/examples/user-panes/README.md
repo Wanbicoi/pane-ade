@@ -11,6 +11,7 @@ user pane loads.
 | `agent-kanban` | A board of the agents the `agents` pane lists, plus items the user adds by hand. The user drags cards between columns; an agent's state never moves a card. An ended agent card reopens its pane. |
 | `tasks`        | The tasks pane: lists what the workspace can run (`tasks.sources`, npm scripts, make, cargo) and runs each task in a terminal pane. It was the built-in tasks pane, moved out.                    |
 | `jira`         | A Jira Cloud viewer with two panes: a list (raw JQL and searchable saved queries) and a detail per issue (see its README).                                                                        |
+| `inbox`        | Markdown entries with tags in a SQLite table and a read-only tags report: two pane types in one package, a formatting toolbar, search, archive and an undoable delete.                            |
 | `scheduled`    | A read-only cron-job and run-history viewer; agents manage jobs through ctl (see its README).                                                                                                     |
 
 ## todo
@@ -44,6 +45,27 @@ agents and workspaces rows. The pane's own hooks are `data-pane-ade-slot` values
 todo.css (./docs/examples/user-panes/todo/todo.css) styles them with the theme's tokens (`--pane-ade-space`,
 `--pane-ade-color-fg-muted`, `--pane-ade-color-hover`, …), each with a fallback, so it suits any
 theme, light or dark.
+
+## inbox
+
+```sh
+cp -r docs/examples/user-panes/inbox ~/.config/pane-ade/user-panes/
+```
+
+Restart pane-ade, then run "New inbox pane" (the entries) or "New inbox tags report" from the command
+palette; "Inbox: capture an entry" opens the inbox with the cursor in the composer.
+
+- **database** (`src/server/index.ts`): three tables in the pane's own SQLite file, made by migrations:
+  `entry` (markdown `body`, `created_at` newest first, `archived_at`), `tag` (unique ignoring case) and
+  `entry_tag` (the many-to-many link). A tag with no link rows is an empty tag.
+- **server**: `listEntries`, `createEntry`, `updateEntry`, `archiveEntry`, `removeEntry` (returns the entry, so
+  `restoreEntry` can undo it), `listTags`, `createTag` (finds an existing name instead of duplicating it)
+  and the read-only `tagReport`. Every write publishes `inbox.changed`.
+- **client** (`src/client`): two views, `inbox` (search, tag filter, archived toggle, entries, a composer at the
+  bottom) and `inbox-tags` (a count per tag; a click expands its entries, which can be edited there). The editor
+  is a `Textarea` with a toolbar and shortcuts (`markdown-format.ts` holds the pure text edits, with tests); the tag
+  picker is the filter menu with a "Create" row (`TagPicker.tsx`).
+- **tests**: `src/server/index.test.ts` runs the real methods on a real SQLite file.
 
 ## tasks
 

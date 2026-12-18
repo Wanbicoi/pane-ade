@@ -1,0 +1,163 @@
+[data-pane-ade-slot="inbox-pane"],
+[data-pane-ade-slot="inbox-report"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+  padding: calc(var(--pane-ade-space, 4px) * 2);
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* The entries scroll in their own area; the composer below never overlaps them. */
+[data-pane-ade-slot="inbox-pane"] {
+  overflow: hidden;
+}
+[data-pane-ade-slot="inbox-pane"] > [data-pane-ade-slot="inbox-entries"] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+[data-pane-ade-slot="inbox-composer"] {
+  flex-shrink: 0;
+  border-top: 1px solid
+    var(--pane-ade-color-border, color-mix(in srgb, currentColor 20%, transparent));
+  padding-top: calc(var(--pane-ade-space, 4px) * 2);
+}
+[data-pane-ade-slot="inbox-editor"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pane-ade-space, 4px);
+  flex: 1;
+}
+[data-pane-ade-slot="inbox-editor-bar"] {
+  display: flex;
+  align-items: center;
+  gap: var(--pane-ade-space, 4px);
+}
+[data-pane-ade-slot="inbox-editor"] > [data-pane-ade-slot="input"] {
+  box-sizing: border-box;
+  width: 100%;
+}
+[data-pane-ade-slot="inbox-tag-picker"],
+[data-pane-ade-slot="inbox-tag-chips"],
+[data-pane-ade-slot="inbox-entry-head"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pane-ade-space, 4px);
+}
+[data-pane-ade-slot="inbox-editor-bar"] > [data-pane-ade-slot="inbox-tag-picker"] {
+  flex: 1;
+}
+[data-pane-ade-slot="inbox-entry-head"] time {
+  flex: 1;
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+[data-pane-ade-slot="inbox-pane"] [data-inbox="entry"],
+[data-pane-ade-slot="inbox-report"] [data-inbox="entry"] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: var(--pane-ade-space, 4px);
+  padding: calc(var(--pane-ade-space, 4px) * 2) 0;
+  border-bottom: 1px solid
+    var(--pane-ade-color-border, color-mix(in srgb, currentColor 15%, transparent));
+}
+/* The shared markdown centres itself in a wide pane; an entry fills its row. */
+[data-inbox="entry"] [data-pane-ade-slot="markdown-body"] {
+  margin: 0;
+  max-width: none;
+  width: 100%;
+}
+[data-pane-ade-slot="inbox-report-head"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--pane-ade-space, 4px) * 2);
+  width: 100%;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: var(--pane-ade-space, 4px);
+}
+[data-pane-ade-slot="inbox-report-count"] {
+  margin-left: auto;
+}
+[data-pane-ade-slot="inbox-report-last"] {
+  text-align: right;
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+[data-pane-ade-slot="inbox-report-row"][data-open="true"] > [data-pane-ade-slot="list"] {
+  padding-left: calc(var(--pane-ade-space, 4px) * 4);
+}
+[data-pane-ade-slot="inbox-empty"],
+[data-pane-ade-slot="inbox-summary"] {
+  margin: 0;
+  color: var(--pane-ade-color-fg-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+
+/* The tag chip: its name and the remove button share one baseline. */
+[data-pane-ade-slot="inbox-tag-picker"] [data-pane-ade-slot="badge"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pane-ade-space, 4px);
+}
+[data-inbox="chip-remove"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: 1.2em;
+  height: 1.2em;
+  padding: 0;
+  line-height: 1;
+}
+
+/* Formatting toolbar above the textarea. */
+[data-pane-ade-slot="inbox-toolbar"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+[data-inbox="format"] {
+  min-width: 2em;
+  padding-inline: var(--pane-ade-space, 4px);
+}
+[data-inbox="preview"] {
+  margin-left: auto;
+}
+[data-pane-ade-slot="inbox-preview"] {
+  min-height: 4.5em;
+  padding: calc(var(--pane-ade-space, 4px) * 2);
+  border: 1px dashed var(--pane-ade-color-border, color-mix(in srgb, currentColor 30%, transparent));
+}
+
+/* Markdown brings its own block margins; an entry keeps its spacing to the row's gap. */
+[data-inbox="entry"] [data-pane-ade-slot="markdown-body"] > :first-child {
+  margin-top: 0;
+}
+[data-inbox="entry"] [data-pane-ade-slot="markdown-body"] > :last-child {
+  margin-bottom: 0;
+}
+
+/* Search, tag filter and the archived toggle above the list. */
+[data-pane-ade-slot="inbox-filter"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pane-ade-space, 4px);
+}
+[data-pane-ade-slot="inbox-filter"] > [data-pane-ade-slot="input"] {
+  flex: 1;
+  min-width: 8em;
+}
+/* An archived entry reads as done. */
+[data-inbox="entry"][data-archived="true"] [data-pane-ade-slot="markdown-body"] {
+  opacity: 0.6;
+}

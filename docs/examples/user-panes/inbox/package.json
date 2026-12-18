@@ -1,0 +1,16 @@
+{
+  "name": "pane-ade-pane-inbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "pane-ade": {
+    "id": "inbox",
+    "contract": "1.1",
+    "css": "./inbox.css"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/react": "^19.2.0",
+    "react": "^19.2.0"
+  }
+}
