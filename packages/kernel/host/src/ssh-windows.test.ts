@@ -153,7 +153,7 @@ describe("connecting to a Windows host", () => {
     const { calls, run } = recorder(missing);
     await expect(
       connectSsh("win", config, { ...NEVER_HELLO, build, kinds: new Map() }, run),
-    ).rejects.toThrow("did not start a helper");
+    ).rejects.toThrow("could not reach host win");
 
     expect(calls.map((call) => call.program)).toEqual([TRUE, "sftp", TRUE]);
     const sftp = calls[1];
@@ -220,7 +220,7 @@ describe("connecting to a Windows host", () => {
         { ...NEVER_HELLO, build: { id: BUILD, artifactFor: () => null }, kinds: new Map() },
         run,
       ),
-    ).rejects.toThrow("did not start a helper");
+    ).rejects.toThrow("could not reach host win");
     expect(calls.map((call) => call.program)).toEqual([TRUE]);
   });
 

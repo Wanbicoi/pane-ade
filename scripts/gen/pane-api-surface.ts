@@ -5,7 +5,7 @@
  * on a type, in any file, shows as a change to that declaration. A type from an installed library
  * is named, not read.
  */
-import { basename, dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "pathe";
 import ts from "typescript";
 import { z } from "zod";
 import { declarationKey, type Surface, surfaceKey } from "./pane-api-diff.ts";

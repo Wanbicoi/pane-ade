@@ -333,7 +333,7 @@ export function readRawConfig({
     throw new PaneAdeError(`config file not found: ${explicit}`);
   }
 
-  const homeConfigDir = join(homedir(), ".config", "pane-ade");
+  const homeConfigDir = join(homedir(), ".config/pane-ade");
   const candidates = [
     explicit,
     env.PANE_ADE_CONFIG ? resolveInput(env.PANE_ADE_CONFIG) : undefined,

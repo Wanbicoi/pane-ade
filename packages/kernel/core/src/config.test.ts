@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
+import { join } from "pathe";
 import type { CommandRegistry } from "./commands.ts";
 import {
   type ConfigSection,
@@ -71,7 +71,7 @@ describe("config resolution", () => {
 
   test("the config folder is the home one, never the working directory", () => {
     // Holds with or without a config file there: with none, the folder is still the home one.
-    expect(readRawConfig({ cwd: dir, env: {} }).dir).toBe(join(homedir(), ".config", "pane-ade"));
+    expect(readRawConfig({ cwd: dir, env: {} }).dir).toBe(join(homedir(), ".config/pane-ade"));
   });
 
   test("the first existing file wins even when it is empty", () => {
