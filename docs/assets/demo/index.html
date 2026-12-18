@@ -152,6 +152,7 @@
       </div>
 
       <div id="s5" class="scene clip" data-start="21" data-duration="4" data-track-index="0">
+        <img id="img5a" class="shot" src="assets/agent.png" alt="Light theme" />
         <img id="img5" class="shot" src="assets/themes.png" alt="Dark theme" />
         <div id="cap5" class="caption">Make it <span>yours</span></div>
       </div>
@@ -206,7 +207,8 @@
       fadeOut("#s4", 20.6);
 
       // Scene 5: theme (21-25)
-      tl.fromTo("#img5", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 21);
+      tl.fromTo("#img5a", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 21);
+      tl.fromTo("#img5", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 22.4);
       fadeIn("#cap5", 21.4);
       fadeOut("#s5", 24.6);
 

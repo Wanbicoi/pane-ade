@@ -25,7 +25,7 @@ The MP4 is not committed (gitignored); `docs/assets/demo.gif` (under 10 MB) is.
 | 4-9 s    | Workspace of panes            | "Everything is a pane"        |
 | 9-16 s   | Agent chat with a table reply | "Agents beside your code"     |
 | 16-21 s  | Zoom into the layout          | "Arrange freely"              |
-| 21-25 s  | Dark theme                    | "Make it yours"               |
+| 21-25 s  | Light to dark theme           | "Make it yours"               |
 | 25-28 s  | Phone view                    | "On any screen"               |
 | 28-32 s  | Install command, repo URL     |                               |
 
