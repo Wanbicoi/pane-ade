@@ -19,8 +19,6 @@
   <img src="docs/assets/demo.gif" alt="pane-ade demo" width="800">
 </p>
 
-> **Status: beta.** Not on npm yet. See [Quick start](#quick-start).
-
 ## Why pane-ade
 
 - **Agents next to your work.** Chat with Claude or Codex (or any [ACP](https://agentclientprotocol.com) agent) beside your terminal, editor and diffs, not in a separate app.
@@ -92,31 +90,6 @@ cp -r docs/examples/user-panes/todo ~/.config/pane-ade/user-panes/
 | [`minimal`, `tui`](./docs/examples/themes) | Themes |
 
 Guides: [loader](./docs/loader.md), [marketplace](./docs/marketplace.md).
-
-## How it works
-
-A small kernel owns mechanisms and contracts. Every capability is a **pane package** with a `shared`, `server` and `client` port, wired at one composition root.
-
-<!-- TODO: replace with a rendered diagram -->
-
-```text
-browser client ──wire protocol──▶ server ──▶ pane packages (shared · server · client)
-                                                │
-                                                └── SDK contract ──▶ kernel
-```
-
-Read [architecture](./docs/architecture.md) and the [glossary](./docs/glossary.md).
-
-## Docs
-
-| Topic | Link |
-| --- | --- |
-| Install and set up | [docs/install.md](./docs/install.md) |
-| Architecture | [docs/architecture.md](./docs/architecture.md) |
-| Write a pane | [docs/architecture/sdk-and-panes.md](./docs/architecture/sdk-and-panes.md) |
-| Load a user pane | [docs/loader.md](./docs/loader.md) |
-| Theme hooks | [docs/css-hooks/README.md](./docs/css-hooks/README.md) |
-| Backlog | [docs/TODO.md](./docs/TODO.md) |
 
 ## Contributing
 
