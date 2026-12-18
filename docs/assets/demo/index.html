@@ -37,35 +37,50 @@
         position: absolute;
         inset: 0;
       }
+      .stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        transform-origin: 0 0;
+      }
+      .frame {
+        position: absolute;
+        left: 110px;
+        top: 40px;
+        width: 1700px;
+        height: 926px;
+      }
+      .frame img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .pane {
+        filter: drop-shadow(0 20px 40px rgba(0, 255, 255, 0.12));
+      }
       .caption {
         position: absolute;
         left: 0;
         right: 0;
-        bottom: 56px;
+        bottom: 40px;
         text-align: center;
-        font-size: 56px;
-        font-weight: 700;
+        font-size: 64px;
+        font-weight: 800;
         letter-spacing: -0.02em;
+        text-shadow:
+          0 4px 30px #000,
+          0 0 12px #000;
       }
       .caption span {
         color: var(--accent);
       }
-      .shot {
-        position: absolute;
-        left: 160px;
-        top: 70px;
-        width: 1600px;
-        height: 900px;
-        border-radius: 16px;
-        border: 2px solid #30363d;
-        box-shadow: 0 40px 120px rgba(0, 255, 255, 0.12);
-        object-fit: cover;
-        transform-origin: 50% 50%;
-      }
       #logo {
         position: absolute;
         left: 810px;
-        top: 250px;
+        top: 230px;
         width: 300px;
         height: 300px;
       }
@@ -73,9 +88,9 @@
         position: absolute;
         left: 0;
         right: 0;
-        top: 590px;
+        top: 570px;
         text-align: center;
-        font-size: 120px;
+        font-size: 140px;
         font-weight: 800;
         letter-spacing: -0.04em;
       }
@@ -83,41 +98,77 @@
         position: absolute;
         left: 0;
         right: 0;
-        top: 740px;
+        top: 760px;
         text-align: center;
-        font-size: 44px;
+        font-size: 48px;
         color: var(--dim);
+      }
+      #hi {
+        position: absolute;
+        border: 4px solid var(--accent);
+        border-radius: 12px;
+        box-shadow: 0 0 40px rgba(0, 255, 255, 0.5);
+        opacity: 0;
+        left: 26.02%;
+        top: 6.76%;
+        width: 47.97%;
+        height: 8.16%;
       }
       #phone {
         position: absolute;
-        left: 735px;
-        top: 70px;
+        left: 420px;
+        top: 60px;
         width: 450px;
-        height: 880px;
+        height: 920px;
         border-radius: 48px;
         border: 6px solid #30363d;
         object-fit: cover;
         object-position: top;
-        box-shadow: 0 40px 120px rgba(0, 255, 255, 0.15);
+        box-shadow: 0 40px 120px rgba(0, 255, 255, 0.2);
       }
-      #cmd {
+      #cap6 {
+        position: absolute;
+        left: 960px;
+        top: 400px;
+        font-size: 96px;
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+      }
+      #cap6 span {
+        color: var(--accent);
+      }
+      #cmdwrap {
         position: absolute;
         left: 0;
         right: 0;
-        top: 440px;
+        top: 400px;
         text-align: center;
-        font-size: 64px;
-        font-weight: 700;
+      }
+      #cmd {
+        display: inline-block;
+        font-size: 76px;
+        font-weight: 800;
         color: var(--accent);
       }
       #repo {
         position: absolute;
         left: 0;
         right: 0;
-        top: 580px;
+        top: 570px;
         text-align: center;
-        font-size: 40px;
+        font-size: 44px;
         color: var(--dim);
+      }
+      #bar {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 1920px;
+        height: 8px;
+        background: var(--accent);
+        transform-origin: 0 0;
+        box-shadow: 0 0 20px var(--accent);
       }
     </style>
   </head>
@@ -126,100 +177,105 @@
       id="root"
       data-composition-id="main"
       data-start="0"
-      data-duration="32"
+      data-duration="24"
       data-width="1920"
       data-height="1080"
     >
-      <div id="s1" class="scene clip" data-start="0" data-duration="4" data-track-index="0">
+      <div id="s1" class="scene clip" data-start="0" data-duration="2.5" data-track-index="0">
         <img id="logo" src="assets/logo.svg" alt="pane-ade logo" />
         <div id="name">pane-ade</div>
         <div id="tagline">Your agentic dev environment</div>
       </div>
 
-      <div id="s2" class="scene clip" data-start="4" data-duration="5" data-track-index="0">
-        <img id="img2" class="shot" src="assets/layout.png" alt="Panes in a workspace" />
+      <div id="s2" class="scene clip" data-start="2.5" data-duration="6" data-track-index="0">
+        <div id="stage2" class="stage">
+          <div class="frame">
+            <img id="p_ws" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 82.99% 49.30% 0.51% round 10px)" />
+            <img id="p_ag" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(51.86% 82.99% 1.17% 0.51% round 10px)" />
+            <img id="p_ed" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 50.19% 1.17% 17.32% round 10px)" />
+            <img id="p_ch" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 17.39% 49.53% 50.25% round 10px)" />
+            <img id="p_tm" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(51.63% 17.39% 1.17% 50.25% round 10px)" />
+            <img id="p_ex" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 0.51% 1.17% 82.99% round 10px)" />
+          </div>
+        </div>
         <div id="cap2" class="caption">Everything is a <span>pane</span></div>
       </div>
 
-      <div id="s3" class="scene clip" data-start="9" data-duration="7" data-track-index="0">
-        <img id="img3" class="shot" src="assets/agent.png" alt="Agent chat" />
-        <div id="cap3" class="caption">Agents <span>beside</span> your code</div>
-      </div>
-
-      <div id="s4" class="scene clip" data-start="16" data-duration="5" data-track-index="0">
-        <img id="img4" class="shot" src="assets/layout.png" alt="Splits and tabs" />
-        <div id="cap4" class="caption">Arrange <span>freely</span></div>
-      </div>
-
-      <div id="s5" class="scene clip" data-start="21" data-duration="4" data-track-index="0">
-        <img id="img5a" class="shot" src="assets/agent.png" alt="Light theme" />
-        <img id="img5" class="shot" src="assets/themes.png" alt="Dark theme" />
-        <div id="cap5" class="caption">Make it <span>yours</span></div>
-      </div>
-
-      <div id="s6" class="scene clip" data-start="25" data-duration="3" data-track-index="0">
-        <img id="phone" src="assets/mobile.png" alt="Mobile view" />
-        <div id="cap6" class="caption" style="left: 1200px; right: 0; bottom: 420px; text-align: left; font-size: 64px">
-          On any <span>screen</span>
+      <div id="s3" class="scene clip" data-start="8.5" data-duration="6.5" data-track-index="0">
+        <div id="stage3" class="stage">
+          <div class="frame">
+            <img src="assets/agent.png" alt="Agent chat" />
+            <div id="hi"></div>
+          </div>
         </div>
+        <div id="cap3" class="caption">Ask your <span>agent</span></div>
       </div>
 
-      <div id="s7" class="scene clip" data-start="28" data-duration="4" data-track-index="0">
-        <div id="cmd">npm install -g pane-ade@beta</div>
+      <div id="s4" class="scene clip" data-start="15" data-duration="3.5" data-track-index="0">
+        <div class="stage">
+          <div class="frame">
+            <img src="assets/agent.png" alt="Light theme" />
+            <img id="dark" src="assets/themes.png" alt="Dark theme" style="clip-path: inset(0 100% 0 0)" />
+          </div>
+        </div>
+        <div id="cap4" class="caption">Light. Dark. <span>Yours.</span></div>
+      </div>
+
+      <div id="s5" class="scene clip" data-start="18.5" data-duration="2.5" data-track-index="0">
+        <img id="phone" src="assets/mobile.png" alt="Mobile view" />
+        <div id="cap6">On any<br /><span>screen</span></div>
+      </div>
+
+      <div id="s6" class="scene clip" data-start="21" data-duration="3" data-track-index="0">
+        <div id="cmdwrap"><span id="cmd">npx pane-ade@beta</span></div>
         <div id="repo">github.com/Wanbicoi/pane-ade</div>
       </div>
+
+      <div id="bar" class="clip" data-start="0" data-duration="24" data-track-index="1"></div>
     </div>
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
-      const fadeIn = (sel, at, y = 24) =>
-        tl.fromTo(sel, { opacity: 0, y }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, at);
-      const fadeOut = (sel, at) => tl.to(sel, { opacity: 0, duration: 0.4, ease: "power2.in" }, at);
+      // Progress bar
+      tl.fromTo("#bar", { scaleX: 0 }, { scaleX: 1, duration: 24, ease: "none" }, 0);
 
-      // Scene 1: title (0-4)
-      tl.fromTo("#logo", { scale: 0.85 }, { scale: 1, duration: 0.7, ease: "back.out(1.6)" }, 0);
-      tl.fromTo("#name", { y: 12 }, { y: 0, duration: 0.5, ease: "power3.out" }, 0);
-      tl.fromTo("#tagline", { y: 12 }, { y: 0, duration: 0.5, ease: "power3.out" }, 0.1);
-      fadeOut("#s1", 3.6);
+      // Scene 1 (0-2.5): snap-in title
+      tl.fromTo("#logo", { scale: 0.5, rotation: -12 }, { scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2)" }, 0);
+      tl.fromTo("#name", { y: 40, scale: 0.9 }, { y: 0, scale: 1, duration: 0.5, ease: "power4.out" }, 0.15);
+      tl.fromTo("#tagline", { y: 30 }, { y: 0, duration: 0.5, ease: "power3.out" }, 0.3);
 
-      // Scene 2: layout (4-9)
-      tl.fromTo("#img2", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 4);
-      tl.fromTo("#img2", { scale: 1.0 }, { scale: 1.04, duration: 5, ease: "none" }, 4);
-      fadeIn("#cap2", 4.4);
-      fadeOut("#s2", 8.6);
+      // Scene 2 (2.5-8.5): panes assemble one by one, then push in
+      const from = { l: { x: -500 }, r: { x: 500 }, t: { y: -400 }, b: { y: 400 } };
+      const order = [["ex", "r"], ["ws", "l"], ["ed", "t"], ["ch", "b"], ["tm", "b"], ["ag", "l"]];
+      order.forEach(([k, d], i) => {
+        tl.fromTo("#p_" + k, { opacity: 0, ...from[d] }, { opacity: 1, x: 0, y: 0, duration: 0.55, ease: "power3.out" }, 2.6 + i * 0.4);
+      });
+      tl.fromTo("#cap2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 5.2);
+      tl.fromTo("#stage2", { scale: 1 }, { scale: 1.08, x: -70, y: -30, duration: 3, ease: "power1.inOut" }, 5.4);
 
-      // Scene 3: agent (9-16)
-      tl.fromTo("#img3", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 9);
-      tl.fromTo("#img3", { scale: 1.0 }, { scale: 1.05, duration: 7, ease: "none" }, 9);
-      fadeIn("#cap3", 9.4);
-      fadeOut("#s3", 15.6);
+      // Scene 3 (8.5-15): zoom to the prompt, then to the table
+      tl.fromTo("#cap3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 8.7);
+      tl.to("#cap3", { opacity: 0, duration: 0.2 }, 10.2);
+      tl.to("#stage3", { scale: 1.9, x: 960 - 960 * 1.9, y: 540 - 140 * 1.9, duration: 1.0, ease: "power3.inOut" }, 10.3);
+      tl.to("#hi", { opacity: 1, duration: 0.3 }, 11.1);
+      tl.to("#hi", { opacity: 0, duration: 0.2 }, 12.0);
+      tl.set("#hi", { top: "21.68%", height: "9.79%" }, 12.2);
+      tl.to("#stage3", { scale: 2.2, x: 960 - 960 * 2.2, y: 540 - 286 * 2.2, duration: 1.0, ease: "power3.inOut" }, 12.1);
+      tl.to("#hi", { opacity: 1, duration: 0.3 }, 13.1);
+      tl.fromTo("#hi", { boxShadow: "0 0 10px rgba(0,255,255,0.3)" }, { boxShadow: "0 0 60px rgba(0,255,255,0.9)", duration: 0.45, yoyo: true, repeat: 3, ease: "sine.inOut" }, 13.1);
 
-      // Scene 4: layout zoom on the right side (16-21)
-      tl.fromTo("#img4", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 16);
-      tl.fromTo(
-        "#img4",
-        { scale: 1.0, transformOrigin: "20% 30%" },
-        { scale: 1.35, transformOrigin: "20% 30%", duration: 5, ease: "power1.inOut" },
-        16,
-      );
-      fadeIn("#cap4", 16.4);
-      fadeOut("#s4", 20.6);
+      // Scene 4 (15-18.5): wipe light to dark
+      tl.fromTo("#cap4", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 15.2);
+      tl.fromTo("#dark", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.0, ease: "power2.inOut" }, 15.8);
 
-      // Scene 5: theme (21-25)
-      tl.fromTo("#img5a", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 21);
-      tl.fromTo("#img5", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 22.4);
-      fadeIn("#cap5", 21.4);
-      fadeOut("#s5", 24.6);
+      // Scene 5 (18.5-21): phone
+      tl.fromTo("#phone", { y: 220, opacity: 0, rotation: 6 }, { y: 0, opacity: 1, rotation: 0, duration: 0.7, ease: "back.out(1.4)" }, 18.5);
+      tl.fromTo("#cap6", { x: 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 18.9);
 
-      // Scene 6: phone (25-28)
-      tl.fromTo("#phone", { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 25);
-      fadeIn("#cap6", 25.5);
-      fadeOut("#s6", 27.6);
-
-      // Scene 7: end card (28-30)
-      fadeIn("#cmd", 28.1);
-      fadeIn("#repo", 28.5);
+      // Scene 6 (21-24): command types in, then hold
+      tl.fromTo("#cmd", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.0, ease: "steps(17)" }, 21.1);
+      tl.fromTo("#repo", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 22.0);
 
       window.__timelines.main = tl;
       tl.seek(0);
