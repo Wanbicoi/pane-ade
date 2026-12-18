@@ -17,6 +17,7 @@ import {
   enableDaemon,
   restartDaemon,
 } from "./daemon.ts";
+import { iconList } from "./icons.ts";
 import {
   type MarketOptions,
   marketInfo,
@@ -193,12 +194,17 @@ function program(): Command {
 
   const ref = cli
     .command("ref")
-    .description("reference material for this version: theme hooks, source, themes");
+    .description("reference material for this version: theme hooks, icons, source, themes");
   ref
     .command("css-hooks [page]")
     .description("print the theme hooks (slots, states, variables); no page prints the index")
     // @call cli.css-hooks Print a css-hooks page of this build
     .action((page?: string) => void process.stdout.write(cssHooksPage(page)));
+  ref
+    .command("icons")
+    .description("list the icon names the built-in themes define, one per line")
+    // @call cli.icons-list Print the icon names a pane may use without defining them
+    .action(() => void console.log(iconList()));
   ref
     .command("source <dir>")
     .description("write this build's source (packages/, docs/) into a new or empty folder")
@@ -221,15 +227,20 @@ function program(): Command {
     .command("ctl")
     .description("call any procedure of a running server (prints JSON)")
     .addHelpText("after", CTL_GUIDE);
+  // The target is accepted before the verb (`ctl --port 4791 call …`) and after it.
+  withTarget(ctl);
   withTarget(ctl.command("procedures [prefix]"))
     .description("list procedures: path, kind, description, input JSON Schema")
     // @call cli.ctl-procedures List procedures with their input schemas
-    .action((prefix: string | undefined, options: CtlOptions) => ctlProcedures(prefix, options));
+    .action((prefix: string | undefined, _options: CtlOptions, command: Command) =>
+      ctlProcedures(prefix, command.optsWithGlobals<CtlOptions>()),
+    );
   withTarget(ctl.command("call <path> [json]"))
     .description("call one procedure with a JSON input")
+    .option("--field <path>", "print only the value at a dot path of the result, e.g. result.0.id")
     // @call cli.ctl-call Call one procedure
-    .action((path: string, json: string | undefined, options: CtlOptions) =>
-      ctlCall(path, json, options),
+    .action((path: string, json: string | undefined, _options: CtlOptions, command: Command) =>
+      ctlCall(path, json, command.optsWithGlobals<CtlOptions>()),
     );
 
   withTarget(cli.command("eval <code...>"))

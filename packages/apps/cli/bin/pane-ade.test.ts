@@ -215,6 +215,19 @@ describe("pane-ade config errors", () => {
   }, 20_000);
 });
 
+describe("pane-ade ref icons", () => {
+  test.concurrent("lists the built-in icon names, one per line", async () => {
+    const { exitCode, stdout } = await runCli(["ref", "icons"]);
+
+    expect(exitCode).toBe(0);
+    const names = stdout.trim().split("\n");
+    expect(names).toContain("plus");
+    expect(names).toContain("sticky-note");
+    expect(names).not.toContain("inbox");
+    expect(names).toEqual([...names].sort());
+  }, 20_000);
+});
+
 describe("pane-ade ctl", () => {
   test.concurrent("ctl with no verb prints its usage", async () => {
     const { exitCode, stderr } = await runCli(["ctl"]);
@@ -245,6 +258,20 @@ describe("pane-ade ctl", () => {
 
     expect(exitCode).toBe(1);
     expect(stderr).toContain("the input is not valid JSON");
+    expectNoStack(stderr);
+  }, 20_000);
+
+  test.concurrent("--port before the verb reaches the call", async () => {
+    const { exitCode, stderr } = await runCli(["ctl", "--port", "1", "procedures"]);
+
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain("no pane-ade server at http://127.0.0.1:1");
+  }, 20_000);
+
+  test.concurrent("--url before the verb reaches the call", async () => {
+    const { stderr } = await runCli(["ctl", "--url", "http://127.0.0.1:1", "call", "pane.list"]);
+
+    expect(stderr).toContain("no pane-ade server at http://127.0.0.1:1");
     expectNoStack(stderr);
   }, 20_000);
 

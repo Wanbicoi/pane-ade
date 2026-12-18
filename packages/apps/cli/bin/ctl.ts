@@ -13,6 +13,7 @@ Then \`pane-ade ctl procedures pane\` for what a namespace accepts, and \`pane-a
 The procedures are the ones the browser uses, so anything the UI can do to the server, ctl can.
 
 Example: pane-ade ctl call pane.create '{"type":"terminal","title":"build"}'
+Print one value with --field: pane-ade ctl call --field id pane.create '{"type":"terminal"}' prints the new pane's id.
 
 Target: --url <http://host:port>, or --host/--port, or PANE_ADE_HOST/PANE_ADE_PORT (default ${DEFAULT_HOST}:${DEFAULT_PORT}).`;
 
@@ -20,6 +21,8 @@ export interface CtlOptions {
   url?: string;
   host?: string;
   port?: string;
+  /** A dot path into the result (`result.0.id`); only that value is printed. */
+  field?: string;
 }
 
 interface Procedures {
@@ -68,6 +71,28 @@ function connect(options: CtlOptions): Procedures {
 
 function print(value: unknown): void {
   console.log(JSON.stringify(value === undefined ? null : value, null, 2));
+}
+
+/** The value at a dot path: object keys, and array positions as numbers. */
+export function selectField(value: unknown, path: string): unknown {
+  let current = value;
+  for (const key of path.split(".")) {
+    if (Array.isArray(current) && /^\d+$/.test(key) && Number(key) < current.length) {
+      current = current[Number(key)];
+    } else if (typeof current === "object" && current !== null && Object.hasOwn(current, key)) {
+      current = Reflect.get(current, key);
+    } else {
+      throw new PaneAdeError(`--field ${path}: the result has no "${key}"`);
+    }
+  }
+  return current;
+}
+
+/** A string prints bare, so `--field id` feeds a shell variable; anything else prints as JSON. */
+function printField(value: unknown, path: string): void {
+  const picked = selectField(value, path);
+  if (typeof picked === "string") console.log(picked);
+  else print(picked);
 }
 
 async function listProcedures(server: Procedures) {
@@ -120,5 +145,8 @@ export async function ctlCall(
   if (known.type === "subscription") {
     throw new PaneAdeError(`"${path}" is a subscription, which ctl cannot stream`);
   }
-  print(known.type === "query" ? await server.query(path, json) : await server.mutate(path, json));
+  const result =
+    known.type === "query" ? await server.query(path, json) : await server.mutate(path, json);
+  if (options.field === undefined) print(result);
+  else printField(result, options.field);
 }
