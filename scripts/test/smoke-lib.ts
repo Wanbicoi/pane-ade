@@ -217,8 +217,20 @@ export async function checkShell(shell: Shell): Promise<void> {
       await type("echo héllo 日本");
       await expectLine("non-ASCII", /^héllo\s+日本\s*$/m);
       await ctl(env, "terminal.resize", { paneId, cols: 100, rows: 30 });
-      await type(shell.size);
-      await expectLine("resize", shell.sized);
+      // The resize reaches the shell a moment after the call returns, and input typed in that moment can
+      // lose its first characters ("tty size" for "stty size"): the command is typed again until it runs.
+      let lastError: unknown;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        await type(shell.size);
+        try {
+          await expectLine("resize", shell.sized);
+          lastError = undefined;
+          break;
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      if (lastError !== undefined) throw lastError;
       await ctl(env, "terminal.kill", { paneId });
       console.log(`smoke ok: ${shell.name}`);
     } finally {
