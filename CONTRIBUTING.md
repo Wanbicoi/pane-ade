@@ -14,7 +14,7 @@ Thanks for helping. Read this first; it takes five minutes.
 - Keep one scope per commit, and make each commit pass on its own.
 - Git hooks run the gate for you:
   - **pre-commit** runs the fast checks, plus the affected tests when staged files are TypeScript.
-  - **pre-push** runs the full gate, including the slow deprecation check and the stress run.
+  - CI runs the full gate on every push to `main` (a Markdown-only change runs only the docs step). A release publishes only after that CI passes.
 - Do not skip hooks (`--no-verify`) except for docs-only commits.
 
 ## Code rules

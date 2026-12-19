@@ -56,7 +56,7 @@ const STEPS: Record<string, string[]> = {
   docs: ["bun", "scripts/cdoc/cli.ts", "check"],
 };
 
-/** Slow or machine-hungry steps that only `--full` (pre-push) runs. */
+/** Slow or machine-hungry steps that only `--full` (CI) runs. */
 const FULL_STEPS: Record<string, string[]> = {
   deprecated: check("deprecated"),
 };
@@ -89,12 +89,12 @@ async function run(name: string): Promise<StepResult> {
 }
 
 // `deprecated` re-type-checks every tsconfig (about a minute) and rarely
-// fails, so it only runs with --full (pre-push).
+// fails, so it only runs with --full (CI).
 const full = process.argv.includes("--full");
 // NOTE: `--commit` is the pre-commit gate. The full suite is the slowest step (longer
 // than all the other steps together) and its watch/worktree cases flake on a
 // loaded machine, so it runs only the tests affected by the staged changes
-// instead. The full suite and the stress run stay on pre-push.
+// instead. The full suite and the stress run stay in CI.
 const commit = process.argv.includes("--commit");
 // `--only <step>` runs one step by name, without the tests.
 const onlyIndex = process.argv.indexOf("--only");

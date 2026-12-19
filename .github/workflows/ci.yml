@@ -1,0 +1,52 @@
+name: ci
+
+# Runs on every push and pull request to main. A change to Markdown only runs the docs step; any other
+# change runs the full gate (tests, stress, deprecation). The job always reports a result, so a required
+# check never waits on a skipped job.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            code:
+              - '**'
+              - '!**/*.md'
+
+  verify:
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --ignore-scripts
+      - name: Generated files (behavior tree, config docs, CSS hooks)
+        run: bun scripts/gen/all.ts
+      - name: Example user-pane dependencies
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          for pane in docs/examples/user-panes/*/; do
+            if [ -f "$pane/package.json" ]; then (cd "$pane" && bun install --ignore-scripts); fi
+          done
+      - name: Docs only (Markdown changed)
+        if: needs.changes.outputs.code != 'true'
+        run: bun run verify --only docs
+      - name: Full gate (tests, stress, deprecation)
+        if: needs.changes.outputs.code == 'true'
+        run: bun run verify:full

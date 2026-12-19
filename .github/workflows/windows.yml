@@ -1,32 +1,61 @@
 name: windows
 
+# Runs on every push to main and every pull request. A change to Markdown only skips the Windows steps
+# below, and the job still reports success, so the tag gate in release.yml sees a result.
 on:
   push:
     branches: [main]
   pull_request:
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            code:
+              - '**'
+              - '!**/*.md'
+
   native:
-    runs-on: windows-latest
+    needs: changes
+    # A docs-only change needs no Windows runner: it only reports.
+    runs-on: ${{ needs.changes.outputs.code == 'true' && 'windows-latest' || 'ubuntu-latest' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        if: needs.changes.outputs.code == 'true'
       - uses: oven-sh/setup-bun@v2
+        if: needs.changes.outputs.code == 'true'
         with:
           bun-version-file: package.json
       - run: bun install --ignore-scripts
+        if: needs.changes.outputs.code == 'true'
       - name: Generated files are current (registry hash, theme junction)
+        if: needs.changes.outputs.code == 'true'
         run: |
           bun scripts/gen/registry.ts --check
           bun scripts/gen/themes.ts
           bun scripts/gen/css-hooks.ts
       - name: User pane example dependencies
+        if: needs.changes.outputs.code == 'true'
         working-directory: docs/examples/user-panes/jira
         run: bun install --ignore-scripts
       - name: User pane example dependencies (scheduled)
+        if: needs.changes.outputs.code == 'true'
         working-directory: docs/examples/user-panes/scheduled
         run: bun install --ignore-scripts
       - name: Every test
+        if: needs.changes.outputs.code == 'true'
         run: bun test --isolate
       - name: Server boots, terminals run in each shell, search answers wire paths
+        if: needs.changes.outputs.code == 'true'
         run: bun scripts/test/windows-smoke.ts

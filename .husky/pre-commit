@@ -8,4 +8,6 @@ bunx lint-staged
 
 if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.(ts|tsx)$|tsconfig.*\.json$'; then
   bun run verify:commit
+elif git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.md$'; then
+  bun run verify --only docs
 fi

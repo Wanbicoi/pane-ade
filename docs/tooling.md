@@ -31,7 +31,7 @@ Worktrees do not share `node_modules`. The `post-checkout`, `post-merge` and `po
 
 ## Verify
 
-Run `bun run verify` before committing; the hooks run it too. `scripts/verify/verify.ts` lists the steps, and `--only <step>` runs one. Run tests with `bun run test` (`bun test --isolate`): a plain `bun test` shares one process, and a `mock.module` stub then leaks into later files.
+Run `bun run verify` before committing; the hooks run it too. A Markdown-only commit runs `verify --only docs`. There is no pre-push hook: CI runs the full gate on every push to `main` (`ci.yml`, `windows.yml`), and the release waits for both to pass (`release.yml`'s `gate` job). `scripts/verify/verify.ts` lists the steps, and `--only <step>` runs one. Run tests with `bun run test` (`bun test --isolate`): a plain `bun test` shares one process, and a `mock.module` stub then leaks into later files.
 
 - Runs queue machine-wide, one at a time, and a tree that already passed exits at once. A tree that differs from a passed one only in Markdown skips the tests, unless a test file names one of those docs by path. Exit code 75 means the queue stayed busy: retry, and run verify in the background when others are ahead. `VERIFY_NO_CACHE=1` ignores the pass cache.
 - Let the pre-commit hook run for code changes; use `--no-verify` only for docs-only commits.
