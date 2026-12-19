@@ -24,6 +24,8 @@ jobs:
       - id: filter
         uses: dorny/paths-filter@v3
         with:
+          # `some-with-excludes` makes the `!**/*.md` line count: with the default `some`, `**` matches Markdown too.
+          predicate-quantifier: 'some-with-excludes'
           filters: |
             code:
               - '**'
