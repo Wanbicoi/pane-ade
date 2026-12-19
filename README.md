@@ -58,15 +58,26 @@
 No install. Pick your runner; it prints a URL to open.
 
 ```sh
-npx pane-ade@beta
+npx pane-ade@beta         # npm
+bunx pane-ade@beta        # bun
+pnpm dlx pane-ade@beta    # pnpm
+yarn dlx pane-ade@beta    # yarn
 ```
 
-```sh
-bunx pane-ade@beta
-```
+Or let your agent try it in a throwaway setup. Paste this prompt:
 
-```sh
-pnpm dlx pane-ade@beta
+```text
+Run pane-ade once in a throwaway setup. Pick the first installed runner, in this order: npx (npm), bunx (bun), pnpm dlx, yarn dlx. Check it exists first: `command -v <tool>` on macOS/Linux, `Get-Command <tool>` in PowerShell, or `where.exe <tool>` in cmd.
+
+Create a fresh temp folder and work only inside it:
+- macOS/Linux: `mktemp -d`
+- Windows PowerShell: `New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("pane-ade-" + [guid]::NewGuid()))`
+
+Start the app with the runner, pointing both paths into that folder (quote them if they contain spaces):
+
+  <runner> pane-ade@beta --config "<folder>/pane-ade.json" --db "<folder>/pane-ade.db"
+
+Do not touch the real config (~/.config/pane-ade, %USERPROFILE%\.config\pane-ade) or the real database. Tell me the URL it prints and the folder path. Keep it running until I say stop, then stop it.
 ```
 
 ## Install
