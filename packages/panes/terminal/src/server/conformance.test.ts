@@ -24,46 +24,34 @@ async function manager(coalesce?: false): Promise<TerminalManager> {
 }
 
 describe("terminal conformance", () => {
-  test.skipIf(process.platform === "win32")(
-    "the built-in passes the suite directly",
-    async () => {
-      const terminals = await manager();
-      try {
-        expect(failures(await runConformance(terminalConformance, terminals))).toBe("");
-      } finally {
-        terminals.closeAll();
-      }
-    },
-    60_000,
-  );
+  test("the built-in passes the suite directly", async () => {
+    const terminals = await manager();
+    try {
+      expect(failures(await runConformance(terminalConformance, terminals))).toBe("");
+    } finally {
+      terminals.closeAll();
+    }
+  }, 60_000);
 
-  test.skipIf(process.platform === "win32")(
-    "the built-in passes through the serialized wire path",
-    async () => {
-      const terminals = await manager();
-      try {
-        const client = remoteService<TerminalService>(
-          TERMINAL_CONTRACT,
-          serializingEndpoint(localEndpoint(TERMINAL_CONTRACT, terminals)),
-        );
-        expect(failures(await runConformance(terminalConformance, client))).toBe("");
-      } finally {
-        terminals.closeAll();
-      }
-    },
-    60_000,
-  );
+  test("the built-in passes through the serialized wire path", async () => {
+    const terminals = await manager();
+    try {
+      const client = remoteService<TerminalService>(
+        TERMINAL_CONTRACT,
+        serializingEndpoint(localEndpoint(TERMINAL_CONTRACT, terminals)),
+      );
+      expect(failures(await runConformance(terminalConformance, client))).toBe("");
+    } finally {
+      terminals.closeAll();
+    }
+  }, 60_000);
 
-  test.skipIf(process.platform === "win32")(
-    "the unbatched terminal passes too, so coalescing changes no observable rule",
-    async () => {
-      const terminals = await manager(false);
-      try {
-        expect(failures(await runConformance(terminalConformance, terminals))).toBe("");
-      } finally {
-        terminals.closeAll();
-      }
-    },
-    60_000,
-  );
+  test("the unbatched terminal passes too, so coalescing changes no observable rule", async () => {
+    const terminals = await manager(false);
+    try {
+      expect(failures(await runConformance(terminalConformance, terminals))).toBe("");
+    } finally {
+      terminals.closeAll();
+    }
+  }, 60_000);
 });

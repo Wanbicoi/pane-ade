@@ -68,12 +68,17 @@ function listen(service: TerminalService, paneId: string) {
 }
 
 const CWD = process.cwd();
-const sh = (script: string) => ({
-  argv: ["sh", "-c", script],
+// Each child is a JavaScript source run by this program's own runtime. `BUN_BE_BUN=1` runs a
+// compiled binary as `bun`, as the loader's `bunCli` does, so the suite needs no `sh` or `cat`
+// on any platform.
+const script = (source: string, cols = 80, rows = 24) => ({
+  argv: [process.execPath, "-e", source],
+  env: { BUN_BE_BUN: "1" },
   cwd: CWD,
-  cols: 80,
-  rows: 24,
+  cols,
+  rows,
 });
+const ECHO_INPUT = "process.stdin.on('data', (d) => process.stdout.write(d));";
 
 // @unit terminal.conformance-suite Behavioral checks every terminal provider must pass
 // Covers the rules dependents lean on: events arrive in emit order across
@@ -100,7 +105,7 @@ export const terminalConformance: ConformanceSuite<TerminalService> = {
       async run(service) {
         const events = listen(service, "ct-1");
         try {
-          await service.start("ct-1", sh("echo hello-conformance"));
+          await service.start("ct-1", script('process.stdout.write("hello-conformance\\n")'));
           await events.waitFor(() => events.seen.some((s) => s.kind === "exit"), "exit");
           if (!events.text().includes("hello-conformance")) throw new Error("output missing");
           const exitAt = events.seen.findIndex((s) => s.kind === "exit");
@@ -117,7 +122,7 @@ export const terminalConformance: ConformanceSuite<TerminalService> = {
       async run(service) {
         const events = listen(service, "ct-10");
         try {
-          await service.start("ct-10", sh("echo first"));
+          await service.start("ct-10", script('process.stdout.write("first\\n")'));
           await events.waitFor(() => events.seen.some((s) => s.kind === "exit"), "exit");
           expectEqual(events.seen[0], { kind: "started" }, "first event");
         } finally {
@@ -134,7 +139,9 @@ export const terminalConformance: ConformanceSuite<TerminalService> = {
           // NOTE: Two input barriers make each line a separate read without sleeping.
           await service.start(
             "ct-2",
-            sh("printf 'a\\n'; read line; printf 'b\\n'; read line; printf 'c\\n'"),
+            script(
+              'process.stdout.write("a\\n"); process.stdin.once("data", () => { process.stdout.write("b\\n"); process.stdin.once("data", () => process.stdout.write("c\\n", () => process.exit(0))); });',
+            ),
           );
           await events.waitFor(() => events.text().includes("a"), "the first line");
           await service.write("ct-2", "1\n");
@@ -161,7 +168,9 @@ export const terminalConformance: ConformanceSuite<TerminalService> = {
           // NOTE: An input barrier puts the report in a later read, without sleeping.
           await service.start(
             "ct-3",
-            sh("printf 'before\\n'; read line; printf '\\033]7501;state=working\\007'"),
+            script(
+              'process.stdout.write("before\\n"); process.stdin.once("data", () => process.stdout.write("\\x1b]7501;state=working\\x07", () => process.exit(0)));',
+            ),
           );
           await events.waitFor(() => events.text().includes("before"), "the earlier output");
           await service.write("ct-3", "go\n");
@@ -186,7 +195,7 @@ export const terminalConformance: ConformanceSuite<TerminalService> = {
       async run(service) {
         const events = listen(service, "ct-4");
         try {
-          await service.start("ct-4", { argv: ["cat"], cwd: CWD, cols: 80, rows: 24 });
+          await service.start("ct-4", script(ECHO_INPUT, 80, 24));
           await service.write("ct-4", "ping-conformance\n");
           await events.waitFor(() => events.text().includes("ping-conformance"), "echoed input");
         } finally {
@@ -201,7 +210,7 @@ export const terminalConformance: ConformanceSuite<TerminalService> = {
       async run(service) {
         const events = listen(service, "ct-5");
         try {
-          await service.start("ct-5", { argv: ["cat"], cwd: CWD, cols: 100, rows: 30 });
+          await service.start("ct-5", script(ECHO_INPUT, 100, 30));
           expectEqual(await service.isRunning("ct-5"), true, "isRunning");
           const info = await service.info("ct-5");
           expectEqual([info?.cols, info?.rows, info?.running], [100, 30, true], "info");
@@ -228,7 +237,7 @@ export const terminalConformance: ConformanceSuite<TerminalService> = {
         expectEqual(await service.replay("ct-never"), null, "replay of an unknown pane");
         const events = listen(service, "ct-6");
         try {
-          await service.start("ct-6", { argv: ["cat"], cwd: CWD, cols: 80, rows: 24 });
+          await service.start("ct-6", script(ECHO_INPUT, 80, 24));
           await service.write("ct-6", "replay-me\n");
           await events.waitFor(() => events.text().includes("replay-me"), "output");
           const replay = await service.replay("ct-6");
@@ -247,14 +256,9 @@ export const terminalConformance: ConformanceSuite<TerminalService> = {
     {
       name: "restart replaces a running session with a fresh one",
       async run(service) {
-        await service.start("ct-7", { argv: ["cat"], cwd: CWD, cols: 80, rows: 24 });
+        await service.start("ct-7", script(ECHO_INPUT, 80, 24));
         const first = await service.info("ct-7");
-        const second = await service.restart("ct-7", {
-          argv: ["cat"],
-          cwd: CWD,
-          cols: 80,
-          rows: 24,
-        });
+        const second = await service.restart("ct-7", script(ECHO_INPUT, 80, 24));
         if (!first?.pid || !second.pid || first.pid === second.pid) {
           throw new Error("restart did not start a new process");
         }
@@ -267,7 +271,10 @@ export const terminalConformance: ConformanceSuite<TerminalService> = {
       async run(service) {
         const events = listen(service, "ct-8");
         try {
-          await service.start("ct-8", sh("echo kept-output; exit 3"));
+          await service.start(
+            "ct-8",
+            script('process.stdout.write("kept-output\\n", () => process.exit(3))'),
+          );
           await events.waitFor(() => events.seen.some((s) => s.kind === "exit"), "exit");
           expectEqual(await service.isRunning("ct-8"), false, "isRunning");
           const info = await service.info("ct-8");
@@ -292,14 +299,9 @@ export const terminalConformance: ConformanceSuite<TerminalService> = {
       async run(service) {
         const events = listen(service, "ct-9");
         try {
-          await service.start("ct-9", sh("exit 1"));
+          await service.start("ct-9", script("process.exit(1)"));
           await events.waitFor(() => events.seen.some((s) => s.kind === "exit"), "first exit");
-          const again = await service.start("ct-9", {
-            argv: ["cat"],
-            cwd: CWD,
-            cols: 80,
-            rows: 24,
-          });
+          const again = await service.start("ct-9", script(ECHO_INPUT, 80, 24));
           expectEqual([again.running, again.exitCode], [true, null], "restarted info");
           expectEqual(await service.isRunning("ct-9"), true, "isRunning");
         } finally {
