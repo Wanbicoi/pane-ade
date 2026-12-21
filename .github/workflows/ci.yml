@@ -16,7 +16,7 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      code: ${{ steps.filter.outputs.code }}
+      code: ${{ steps.release.outputs.release_only == 'true' && 'false' || steps.filter.outputs.code }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,6 +30,24 @@ jobs:
             code:
               - '**'
               - '!**/*.md'
+      - id: release
+        name: Release-only push (version and changelog)
+        if: github.event_name == 'push'
+        env:
+          BASE: ${{ github.event.before }}
+        run: |
+          # Only `chore(release)` commits that change the version in package.json and CHANGELOG.md.
+          if [ "$BASE" = "0000000000000000000000000000000000000000" ]; then exit 0; fi
+          subjects=$(git log --format=%s "$BASE..HEAD")
+          files=$(git diff --name-only "$BASE" HEAD)
+          [ -n "$subjects" ] || exit 0
+          [ -z "$(echo "$subjects" | grep -v '^chore(release): ')" ] || exit 0
+          [ -n "$files" ] || exit 0
+          [ -z "$(echo "$files" | grep -vxE 'package.json|CHANGELOG.md')" ] || exit 0
+          if echo "$files" | grep -qx 'package.json'; then
+            [ -z "$(git diff "$BASE" HEAD -- package.json | grep -E '^[-+][^-+]' | grep -v '"version"')" ] || exit 0
+          fi
+          echo "release_only=true" >> "$GITHUB_OUTPUT"
 
   verify:
     needs: changes
