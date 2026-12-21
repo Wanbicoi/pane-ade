@@ -142,6 +142,72 @@ async function checkUserPanes(): Promise<void> {
   );
 }
 
+/**
+ * A compiled program's runtime cannot resolve a package whose entry sits in a subfolder, from a
+ * file on disk (Bun 1.4 and 1.5). A pane whose shared code imports such a package must still load.
+ */
+async function checkSubfolderEntry(): Promise<void> {
+  await withServer(
+    baseEnv,
+    async () => {
+      const report = z
+        .object({
+          panes: z.array(
+            z.object({ id: z.string(), loaded: z.boolean(), errors: z.array(z.string()) }),
+          ),
+        })
+        .parse(await ctl(baseEnv, "doctor.report", {}));
+      const pane = report.panes.find((p) => p.id === "subfolder");
+      expect(pane?.loaded === true, `subfolder pane did not load: ${JSON.stringify(pane)}`);
+      console.log("smoke ok: a pane whose shared code imports a subfolder-entry package loads");
+    },
+    (dataDir) => {
+      const pane = join(dataDir, "user-panes", "subfolder");
+      const dep = join(pane, "node_modules", "smoke-subfolder");
+      mkdirSync(join(dep, "lib"), { recursive: true });
+      mkdirSync(join(pane, "src", "shared"), { recursive: true });
+      writeFileSync(
+        join(dep, "package.json"),
+        JSON.stringify({
+          name: "smoke-subfolder",
+          version: "1.0.0",
+          type: "module",
+          main: "./lib/index.js",
+        }),
+      );
+      writeFileSync(join(dep, "lib", "index.js"), 'export const value = "subfolder";\n');
+      writeFileSync(
+        join(pane, "package.json"),
+        JSON.stringify({
+          name: "pane-ade-pane-subfolder",
+          version: "0.1.0",
+          private: true,
+          type: "module",
+          "pane-ade": { id: "subfolder", contract: "1.0", capabilities: [] },
+        }),
+      );
+      writeFileSync(
+        join(pane, "src", "shared", "index.ts"),
+        [
+          'import { CONTRACT_VERSION, emptyPaneDefinition, type PaneManifest } from "@pane-ade/sdk";',
+          'import { value } from "smoke-subfolder";',
+          "export const probe = value;",
+          "export const manifest = {",
+          '  id: "subfolder",',
+          '  version: "0.1.0",',
+          "  contract: CONTRACT_VERSION,",
+          '  panes: { subfolder: emptyPaneDefinition("subfolder", { singleton: true }) },',
+          "  commands: [],",
+          "} as const satisfies PaneManifest;",
+          "",
+        ].join("\n"),
+      );
+      writeFileSync(join(dataDir, "config.json"), "{}");
+      return ["--config", join(dataDir, "config.json")];
+    },
+  );
+}
+
 const initialized = z.object({
   id: z.literal(1),
   result: z.object({ agentCapabilities: z.unknown() }),
@@ -193,5 +259,6 @@ await checkChildren();
 for (const shell of shells) await checkShell(shell);
 await checkSearch();
 await checkUserPanes();
+await checkSubfolderEntry();
 await checkClaudeAdapter();
 console.log("smoke ok");

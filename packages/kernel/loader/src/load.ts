@@ -1,6 +1,5 @@
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
 import {
   contractCompatible,
   contractProblem,
@@ -20,6 +19,7 @@ import {
 import { type BundleResult, bundleClient } from "./bundle.ts";
 import { discoverPanes, type PaneDescriptor } from "./discover.ts";
 import { undefinedIcons, undefinedIconsMessage } from "./icons.ts";
+import { importPaneFile } from "./import-pane-file.ts";
 import { kernelInputs } from "./kernel-inputs.ts";
 import { type ContractEntries, linkContracts, linkHostPackages } from "./links.ts";
 import { readPaneConfig } from "./pane-config.ts";
@@ -219,7 +219,7 @@ async function importShared(descriptor: PaneDescriptor): Promise<SharedEntry> {
   // rules: TS-04 exception — a user pane's shared entry is imported by URL,
   // so its exports are only known at runtime; remove when the loader validates
   // the entry with a schema.
-  return (await import(`${pathToFileURL(descriptor.shared).href}?v=${Date.now()}`)) as SharedEntry;
+  return (await importPaneFile(descriptor.shared)) as SharedEntry;
 }
 
 // The schemas live in their own file, not the shared entry: the client bundles the shared entry
@@ -228,7 +228,7 @@ async function importMethods(descriptor: PaneDescriptor): Promise<PaneMethodSche
   const file = join(descriptor.dir, "src", "shared", "methods.ts");
   if (!existsSync(file)) return undefined;
   // rules: TS-04 exception — the schema file is imported by URL, so its exports are only known at runtime; remove when the loader validates the entry with a schema.
-  const loaded = (await import(`${pathToFileURL(file).href}?v=${Date.now()}`)) as MethodsEntry;
+  const loaded = (await importPaneFile(file)) as MethodsEntry;
   return loaded.methods;
 }
 

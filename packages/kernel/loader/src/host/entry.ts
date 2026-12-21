@@ -12,7 +12,6 @@
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { errorMessage } from "@pane-ade/core";
 import { workspaceSchema } from "@pane-ade/core/schema";
 import { migrate, openPaneDatabase, openReadonlyDatabase } from "@pane-ade/db";
@@ -27,6 +26,7 @@ import {
 } from "@pane-ade/sdk/server";
 import { z } from "zod";
 import { expectedFailureOut } from "../expected-failure.ts";
+import { importPaneFile } from "../import-pane-file.ts";
 import {
   paneCallParams,
   paneClosedParams,
@@ -292,7 +292,7 @@ void pumpLines(Bun.stdin.stream(), (line) => peer.receive(line), {
 try {
   mkdirSync(dataDir, { recursive: true });
   const builtin = childProcesses.get(entry);
-  const loaded: unknown = builtin ? await builtin() : await import(pathToFileURL(entry).href);
+  const loaded: unknown = builtin ? await builtin() : await importPaneFile(entry);
   const candidate = isRecord(loaded) ? loaded.default : undefined;
   if (!isServerPaneDefinition(candidate)) {
     throw new Error("the server entry must export a defineServerPane(...) result as default");
