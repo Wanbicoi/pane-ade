@@ -3,6 +3,12 @@
 Every release of pane-ade, newest first. `bun run release` writes each entry from the
 conventional commits since the previous tag; do not edit an entry by hand.
 
+## 0.1.0-beta.4 - 2026-12-21
+
+### Fixes
+
+- **loader:** bundle pane files in compiled programs
+
 ## 0.1.0-beta.3 - 2026-12-18
 
 ### Features
