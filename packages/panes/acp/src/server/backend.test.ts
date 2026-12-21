@@ -437,6 +437,20 @@ describe("agentEnvironment", () => {
     const env = agentEnvironment("pane-7", { PANE_ADE_PANE_ID: "other", KEY: "v" });
     expect(env).toMatchObject({ PANE_ADE_PANE_ID: "other", KEY: "v" });
   });
+
+  test("the server's listen address reaches the agent, so ctl in its shell finds that server", () => {
+    const env = agentEnvironment(
+      "pane-7",
+      {},
+      { PANE_ADE_HOST: "127.0.0.1", PANE_ADE_PORT: "4700", OTHER: "x" },
+    );
+    expect(env).toEqual({
+      PANE_ADE: "1",
+      PANE_ADE_PANE_ID: "pane-7",
+      PANE_ADE_HOST: "127.0.0.1",
+      PANE_ADE_PORT: "4700",
+    });
+  });
 });
 
 describe("the compiled program's own adapter", () => {
