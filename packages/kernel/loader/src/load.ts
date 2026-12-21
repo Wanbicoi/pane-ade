@@ -289,6 +289,7 @@ async function loadOne(descriptor: PaneDescriptor, options: LoadOptions): Promis
       serverEntry: descriptor.server,
       dataDir: join(options.dataRoot ?? join(options.configDir, "data"), descriptor.id),
       cwd: dirname(descriptor.server),
+      paneDir: descriptor.dir,
       config: section,
       bridge: options.bridge,
       declared: {

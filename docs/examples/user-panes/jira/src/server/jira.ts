@@ -1,5 +1,4 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { parseEnv } from "node:util";
 import { PaneAdeError } from "@pane-ade/sdk";
 import { z } from "zod";
@@ -18,14 +17,27 @@ export interface JiraSite {
 }
 
 /**
- * The environment the pane reads: the `.env` file in the pane folder, with the shell's variables
- * over it. The file is read on each call, so an edit applies to the next search or issue.
+ * The pane's folder, which the loader names in PANE_ADE_PANE_DIR. It is not derived from
+ * `import.meta.dir`: a compiled program (the Windows build) gives that a virtual path.
+ */
+export function paneDirOf(env: Record<string, string | undefined>): string {
+  const dir = env.PANE_ADE_PANE_DIR;
+  if (dir === undefined || dir === "") {
+    throw new PaneAdeError(
+      "The Jira pane did not get its folder from pane-ade (PANE_ADE_PANE_DIR is unset). Restart pane-ade.",
+    );
+  }
+  return dir;
+}
+
+/**
+ * The environment the pane reads: the `.env` file at `file`, with the shell's variables over it.
+ * The file is read on each call, so an edit applies to the next search or issue.
  */
 export function paneEnvOf(
-  paneDir: string,
+  file: string,
   shell: Record<string, string | undefined>,
 ): Record<string, string | undefined> {
-  const file = join(paneDir, ".env");
   if (!existsSync(file)) return { ...shell };
   let text: string;
   try {
@@ -41,14 +53,19 @@ function errorText(error: unknown): string {
 }
 
 /** Read the site from the config and the token from the environment variable the config names. */
-export function siteOf(config: JiraConfig, env: Record<string, string | undefined>): JiraSite {
+export function siteOf(
+  config: JiraConfig,
+  env: Record<string, string | undefined>,
+  envFile?: string,
+): JiraSite {
   if (config.baseUrl === undefined || config.email === undefined) {
     throw new PaneAdeError("Set baseUrl and email in the jira section of the config.");
   }
   const token = env[config.apiTokenEnv];
   if (token === undefined || token === "") {
+    const checked = envFile === undefined ? "" : ` (checked ${envFile})`;
     throw new PaneAdeError(
-      `Set ${config.apiTokenEnv} to a Jira API token in the shell or in the pane's .env file.`,
+      `Set ${config.apiTokenEnv} to a Jira API token in the shell or in the pane's .env file${checked}.`,
     );
   }
   return {

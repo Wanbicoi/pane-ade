@@ -1,4 +1,4 @@
-import { resolve } from "node:path";
+import { join } from "node:path";
 import { PaneAdeError } from "@pane-ade/sdk";
 import { defineServerPane, method, type PaneHostContext } from "@pane-ade/sdk/server";
 import { attachmentIdOf } from "../shared/attachment-route.ts";
@@ -9,14 +9,12 @@ import {
   countIssues,
   fetchIssue,
   type JiraSite,
+  paneDirOf,
   paneEnvOf,
   searchIssues,
   siteOf,
 } from "./jira.ts";
 import { savedQueriesOf } from "./saved-queries.ts";
-
-// The pane folder, which holds the `.env` file and `pane-ade.json`; this file is in `src/server`.
-const PANE_DIR = resolve(import.meta.dir, "../..");
 
 // `config` is read on every call, so an edit applies to the next search or issue.
 function configOf(ctx: PaneHostContext): JiraConfig {
@@ -28,7 +26,9 @@ function configOf(ctx: PaneHostContext): JiraConfig {
 }
 
 function siteFor(ctx: PaneHostContext): JiraSite {
-  return siteOf(configOf(ctx), paneEnvOf(PANE_DIR, process.env));
+  // The `.env` file and `pane-ade.json` sit in the pane folder.
+  const envFile = join(paneDirOf(process.env), ".env");
+  return siteOf(configOf(ctx), paneEnvOf(envFile, process.env), envFile);
 }
 
 // rules: TS-23 exception — the loader imports a pane's server entry as its default export (docs/loader.md); remove when the loader accepts named exports.

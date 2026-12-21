@@ -201,6 +201,7 @@ export class PaneSupervisor implements SupervisedPane {
       serverEntry: this.options.serverEntry,
       dataDir: this.options.dataDir,
       cwd: this.options.cwd,
+      ...(this.options.paneDir ? { paneDir: this.options.paneDir } : {}),
       env: this.options.env,
       config: this.latestConfig,
       runner: this.options.runner,

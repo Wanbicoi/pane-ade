@@ -64,6 +64,8 @@ export interface SuperviseOptions {
   serverEntry: string;
   dataDir: string;
   cwd: string;
+  /** The user pane's own folder, which the child reads as PANE_ADE_PANE_DIR. */
+  paneDir?: string;
   /** NOTE: Resolved lazily: the app binds workspaces after the services exist. */
   bridge: () => Promise<PaneBridge>;
   declared?: ServiceDeclaration;

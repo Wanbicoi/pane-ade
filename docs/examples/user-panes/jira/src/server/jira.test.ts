@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { JiraConfig } from "../shared/config.ts";
-import { issueApiUrl, type JiraSite, paneEnvOf, searchUrl, siteOf } from "./jira.ts";
+import { issueApiUrl, type JiraSite, paneDirOf, paneEnvOf, searchUrl, siteOf } from "./jira.ts";
 
 const site: JiraSite = {
   baseUrl: "https://example.atlassian.net",
@@ -41,6 +41,17 @@ describe("request urls", () => {
   });
 });
 
+describe("paneDirOf", () => {
+  test("reads the folder the loader names", () => {
+    expect(paneDirOf({ PANE_ADE_PANE_DIR: "/panes/jira" })).toBe("/panes/jira");
+  });
+
+  test("refuses to guess when the loader named no folder", () => {
+    expect(() => paneDirOf({})).toThrow("PANE_ADE_PANE_DIR is unset");
+    expect(() => paneDirOf({ PANE_ADE_PANE_DIR: "" })).toThrow("PANE_ADE_PANE_DIR is unset");
+  });
+});
+
 describe("paneEnvOf", () => {
   // A fresh pane folder per test, so no `.env` leaks between them.
   const withFolder = (file: string | undefined, body: (dir: string) => void) => {
@@ -55,34 +66,36 @@ describe("paneEnvOf", () => {
 
   test("reads the token from the pane folder's .env file", () => {
     withFolder("JIRA_API_TOKEN=from-file\n", (dir) => {
-      expect(siteOf(config, paneEnvOf(dir, {})).token).toBe("from-file");
+      expect(siteOf(config, paneEnvOf(join(dir, ".env"), {})).token).toBe("from-file");
     });
   });
 
   test("the shell's variables win over the .env file", () => {
     withFolder("JIRA_API_TOKEN=from-file\n", (dir) => {
-      expect(siteOf(config, paneEnvOf(dir, { JIRA_API_TOKEN: "from-shell" })).token).toBe(
-        "from-shell",
-      );
+      expect(
+        siteOf(config, paneEnvOf(join(dir, ".env"), { JIRA_API_TOKEN: "from-shell" })).token,
+      ).toBe("from-shell");
     });
   });
 
   test("a missing .env file adds nothing", () => {
     withFolder(undefined, (dir) => {
-      expect(paneEnvOf(dir, { A: "1" })).toEqual({ A: "1" });
+      expect(paneEnvOf(join(dir, ".env"), { A: "1" })).toEqual({ A: "1" });
     });
   });
 
   test("an unreadable .env file names the file instead of failing raw", () => {
     withFolder(undefined, (dir) => {
       mkdirSync(join(dir, ".env"));
-      expect(() => paneEnvOf(dir, {})).toThrow("Cannot read the Jira pane's .env file");
+      expect(() => paneEnvOf(join(dir, ".env"), {})).toThrow(
+        "Cannot read the Jira pane's .env file",
+      );
     });
   });
 
   test("the .env file takes quoted values and skips comments", () => {
     withFolder('# jira\nJIRA_API_TOKEN="tok with space"\n', (dir) => {
-      expect(paneEnvOf(dir, {}).JIRA_API_TOKEN).toBe("tok with space");
+      expect(paneEnvOf(join(dir, ".env"), {}).JIRA_API_TOKEN).toBe("tok with space");
     });
   });
 });
@@ -96,6 +109,12 @@ describe("siteOf", () => {
 
   test("refuses to start without the token", () => {
     expect(() => siteOf(config, {})).toThrow("Set JIRA_API_TOKEN");
+  });
+
+  test("the missing-token error names the .env file it checked", () => {
+    expect(() => siteOf(config, {}, "/panes/jira/.env")).toThrow(
+      "Set JIRA_API_TOKEN to a Jira API token in the shell or in the pane's .env file (checked /panes/jira/.env).",
+    );
   });
 
   test("names the missing site fields instead of failing at startup", () => {

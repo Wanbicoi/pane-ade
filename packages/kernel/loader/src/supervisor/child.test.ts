@@ -22,6 +22,7 @@ describe("pane child spawn", () => {
         serverEntry: "/pane/server.ts",
         dataDir: "/data/notes",
         cwd: "/pane",
+        paneDir: "/srv/panes/notes",
         env: { PATH: "/bin", HOME: "/home/user" },
         config: null,
         runner,
@@ -39,7 +40,12 @@ describe("pane child spawn", () => {
         stdin: "pipe",
         stdout: "pipe",
         stderr: "pipe",
-        env: { PATH: "/bin", HOME: "/home/user", PANE_ADE_PANE_PACKAGE_ID: "notes" },
+        env: {
+          PATH: "/bin",
+          HOME: "/home/user",
+          PANE_ADE_PANE_PACKAGE_ID: "notes",
+          PANE_ADE_PANE_DIR: "/srv/panes/notes",
+        },
       },
     ]);
   });

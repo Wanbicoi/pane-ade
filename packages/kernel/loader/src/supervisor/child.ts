@@ -16,6 +16,8 @@ interface SpawnChildOptions {
   serverEntry: string;
   dataDir: string;
   cwd: string;
+  /** The pane's own folder, from the loader; absent for a built-in child. */
+  paneDir?: string;
   env: Readonly<Record<string, string | undefined>>;
   config: { section: unknown } | null;
   runner: CommandRunner;
@@ -37,7 +39,11 @@ export function spawnChild(options: SpawnChildOptions): SpawnedChild {
     stdin: "pipe",
     stdout: "pipe",
     stderr: "pipe",
-    env: { ...options.env, PANE_ADE_PANE_PACKAGE_ID: options.id },
+    env: {
+      ...options.env,
+      PANE_ADE_PANE_PACKAGE_ID: options.id,
+      PANE_ADE_PANE_DIR: options.paneDir,
+    },
   };
   const child = options.runner.spawn(command);
   const stdin = child.stdin;
