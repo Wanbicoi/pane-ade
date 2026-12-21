@@ -348,6 +348,21 @@ describe("links config", () => {
     });
   });
 
+  test("a Windows drive path links whole, with its line, and is not cut to its file name", () => {
+    load({}, (config) => {
+      expect(
+        matches(
+          config,
+          "at C:\\repo\\src\\a.ts:12, C:/repo/b.ts:3:4 and C:\\x\\README.md, not src\\c.ts:5",
+        ).filter((m) => m.startsWith("editor.openLink:")),
+      ).toEqual([
+        "editor.openLink:C:\\repo\\src\\a.ts:12",
+        "editor.openLink:C:/repo/b.ts:3:4",
+        "editor.openLink:C:\\x\\README.md",
+      ]);
+    });
+  });
+
   test("bare words and urls are not file links", () => {
     load({}, (config) => {
       expect(

@@ -133,6 +133,17 @@ describe("paths on Windows and with a backslash", () => {
     );
   });
 
+  test("a markdown link or image to a drive path is a file, not a scheme", () => {
+    expect(classifyMarkdownLink("/repo/README.md", "C:\\repo\\a.md")).toMatchObject({
+      kind: "file",
+      target: { path: "C:/repo/a.md" },
+      resolvable: true,
+    });
+    expect(resolveImageSource("/repo/README.md", "C:\\repo\\x.png", "w")).toContain(
+      encodeURIComponent("C:/repo/x.png"),
+    );
+  });
+
   test("a Linux file with a backslash in its name keeps it", () => {
     const resolved = resolveImageSource("/repo/a\\b/README.md", "x\\y.png", "w");
     expect(resolved).toContain(encodeURIComponent("/repo/a\\b/x\\y.png"));

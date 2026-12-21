@@ -37,6 +37,18 @@ describe("parseFileLink", () => {
     expect(parseFileLink("./100%.ts")).toEqual({ path: "./100%.ts" });
   });
 
+  test("reads drive paths with either separator, and their line suffix", () => {
+    expect(parseFileLink("C:\\repo\\src\\a.ts:12")).toEqual({
+      path: "C:/repo/src/a.ts",
+      line: 12,
+    });
+    expect(parseFileLink("C:/repo/b.ts:3:4")).toEqual({ path: "C:/repo/b.ts", line: 3, col: 4 });
+    expect(parseFileLink("c:\\x\\README.md#usage")).toEqual({
+      path: "c:/x/README.md",
+      anchor: "usage",
+    });
+  });
+
   test("ignores non-file references", () => {
     expect(parseFileLink("")).toBeNull();
     expect(parseFileLink("#usage")).toBeNull();
@@ -44,7 +56,9 @@ describe("parseFileLink", () => {
     expect(parseFileLink("//cdn.example.com/a.js")).toBeNull();
     expect(parseFileLink("mailto:someone@example.com")).toBeNull();
     expect(parseFileLink("file:///tmp/a.ts")).toBeNull();
-    expect(parseFileLink("C:\\repo\\a.ts")).toBeNull();
+    expect(parseFileLink("C:")).toBeNull();
+    expect(parseFileLink("C:\\")).toBeNull();
     expect(parseFileLink("..\\a.ts")).toBeNull();
+    expect(parseFileLink("src\\a.ts:3")).toBeNull();
   });
 });

@@ -5,17 +5,22 @@ export interface FileLink extends FileTarget {
 }
 
 const LINE_SUFFIX = /^(.*?)(?::(\d+))(?::(\d+))?$/;
+export const DRIVE = /^[a-z]:(?:[\\/]|$)/i;
+const DRIVE_ROOT = /^[a-z]:\/?$/i;
 
 // @unit ui.parse-file-link Parse the text a link pattern matched into a file and position
 // Splits the fragment before decoding so an encoded `#` stays in the
-// filename, then reads an optional `:line` or `:line:col` suffix.
+// filename, then reads an optional `:line` or `:line:col` suffix. A drive path
+// (`C:\a.ts` or `C:/a.ts`) becomes a forward-slash path, the wire form; a
+// backslash elsewhere is a relative Windows path, which stays unlinked.
 export function parseFileLink(raw: string): FileLink | null {
   const trimmed = raw.trim();
   if (!trimmed || trimmed.startsWith("#")) return null;
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) return null;
   if (/^(?:mailto|tel|data|javascript):/i.test(trimmed)) return null;
   if (trimmed.startsWith("//")) return null;
-  if (/^[a-zA-Z]:[\\/]/.test(trimmed) || trimmed.includes("\\")) return null;
+  const drive = DRIVE.test(trimmed);
+  if (!drive && trimmed.includes("\\")) return null;
 
   const hashAt = trimmed.indexOf("#");
   const beforeFragment = hashAt >= 0 ? trimmed.slice(0, hashAt) : trimmed;
@@ -24,8 +29,8 @@ export function parseFileLink(raw: string): FileLink | null {
   const rawPath = queryAt >= 0 ? beforeFragment.slice(0, queryAt) : beforeFragment;
   if (!rawPath) return null;
 
-  const path = decode(rawPath);
-  if (!path) return null;
+  const path = decode(drive ? rawPath.replaceAll("\\", "/") : rawPath);
+  if (!path || DRIVE_ROOT.test(path)) return null;
   const anchor = rawAnchor === undefined ? undefined : decode(rawAnchor);
 
   const match = LINE_SUFFIX.exec(path);

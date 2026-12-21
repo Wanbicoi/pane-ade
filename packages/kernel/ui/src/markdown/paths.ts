@@ -1,6 +1,6 @@
 import { isAbsoluteWirePath, resolveWirePath } from "@pane-ade/core";
 import { fileContentUrl } from "../api.ts";
-import { type FileLink, parseFileLink } from "./file-link.ts";
+import { DRIVE, type FileLink, parseFileLink } from "./file-link.ts";
 
 type MarkdownLinkTarget =
   | { kind: "anchor"; id: string }
@@ -10,6 +10,11 @@ type MarkdownLinkTarget =
 
 const EXTERNAL_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+// A drive letter (`C:/`, `C:\`) matches the scheme shape but is a Windows path.
+
+function isSchemeHref(href: string): boolean {
+  return SCHEME.test(href) && !DRIVE.test(href);
+}
 
 function isExternalHref(href: string): boolean {
   if (href.startsWith("//")) return true;
@@ -53,7 +58,7 @@ export function classifyMarkdownLink(
 
   if (isExternalHref(value)) return { kind: "external", href: value };
 
-  if (SCHEME.test(value)) return { kind: "blocked" };
+  if (isSchemeHref(value)) return { kind: "blocked" };
 
   const target = parseFileLink(value);
   if (!target) return { kind: "blocked" };
@@ -78,7 +83,7 @@ export function resolveImageSource(
   const value = src.trim();
   if (value.length === 0) return null;
   if (isExternalHref(value)) return value;
-  if (SCHEME.test(value)) return null;
+  if (isSchemeHref(value)) return null;
   if (value.startsWith("/api/")) return value;
   if (workspaceId === null) return null;
 
