@@ -1,9 +1,13 @@
+// A drive path takes either separator; importing the wire-path reader here would pull pathe's
+// `process.cwd` into the browser bundle of the core root.
+const DRIVE = /^[A-Za-z]:/;
+
 // @unit core.folder-name Name a workspace after its folder: the last path segment, or the whole path for a root
 // The one place that decides a workspace's default name, so the server and the
 // rename prompt cannot disagree about what a null name restores.
 export function folderName(path: string): string {
   const last = path
-    .split("/")
+    .split(DRIVE.test(path) ? /[\\/]/ : "/")
     .filter((segment) => segment !== "")
     .pop();
   return last !== undefined ? last : path;
