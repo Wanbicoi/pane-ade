@@ -23,6 +23,7 @@ import { classifyMarkdownLink, resolveImageSource } from "./paths.ts";
 import { LINK_TAG, linkOf, rehypeLinks } from "./rehype-links.ts";
 import { rehypeSections } from "./rehype-sections.ts";
 import { rehypeSourceLines } from "./rehype-source-lines.ts";
+import { remarkFrontmatterBlock } from "./remark-frontmatter-block.ts";
 import { useLinkPatterns } from "./use-link-patterns.ts";
 
 interface MarkdownProps {
@@ -223,6 +224,12 @@ export function Markdown({
               { find: (text: string) => findLinksIn(text, linkPane, linkPatterns) },
             ],
           ];
+    // @call ui.markdown-frontmatter Show the leading frontmatter as a YAML block
+    const remarkPlugins: NonNullable<Options["remarkPlugins"]> = [
+      remarkGfm,
+      remarkFrontmatter,
+      remarkFrontmatterBlock,
+    ];
     const rehypePlugins: Plugins = [
       rehypeSlug,
       [rehypeHighlight, { ignoreMissing: true, plainText: ["mermaid"] }],
@@ -234,7 +241,7 @@ export function Markdown({
     ];
     return (
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkFrontmatter]}
+        remarkPlugins={remarkPlugins}
         rehypePlugins={rehypePlugins}
         components={components}
         skipHtml
