@@ -59,7 +59,7 @@ No install. Pick your runner; it prints a URL to open.
 
 ```sh
 npx pane-ade@beta         # npm
-bunx pane-ade@beta        # bun
+bun x pane-ade@beta       # bun
 pnpm dlx pane-ade@beta    # pnpm
 yarn dlx pane-ade@beta    # yarn
 ```
@@ -67,15 +67,15 @@ yarn dlx pane-ade@beta    # yarn
 Or let your agent try it in a throwaway setup. Paste this prompt:
 
 ```text
-Run pane-ade once in a throwaway setup. Pick the first installed runner, in this order: npx (npm), bunx (bun), pnpm dlx, yarn dlx. Check it exists first: `command -v <tool>` on macOS/Linux, `Get-Command <tool>` in PowerShell, or `where.exe <tool>` in cmd.
+Run pane-ade once in a throwaway setup. Pick the first installed runner, in this order: npx (npm), bun x (bun), pnpm dlx, yarn dlx. Check it exists first: `command -v <tool>` on macOS/Linux, `Get-Command <tool>` in PowerShell, or `where.exe <tool>` in cmd.
 
 Create a fresh temp folder and work only inside it:
 - macOS/Linux: `mktemp -d`
 - Windows PowerShell: `New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("pane-ade-" + [guid]::NewGuid()))`
 
-Start the app with the runner, pointing both paths into that folder (quote them if they contain spaces):
-
-  <runner> pane-ade@beta --config "<folder>/pane-ade.json" --db "<folder>/pane-ade.db"
+Start the app with the runner, with the home folder and database in that folder (quote them if they contain spaces). Setting the home folder makes the first run write the starter config there. Set it for this one process only:
+- macOS/Linux: `HOME="<folder>" <runner> pane-ade@beta --db "<folder>/pane-ade.db"`
+- Windows PowerShell: `$env:USERPROFILE="<folder>"; <runner> pane-ade@beta --db "<folder>\pane-ade.db"`, then restore `$env:USERPROFILE` to its old value.
 
 Do not touch the real config (~/.config/pane-ade, %USERPROFILE%\.config\pane-ade) or the real database. Tell me the URL it prints and the folder path. Keep it running until I say stop, then stop it.
 ```
