@@ -97,7 +97,11 @@
   cursor: pointer;
 }
 
-[data-pane-ade-slot="agent-dot"][aria-current="true"],
+/* the focused agent is marked like the active workspace */
+[data-pane-ade-slot="agent-dot"][aria-current="true"] {
+  background: var(--pane-ade-color-active);
+}
+
 [data-pane-ade-slot="agent-dot"]:focus-visible {
   outline: var(--pane-ade-border-w) solid var(--pane-ade-color-fg);
   outline-offset: 2px;

@@ -255,9 +255,10 @@
 }
 
 /* messages written while the agent works: a quiet list above the composer */
+/* the structure layer centres the queue in the chat's column; only its block margin is reset */
 [data-pane-ade-slot="acp-queue"] {
   gap: var(--pane-ade-space);
-  margin: 0;
+  margin-block: 0;
   padding: 0;
   list-style: none;
 }

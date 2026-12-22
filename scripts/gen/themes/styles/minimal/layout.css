@@ -31,10 +31,27 @@
   font-weight: 500;
 }
 
-/* the top bar is one row tall, like the rows beside it, so its buttons match the default */
+/* the bar is as tall as its cards; above it only the page's own gutter stays */
 [data-pane-ade-slot="topbar"] {
-  height: var(--pane-ade-row-h);
+  height: auto;
   padding-block: 0;
+}
+
+[data-pane-ade-slot="dock-side"]:has([data-pane-ade-slot="topbar"]) {
+  padding-top: 0;
+}
+
+/* each region card is a rounded, raised pill around its entries, as tall as a pane header */
+[data-pane-ade-slot="topbar-region"] {
+  box-sizing: border-box;
+  height: calc(var(--pane-ade-row-h) + var(--pane-ade-space));
+  align-items: center;
+  gap: var(--pane-ade-space);
+  margin-block: 0;
+  padding: 0 var(--pane-ade-space);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-color-raised);
 }
 
 [data-pane-ade-slot="stack-tab"] {
@@ -101,4 +118,17 @@
   border-color: var(--pane-ade-color-fg-muted);
   outline: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
+}
+
+/* a workspace icon and an agent icon are as big as the bar's other icon buttons */
+[data-pane-ade-slot="workspace-icon"],
+[data-pane-ade-slot="agent-dot"] {
+  justify-content: center;
+  min-width: var(--pane-ade-row-h);
+  min-height: var(--pane-ade-row-h);
+  padding: 0;
+}
+
+[data-pane-ade-slot="agent-dot"]:hover {
+  background: color-mix(in srgb, var(--pane-ade-color-fg) 5%, var(--pane-ade-color-surface));
 }

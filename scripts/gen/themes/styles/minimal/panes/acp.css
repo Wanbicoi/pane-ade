@@ -20,6 +20,26 @@
   border-radius: calc(var(--pane-ade-radius) * 2);
 }
 
+/* a queued message waits where the user's own message lands: its text is the user's bubble, muted,
+ * on the right of the column, and its send-now and remove buttons sit beside it on the left */
+[data-pane-ade-slot="acp-queue"] {
+  align-items: flex-end;
+}
+
+[data-pane-ade-slot="acp-queue-item"] {
+  flex-direction: row-reverse;
+  max-width: min(80%, 75ch);
+  padding: 0;
+  border: 0;
+}
+
+[data-pane-ade-slot="acp-queue-item"] > span:not([data-pane-ade-slot]) {
+  flex: 0 1 auto;
+  padding: calc(var(--pane-ade-space) * 2);
+  border-radius: calc(var(--pane-ade-radius) * 2);
+  background: var(--pane-ade-color-active);
+}
+
 [data-pane-ade-slot="acp-permission"] {
   border-color: color-mix(in srgb, var(--pane-ade-color-warning) 40%, transparent);
   border-left-width: var(--pane-ade-border-w);

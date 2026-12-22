@@ -11,13 +11,27 @@
  * alternate between two tints. A bar button drops its brackets, since the
  * block is already its edge. */
 [data-pane-ade-slot="topbar"] {
-  background: var(--pane-ade-color-surface);
-  gap: 0;
-  height: var(--pane-ade-row-h);
+  gap: 1ch;
+  height: calc(var(--pane-ade-row-h) + 2px);
   padding: 0;
 }
 
+/* each region card is a tinted block around its entries, joined edge to edge inside it */
 [data-pane-ade-slot="topbar-region"] {
+  gap: 0;
+  background: var(--pane-ade-color-surface);
+}
+
+/* every bar button, a workspace or agent icon too, is an icon with half a cell either side */
+[data-pane-ade-slot="bar-entry"] > [data-pane-ade-slot="button"],
+[data-pane-ade-slot="workspace-icons"] > [data-pane-ade-slot="workspace-icon"],
+[data-pane-ade-slot="agent-dots"] > [data-pane-ade-slot="agent-dot"] {
+  width: auto;
+  height: var(--pane-ade-row-h);
+  padding: 0 0.5ch;
+}
+
+[data-pane-ade-slot="workspace-icons"] {
   gap: 0;
 }
 
@@ -47,13 +61,12 @@
 
 [data-pane-ade-slot="bar-entry"] {
   height: var(--pane-ade-row-h);
-  padding: 0 0.5ch;
+  padding: 0;
 }
 
 [data-pane-ade-slot="topbar-region"][data-region="left"]
   > [data-pane-ade-slot="bar-entry"]:first-child {
   font-weight: 700;
-  padding: 0 1ch;
 }
 
 [data-pane-ade-slot="bar-entry"] > [data-pane-ade-slot="button"] {
