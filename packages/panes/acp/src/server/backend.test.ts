@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { Host, HostSpawnOptions } from "@pane-ade/sdk";
 import { createLocalHost } from "../../../../kernel/host/src/index.ts";
 import type { AcpBackend } from "../shared/contract/index.ts";
-import { agentEnvironment, agentProcessOnHost, selfBackend } from "./backend.ts";
+import { agentEnvironment, agentProcessOnHost, agentProcessWith, selfBackend } from "./backend.ts";
 
 const far: Host = { ...createLocalHost(), id: "far" };
 
@@ -129,6 +129,47 @@ describe("an agent that runs on a host", () => {
       expect(spawned).toHaveLength(1);
       expect(spawned[0]).toMatchObject({ command: "cat", args: ["-"], cwd: dir });
       expect(spawned[0]?.env).toEqual({ PANE_ADE: "1", PANE_ADE_PANE_ID: "pane-7", TOKEN: "t" });
+    } finally {
+      agent.dispose();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("the listen address the server was started with reaches the agent, and nothing else from the shell does", async () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pane-ade-agent-")));
+    const spawned: HostSpawnOptions[] = [];
+    const base = recording(spawned);
+    let spawnReturned: () => void = () => undefined;
+    const started = new Promise<void>((resolve) => {
+      spawnReturned = resolve;
+    });
+    const watched: Host = {
+      ...base,
+      exec: {
+        ...base.exec,
+        spawn: async (options) => {
+          const process = await base.exec.spawn(options);
+          spawnReturned();
+          return process;
+        },
+      },
+    };
+    const agent = agentProcessWith({
+      host: Promise.resolve(watched),
+      backend: { command: "cat", args: ["-"], env: {} },
+      cwd: dir,
+      paneId: "pane-7",
+      agent: "claude",
+      inherited: { PANE_ADE_HOST: "127.0.0.1", PANE_ADE_PORT: "4700", OTHER: "x" },
+    });
+    try {
+      await started;
+      expect(spawned[0]?.env).toEqual({
+        PANE_ADE: "1",
+        PANE_ADE_PANE_ID: "pane-7",
+        PANE_ADE_HOST: "127.0.0.1",
+        PANE_ADE_PORT: "4700",
+      });
     } finally {
       agent.dispose();
       rmSync(dir, { recursive: true, force: true });

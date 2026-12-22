@@ -161,13 +161,7 @@ export interface AgentProcessStreams {
   dispose(): void;
 }
 
-// @unit acp.agent-process-on-host Start the agent process on a host as byte streams
-// Everything about the agent is the host's, this machine's included: the program is found on the
-// host, runs as the host's user with the host's environment (only the pane's markers are added),
-// and in a directory on it. The streams are usable before the process exists: what is written waits for
-// it, and what it says is queued for whoever reads. A host that cannot be reached, or a
-// program that is not there, ends `exited` with the reason.
-/** @public Exercised by the tests; `spawnBackend` frames it as ACP messages. */
+/** @public Exercised by the tests; starts with no inherited environment. */
 export function agentProcessOnHost(
   host: Promise<Host>,
   backend: AcpBackend | null,
@@ -175,6 +169,28 @@ export function agentProcessOnHost(
   paneId: string,
   agent: AcpAgent = DEFAULT_ACP_AGENT,
 ): AgentProcessStreams {
+  return agentProcessWith({ host, backend, cwd, paneId, agent, inherited: {} });
+}
+
+/** What the agent process starts from; `inherited` is the server's own environment, which only the listen address is taken from. */
+interface AgentProcessRequest {
+  host: Promise<Host>;
+  backend: AcpBackend | null;
+  cwd: string;
+  paneId: string;
+  agent: AcpAgent;
+  inherited: Readonly<Record<string, string | undefined>>;
+}
+
+// @unit acp.agent-process-on-host Start the agent process on a host as byte streams
+// Everything about the agent is the host's, this machine's included: the program is found on the
+// host, runs as the host's user with the host's environment (only the pane's markers are added),
+// and in a directory on it. The streams are usable before the process exists: what is written waits for
+// it, and what it says is queued for whoever reads. A host that cannot be reached, or a
+// program that is not there, ends `exited` with the reason.
+/** @public Exercised by the tests; `agentProcessOnHost` and `spawnBackend` pass it the environment they run with. */
+export function agentProcessWith(request: AgentProcessRequest): AgentProcessStreams {
+  const { host, backend, cwd, paneId, agent, inherited } = request;
   // NOTE: Named once the host is reached; until then the backend's own name is what is reported.
   let command = backend?.command ?? installedBackend(agent).command;
   let output!: ReadableStreamDefaultController<Uint8Array>;
@@ -211,7 +227,7 @@ export function agentProcessOnHost(
       args: chosen.args,
       cwd,
       // @call acp.agent-environment Give the agent its own pane id
-      env: agentEnvironment(paneId, chosen.env, process.env),
+      env: agentEnvironment(paneId, chosen.env, inherited),
       onData: (bytes) => {
         if (!ended) output.enqueue(bytes);
       },
@@ -255,10 +271,17 @@ export function agentProcessOnHost(
 // reason, so the session reports it instead of waiting on a stream that never opens.
 export const spawnBackend: AgentConnector = (backend, cwd, paneId, host, agent) => {
   // @call acp.agent-process-on-host Start the process on the host
-  const process = agentProcessOnHost(host, backend, cwd, paneId, agent);
+  const agentProcess = agentProcessWith({
+    host,
+    backend,
+    cwd,
+    paneId,
+    agent,
+    inherited: process.env,
+  });
   return {
-    target: ndJsonStream(process.input, process.output),
-    exited: process.exited,
-    dispose: process.dispose,
+    target: ndJsonStream(agentProcess.input, agentProcess.output),
+    exited: agentProcess.exited,
+    dispose: agentProcess.dispose,
   };
 };
