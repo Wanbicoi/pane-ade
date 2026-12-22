@@ -15,7 +15,7 @@ Run `pane-ade` by name. When it is not on the `PATH` but `PANE_ADE_SELF` is set 
 1. Run `env | grep '^PANE_ADE'` (on Windows PowerShell: `Get-ChildItem env: | Where-Object Name -like 'PANE_ADE*'`). Done when you know which case below applies.
 
 - `PANE_ADE=1` and `PANE_ADE_PANE_ID` are set: you run in a pane-ade pane. `PANE_ADE_PANE_ID` is your own pane; never close it.
-- `PANE_ADE_PORT` is set but `PANE_ADE=1` is not: the server is reachable from this shell, but you are not in a pane. Pass `--url http://127.0.0.1:$PANE_ADE_PORT`.
+- `PANE_ADE_URL` is set (or `PANE_ADE_PORT` is set but `PANE_ADE=1` is not): the server is reachable from this shell, but you may not be in a pane. `PANE_ADE_URL` is the address this shell reaches the server at, and `ctl` uses it before the bind host `PANE_ADE_HOST`. Without it pass `--url http://127.0.0.1:$PANE_ADE_PORT`.
 - No `PANE_ADE*` variable is set: you are outside pane-ade. Pass `--url http://host:port` for the server, or ask the user for it.
 
 ## Reference
@@ -52,7 +52,7 @@ Last resort: when this skill, its references, `pane-ade ctl call doctor.report` 
 3. Run `pane-ade ctl call <path> '<json>'`. Done when the call returns without error.
 4. Read back with `pane.list`, `surface.get` or `terminal.read`. Done when the read-back shows the change.
 
-- Outside a pane-ade terminal, pass `--url http://host:port` right after `ctl` or after the verb (`pane-ade ctl --url … call …`); the default is `127.0.0.1:4780`. `--port <n>` and the `PANE_ADE_PORT` variable name only the port.
+- Outside a pane-ade terminal, pass `--url http://host:port` right after `ctl` or after the verb (`pane-ade ctl --url … call …`); the default is `127.0.0.1:4780`. `--port <n>` and the `PANE_ADE_PORT` variable name only the port. An inherited `PANE_ADE_URL` beats `PANE_ADE_PORT` and `PANE_ADE_HOST`, so clear it when you target another port.
 - `pane.create` and `pane.split` return the new pane's record, so its id is `.id`. `userPane.invoke` returns `{"result": …}`. `--field <path>` on `call` prints one value of the result without a JSON tool: `pane-ade ctl call --field id pane.create '{"type":"<type>"}'` prints the id, and `--field result.0.name` walks an array.
 - On Windows, run `ctl` from PowerShell 7 (`pwsh`) or `cmd`, never Windows PowerShell 5.1: it splits a JSON argument that holds a space. In `cmd`, quote the JSON as `"{\"title\":\"my build\"}"`.
 - A command (the palette, a shortcut) runs in the browser. Run one with `pane-ade eval "runCommand('<id>')"`; it needs `"dev": { "eval": true }` in the config, and `pane-ade ctl procedures eval.client` describes the rest.
@@ -99,8 +99,8 @@ Skip the discovery steps above for these. `<me>` is `PANE_ADE_PANE_ID`; write it
 A new pane folder loads only after a restart, and you never restart the server your chat runs on. Start a scratch pane-ade of your own instead: its own port, database and config folder, so nothing of the user's changes. `<scratch>` is a new folder such as `/tmp/pane-ade-scratch`, and `<port>` a free port.
 
 1. Make the scratch config folder, with the pane linked in and the user's themes. Done when `<scratch>/config.json` holds `{ "ui": <the user's ui section> }` (without `ui.themes` the page renders unstyled) and `<scratch>/user-panes/<id>` links to the real pane folder: `mkdir -p <scratch>/user-panes && ln -s <config folder>/user-panes/<id> <scratch>/user-panes/<id>`. The link means an edit to the real folder is live here, and `pane-ade bun install` in the real folder serves both.
-2. Start it detached. The `PANE_ADE*` variables of your own pane point at the user's server, so remove them for this one command: `env -u PANE_ADE -u PANE_ADE_PORT -u PANE_ADE_HOST -u PANE_ADE_PANE_ID -u PANE_ADE_SELF setsid nohup pane-ade --port <port> --db <scratch>/pane-ade.db --config <scratch>/config.json > <scratch>/server.log 2>&1 & echo $! > <scratch>/pid`. Done when `<scratch>/server.log` says `listening on http://127.0.0.1:<port>` and `[pane-ade:<id>] loaded`. A port in use fails with `EADDRINUSE`: pick another.
-3. Drive it with the port on each call: `PANE_ADE_PORT=<port> pane-ade ctl call userPane.reload '{"id":"<id>"}'`, then `pane.create`, `userPane.invoke` and the rest of "Build a pane". A browser is optional: with `"dev": { "eval": true }` in the scratch config, `pane-ade eval` runs a script in a page opened at `http://127.0.0.1:<port>`.
+2. Start it detached. The `PANE_ADE*` variables of your own pane point at the user's server, so remove them for this one command: `env -u PANE_ADE -u PANE_ADE_PORT -u PANE_ADE_HOST -u PANE_ADE_URL -u PANE_ADE_PANE_ID -u PANE_ADE_SELF setsid nohup pane-ade --port <port> --db <scratch>/pane-ade.db --config <scratch>/config.json > <scratch>/server.log 2>&1 & echo $! > <scratch>/pid`. Done when `<scratch>/server.log` says `listening on http://127.0.0.1:<port>` and `[pane-ade:<id>] loaded`. A port in use fails with `EADDRINUSE`: pick another.
+3. Drive it with the port on each call: `env -u PANE_ADE_URL PANE_ADE_PORT=<port> pane-ade ctl call userPane.reload '{"id":"<id>"}'`, then `pane.create`, `userPane.invoke` and the rest of "Build a pane". A browser is optional: with `"dev": { "eval": true }` in the scratch config, `pane-ade eval` runs a script in a page opened at `http://127.0.0.1:<port>`.
 4. Stop it when done: `kill $(cat <scratch>/pid)`. Kill by that pid and not with `pkill -f <pattern>`: the pattern also matches your own shell command and kills it.
 
 ## Replace a built-in

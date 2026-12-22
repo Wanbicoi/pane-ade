@@ -492,6 +492,18 @@ describe("agentEnvironment", () => {
       PANE_ADE_PORT: "4700",
     });
   });
+
+  test("the client-reachable URL reaches the agent beside the bind address", () => {
+    const env = agentEnvironment(
+      "pane-7",
+      {},
+      { PANE_ADE_HOST: "0.0.0.0", PANE_ADE_PORT: "4700", PANE_ADE_URL: "http://172.28.0.1:4700" },
+    );
+    expect(env).toMatchObject({
+      PANE_ADE_HOST: "0.0.0.0",
+      PANE_ADE_URL: "http://172.28.0.1:4700",
+    });
+  });
 });
 
 describe("the compiled program's own adapter", () => {

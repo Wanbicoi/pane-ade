@@ -32,19 +32,21 @@ export type AgentConnector = (
   agent: AcpAgent,
 ) => AgentLink;
 
-// @unit acp.agent-environment What pane-ade adds to the agent's environment: its own pane id, the server's listen address, then the backend's overrides
-// The listen address is what the server gives its own children, so a shell the agent runs can
-// call the server (`pane-ade ctl`) without a port of its own.
+// @unit acp.agent-environment What pane-ade adds to the agent's environment: its own pane id, the server's bind and reachable addresses, then the backend's overrides
+// The server's addresses are what the server gives its own children, so a shell the agent runs can
+// call the server (`pane-ade ctl`) without a port of its own. PANE_ADE_URL is the address that
+// shell can reach; PANE_ADE_HOST is the address the server binds, which a client may not reach.
 /** @public Tested directly; `agentProcessOnHost` is the caller. */
 export function agentEnvironment(
   paneId: string,
   overrides: Readonly<Record<string, string>>,
   inherited: Readonly<Record<string, string | undefined>> = {},
 ): Record<string, string> {
-  const listen: Record<string, string> = {};
-  if (inherited.PANE_ADE_HOST !== undefined) listen.PANE_ADE_HOST = inherited.PANE_ADE_HOST;
-  if (inherited.PANE_ADE_PORT !== undefined) listen.PANE_ADE_PORT = inherited.PANE_ADE_PORT;
-  return { PANE_ADE: "1", PANE_ADE_PANE_ID: paneId, ...listen, ...overrides };
+  const serverAddress: Record<string, string> = {};
+  if (inherited.PANE_ADE_HOST !== undefined) serverAddress.PANE_ADE_HOST = inherited.PANE_ADE_HOST;
+  if (inherited.PANE_ADE_PORT !== undefined) serverAddress.PANE_ADE_PORT = inherited.PANE_ADE_PORT;
+  if (inherited.PANE_ADE_URL !== undefined) serverAddress.PANE_ADE_URL = inherited.PANE_ADE_URL;
+  return { PANE_ADE: "1", PANE_ADE_PANE_ID: paneId, ...serverAddress, ...overrides };
 }
 
 /** Each adapter: the program's own command that runs it, the name another host installs it under, and the agent program it starts. */

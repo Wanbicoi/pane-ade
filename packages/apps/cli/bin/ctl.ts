@@ -15,7 +15,7 @@ The procedures are the ones the browser uses, so anything the UI can do to the s
 Example: pane-ade ctl call pane.create '{"type":"terminal","title":"build"}'
 Print one value with --field: pane-ade ctl call --field id pane.create '{"type":"terminal"}' prints the new pane's id.
 
-Target: --url <http://host:port>, or --host/--port, or PANE_ADE_HOST/PANE_ADE_PORT (default ${DEFAULT_HOST}:${DEFAULT_PORT}).`;
+Target: --url <http://host:port>, or --host/--port, or PANE_ADE_URL, or PANE_ADE_HOST/PANE_ADE_PORT (default ${DEFAULT_HOST}:${DEFAULT_PORT}). PANE_ADE_URL is the address this shell can reach; PANE_ADE_HOST is the address the server binds.`;
 
 export interface CtlOptions {
   url?: string;
@@ -34,12 +34,19 @@ const procedureListSchema = z.array(
   z.object({ path: z.string(), type: z.enum(["query", "mutation", "subscription"]) }).loose(),
 );
 
+/** @public The URL `ctl` targets. An explicit --url/--host/--port wins over the env; PANE_ADE_URL wins over the bind host and port. Tested directly; `connect` is the caller. */
+export function ctlBaseUrl(options: CtlOptions, env: NodeJS.ProcessEnv): string {
+  if (options.url !== undefined) return options.url;
+  const explicit = options.host !== undefined || options.port !== undefined;
+  if (!explicit && env.PANE_ADE_URL) return env.PANE_ADE_URL;
+  const port = options.port ?? env.PANE_ADE_PORT ?? String(DEFAULT_PORT);
+  return `http://${options.host ?? env.PANE_ADE_HOST ?? DEFAULT_HOST}:${port}`;
+}
+
 // @unit cli.ctl-connect Find the running server and open a control-plane client
 // The server trusts loopback callers, so no credential is sent.
 function connect(options: CtlOptions): Procedures {
-  const port = options.port ?? process.env.PANE_ADE_PORT ?? String(DEFAULT_PORT);
-  const base =
-    options.url ?? `http://${options.host ?? process.env.PANE_ADE_HOST ?? DEFAULT_HOST}:${port}`;
+  const base = ctlBaseUrl(options, process.env);
   const client = createTRPCUntypedClient({
     links: [
       httpBatchLink({
