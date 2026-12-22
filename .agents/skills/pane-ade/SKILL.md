@@ -27,7 +27,7 @@ Read the reference that matches the task, and only that one:
 
 ## Read the source
 
-When this skill and its references do not answer a question, read pane-ade's own code. It matches the installed version; a clone of the repo may not.
+Last resort: when this skill, its references, `pane-ade ctl call doctor.report` and `pane-ade ctl procedures` do not answer a question, read pane-ade's own code. It matches the installed version; a clone of the repo may not. Reading the source is slower and noisier than the steps above, so try them first.
 
 1. Run `pane-ade ref source <new-dir>`. Done when `<new-dir>/packages/` and `<new-dir>/docs/` exist.
 2. Search it (`rg <term> <new-dir>`). Done when you found the code that answers the question.
@@ -39,6 +39,7 @@ When this skill and its references do not answer a question, read pane-ade's own
 
 - `pane-ade user-panes` lists built-in and user panes; its first line names the config folder.
 - The config is `config.json` in that folder: edit the JSON, then check `pane-ade ctl call doctor.report`. Every `ctl` call needs a running server; `pane-ade daemon status` works without one.
+- `doctor.report` `configFiles` lists every config file the server reads, each user pane's included; for triage, look at `error` and `loaded`. `pane-ade ctl procedures doctor` gives the fields.
 - `pane-ade ctl call catalog.get` lists pane types, commands and pane packages with load errors.
 - `pane-ade ctl procedures [namespace]` gives each procedure's input before a call.
 
@@ -70,7 +71,7 @@ Skip the discovery steps above for these. `<me>` is `PANE_ADE_PANE_ID`; write it
 
 ## Troubleshoot
 
-1. Run `pane-ade ctl call doctor.report`. Done when every failing item is named: version, config folder, `config.error`, theme files, database, pane load errors and the log path.
+1. Run `pane-ade ctl call doctor.report`. Done when every failing item is named: version, config folder, `config.error`, each `configFiles` entry whose `error` is set, theme files, database, pane load errors and the log path.
 2. Read the last 20 lines of `diagnostics.log` in the config folder. Done when the cause is found or you know which pane or subsystem to trace.
 3. Trace the subsystem and read the trace. Done when the trace shows the failing step.
 
