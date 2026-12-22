@@ -41,6 +41,7 @@ const editorView: PaneView = {
   // @call editor.toggle-wrap Toggle word wrap from the header
   // @call editor.apply-vim Edit with vim keys unless the pane turns them off
   // @call editor.toggle-vim Toggle vim keys from the header
+  // @call editor.ex-command Let :w, :q, :wq and :x act on this pane
   // @call editor.copy-yank Copy a yank to the system clipboard
   // @call editor.apply-yank-on-focus Apply the pane's clipboard choice on focus
   // @call editor.apply-yank-target Follow the pane's clipboard choice while it has focus

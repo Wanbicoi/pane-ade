@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   CardBody,
+  closePanes,
   loadLanguage,
   type Pane,
   setPaneView,
@@ -36,6 +37,7 @@ import { linkClickExtension } from "./links.ts";
 import { clearRestoredLine, markRestoredLine, restoredLineExtension } from "./restored-line.ts";
 import { editorSelection } from "./selection.ts";
 import { applyYankOnFocus, setYankTarget, yankTargetOf } from "./vim-clipboard.ts";
+import { registerVimExHandlers } from "./vim-ex.ts";
 
 const INDENT_GUIDE = "var(--pane-ade-editor-indent-guide, rgba(139, 148, 165, 0.25))";
 const INDENT_GUIDE_ACTIVE = "var(--pane-ade-editor-indent-guide-active, rgba(139, 148, 165, 0.6))";
@@ -75,7 +77,7 @@ export function EditorPane({ pane }: { pane: Pane }): ReactElement {
   const [changedOnDisk, setChangedOnDisk] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
-  const saveRef = useRef<() => void>(() => {});
+  const saveRef = useRef<() => Promise<boolean>>(() => Promise.resolve(false));
   const languageComp = useRef(new Compartment());
   const wrapComp = useRef(new Compartment());
   const vimComp = useRef(new Compartment());
@@ -194,7 +196,7 @@ export function EditorPane({ pane }: { pane: Pane }): ReactElement {
             {
               key: "Mod-s",
               run: () => {
-                saveRef.current();
+                saveRef.current().catch((err: unknown) => setSaveProblem(errorMessage(err)));
                 return true;
               },
             },
@@ -220,6 +222,13 @@ export function EditorPane({ pane }: { pane: Pane }): ReactElement {
       }),
     });
     viewRef.current = view;
+    // @call editor.ex-command Let :w, :q, :wq and :x act on this pane
+    registerVimExHandlers(view, {
+      save: () => saveRef.current(),
+      dirty: () => dirtyRef.current,
+      refuse: (message) => setSaveProblem(message),
+      close: () => closePanes([pane.id]),
+    });
     return () => {
       const current = viewRef.current;
       if (current) {
@@ -388,19 +397,23 @@ export function EditorPane({ pane }: { pane: Pane }): ReactElement {
   useFileWatch(pane, path, () => onDiskChange("decide"));
 
   // @unit editor.save-file Save the file to disk and clear the draft
-  const doSave = (): void => {
+  const doSave = (): Promise<boolean> => {
     const view = viewRef.current;
-    if (!view || !path) return;
+    if (!view || !path) return Promise.resolve(false);
     // @call editor.write-file Write the file to the workspace
-    writeFile(path, view.state.doc.toString(), workspaceId)
+    return writeFile(path, view.state.doc.toString(), workspaceId)
       .then(() => {
         setDirty(false);
         setSaveProblem(null);
         setChangedOnDisk(false);
         // @call editor.drop-draft Drop the draft once saved
         dropDraft(pane.id);
+        return true;
       })
-      .catch((err) => setSaveProblem(errorMessage(err)));
+      .catch((err) => {
+        setSaveProblem(errorMessage(err));
+        return false;
+      });
   };
   saveRef.current = doSave;
   usePaneHandlers(pane.id, { save: doSave });
