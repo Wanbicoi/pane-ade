@@ -15,6 +15,7 @@ export {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./dropdown-menu.tsx";
+export { GuideLine } from "./guide-line.tsx";
 export { Icon } from "./icon.tsx";
 export { Input } from "./input.tsx";
 export { List } from "./list.tsx";

@@ -139,6 +139,13 @@ describe("an activity block, opened", () => {
     expect(screen.queryByRole("list", { name: "Actions" })).toBeNull();
   });
 
+  test("the open list's indent line closes it", async () => {
+    group([tool("a"), tool("b")], { open: true });
+    await userEvent.click(screen.getByRole("button", { name: "Fold this list" }));
+    expect(screen.queryByRole("list", { name: "Actions" })).toBeNull();
+    expect(summary().getAttribute("aria-expanded")).toBe("false");
+  });
+
   test("a finished last call stays closed with the rest", () => {
     group(
       [

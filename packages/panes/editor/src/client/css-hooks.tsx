@@ -191,6 +191,17 @@ export const editorCssHooks: readonly CssHooksScenario[] = [
   {
     kind: "pane",
     name: "markdown",
+    title: "Code block and folding",
+    about:
+      "A code block's header holds the copy button and the collapse toggle (`markdown-code-bar`). " +
+      "A heading's section and a nested list fold from their guide (`guide-line`).",
+    render: markdown({
+      content: "## Code\n\n```ts\nconst a = 1;\n```\n\n## List\n\n- outer\n  - inner\n",
+    }),
+  },
+  {
+    kind: "pane",
+    name: "markdown",
     title: "A link in the preview text",
     about:
       "A configured link pattern that lists the markdown pane turns its matches in the " +

@@ -18,6 +18,7 @@ import { ColumnResizeHandle } from "../ui/column-resize-handle.tsx";
 import { ResizableTable } from "../ui/resizable-table.tsx";
 import { workbench } from "../workbench.ts";
 import { MarkdownCodeBlock } from "./MarkdownCodeBlock.tsx";
+import { MarkdownGuidedBlock } from "./MarkdownGuidedBlock.tsx";
 import { MarkdownLink } from "./MarkdownLink.tsx";
 import { MermaidDiagram } from "./MermaidDiagram.tsx";
 import { classifyMarkdownLink, resolveImageSource } from "./paths.ts";
@@ -59,6 +60,24 @@ function openFileLink(target: FileTarget, from: { paneId?: string; path: string 
     from: { paneId: from.paneId, path: from.path ?? undefined },
     placement: "split",
   });
+}
+
+// @unit ui.markdown-guided-section Render a heading's section with its fold guide
+function guidedSection(props: ComponentProps<"section">): ReactElement {
+  // @call ui.markdown-guide-collapse Fold the section from its guide line
+  return <MarkdownGuidedBlock as="section" {...props} />;
+}
+
+// @unit ui.markdown-guided-list Render a nested list with its fold guide
+function guidedList(props: ComponentProps<"ul">): ReactElement {
+  // @call ui.markdown-guide-collapse Fold the list from its guide line
+  return <MarkdownGuidedBlock as="ul" {...props} />;
+}
+
+// @unit ui.markdown-guided-ordered-list Render a nested ordered list with its fold guide
+function guidedOrderedList(props: ComponentProps<"ol">): ReactElement {
+  // @call ui.markdown-guide-collapse Fold the list from its guide line
+  return <MarkdownGuidedBlock as="ol" {...props} />;
 }
 
 function isMermaidCode(className: string | undefined): boolean {
@@ -164,6 +183,9 @@ export function Markdown({
         // @call ui.resizable-table Drag a table column edge to resize it
         return <ResizableTable {...props} />;
       },
+      section: guidedSection,
+      ul: guidedList,
+      ol: guidedOrderedList,
     };
     const CodeBlock = overrides?.pre ?? "pre";
     const HeaderCell = overrides?.th ?? "th";
@@ -207,6 +229,7 @@ export function Markdown({
             </CodeBlock>
           );
         }
+        // @call ui.markdown-code-block Show the code with a copy button and a collapse toggle
         return <MarkdownCodeBlock {...props}>{children}</MarkdownCodeBlock>;
       },
     };

@@ -670,3 +670,8 @@
     font-size: var(--pane-ade-touch-font, 16px);
   }
 }
+
+/* the open list's indent line closes the block (guide-line in shared.css) */
+[data-pane-ade-slot="acp-activity-list"] {
+  position: relative;
+}

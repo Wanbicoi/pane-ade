@@ -1,4 +1,4 @@
-import { Icon } from "@pane-ade/ui";
+import { GuideLine, Icon } from "@pane-ade/ui";
 import { type ReactElement, useState } from "react";
 import { ActivityRow } from "./ActivityRow.tsx";
 import { type ActivityCall, callIcon, summarizeActivity } from "./activity.ts";
@@ -90,6 +90,8 @@ export function ActivityGroup({
       )}
       {expanded && (
         <ul data-pane-ade-slot="acp-activity-list" aria-label="Actions">
+          {/* @call ui.guide-line The list's indent line closes the block */}
+          <GuideLine open name="list" onToggle={() => setExpanded(false)} />
           {calls.map((call) => (
             // @call acp.activity-row Render one call and what it produced
             <ActivityRow

@@ -469,3 +469,28 @@ textarea[data-pane-ade-slot="input"] {
 [data-pane-ade-slot="notification-dismiss"]:hover {
   color: var(--pane-ade-color-fg);
 }
+
+/* the indent line of a block that folds: a strip centred on its parent's left border, whose
+ * hover lights only the line itself, wherever the strip ends */
+[data-pane-ade-slot="guide-line"] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -5px;
+  width: 9px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="guide-line"]:hover {
+  background:
+    linear-gradient(var(--pane-ade-color-accent), var(--pane-ade-color-accent)) 3px 0 / 3px 100%
+    no-repeat;
+}
+
+[data-pane-ade-slot="guide-line"]:focus-visible {
+  outline: var(--pane-ade-border-w) solid var(--pane-ade-color-accent);
+}

@@ -43,10 +43,9 @@ describe("Markdown linkPane", () => {
 
   test("links text in a table header and a list item, which no element override is needed for", () => {
     setup("| See PROJ-1 |\n| --- |\n| x |\n\n- item PROJ-2\n", "markdown");
-    expect(screen.getAllByRole("button").map((link) => link.textContent)).toEqual([
-      "PROJ-1",
-      "PROJ-2",
-    ]);
+    expect(screen.getAllByRole("button", { name: /PROJ/ }).map((link) => link.textContent)).toEqual(
+      ["PROJ-1", "PROJ-2"],
+    );
   });
 
   test("links a path in inline code but not in a fence", () => {

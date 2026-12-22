@@ -328,3 +328,40 @@
   color: var(--pane-ade-color-danger);
   font-weight: 600;
 }
+
+/* a heading's section and a nested list fold from their indent line (guide-line in shared.css) */
+[data-pane-ade-slot="markdown-body"]
+  :is([data-pane-ade-slot="markdown-section"], li > ul, li > ol) {
+  position: relative;
+}
+
+[data-pane-ade-slot="markdown-body"] [data-pane-ade-slot="guide-line"] {
+  display: none;
+}
+
+[data-pane-ade-slot="markdown-body"]
+  :is([data-pane-ade-slot="markdown-section"], li > ul, li > ol)
+  > [data-pane-ade-slot="guide-line"] {
+  display: block;
+}
+
+/* a folded block previews its first line, dimmed; its guide then covers the preview, so a press
+ * anywhere on it opens the block */
+[data-pane-ade-slot="markdown-body"]
+  [data-folded="true"]
+  > :not([data-pane-ade-slot="guide-line"], :nth-child(2)) {
+  display: none;
+}
+
+[data-pane-ade-slot="markdown-body"] [data-folded="true"] > :nth-child(2) {
+  max-height: 1lh;
+  margin-block: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.6;
+}
+
+[data-pane-ade-slot="markdown-body"] [data-folded="true"] > [data-pane-ade-slot="guide-line"] {
+  width: calc(100% + 5px);
+}
