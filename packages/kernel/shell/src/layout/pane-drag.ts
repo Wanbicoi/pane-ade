@@ -203,6 +203,8 @@ export function usePaneDrag(
 ): (event: ReactPointerEvent<HTMLElement>) => void {
   return (event: ReactPointerEvent<HTMLElement>) => {
     if (!enabled || event.button !== 0) return;
+    // A press in a portal (the ... menu, a popover) bubbles here through React but is not in the header's DOM.
+    if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
     if (
       event.target instanceof Element &&
       event.target.closest('[data-pane-ade-slot="pane-actions"]')

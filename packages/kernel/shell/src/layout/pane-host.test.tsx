@@ -8,6 +8,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { z } from "zod";
+import { ArrangeGuide } from "./ArrangeGuide.tsx";
 import { PaneHost } from "./PaneHost.tsx";
 
 afterEach(cleanup);
@@ -172,5 +173,29 @@ describe("the pane relations", () => {
       </ClientProvider>,
     );
     expect(screen.getAllByRole("button", { name: "Opened: owned" })).toHaveLength(1);
+  });
+});
+
+describe("the pane header menu", () => {
+  test("a press on an item of the ... menu does not start an arrange drag", async () => {
+    const runtime = createTestRuntime([manifest]);
+    seedClientState({ panes: [pane("a")] });
+    const user = userEvent.setup();
+    const { container } = render(
+      <ClientProvider runtime={runtime}>
+        <PaneHost paneId="a" tiled />
+        <ArrangeGuide />
+      </ClientProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Pane menu" }));
+    const [item] = await screen.findAllByRole("menuitem");
+
+    await user.pointer([
+      { keys: "[MouseLeft>]", target: item, coords: { clientX: 10, clientY: 10 } },
+      { coords: { clientX: 60, clientY: 60 } },
+    ]);
+
+    expect(container.querySelector('[data-pane-ade-slot="arrange-guide"]')).toBeNull();
+    await user.pointer({ keys: "[/MouseLeft]" });
   });
 });
