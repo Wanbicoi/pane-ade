@@ -69,7 +69,7 @@ function paneFiles(
       version: "1.0.0",
       "pane-ade": {
         id,
-        contract: "1.0",
+        contract: "2.0",
         themes: [{ name: "T", css: "./t.css", scheme: "dark" }],
         ...(extra.slot ? { slot: extra.slot } : {}),
         ...(extra.capabilities ? { capabilities: extra.capabilities } : {}),

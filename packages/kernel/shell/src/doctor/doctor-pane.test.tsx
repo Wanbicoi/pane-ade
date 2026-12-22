@@ -30,6 +30,7 @@ const REPORT: DoctorReport = {
     localExists: false,
   },
   database: { bytes: null, error: null },
+  configFiles: [],
   themes: [],
   panes: [],
   logFile: "/c/diagnostics.log",

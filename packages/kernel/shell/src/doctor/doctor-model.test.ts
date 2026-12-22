@@ -25,6 +25,7 @@ const HEALTHY: DoctorReport = {
     localExists: false,
   },
   database: { bytes: 2048, error: null },
+  configFiles: [],
   themes: [],
   panes: [
     { id: "terminal", source: "builtin", slot: null, loaded: true, replacedBy: null, errors: [] },

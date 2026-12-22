@@ -1,6 +1,6 @@
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { type ColorSchemeMode, errorMessage, type PaneAdeConfig } from "@pane-ade/core";
-import { type ConfigLayer, localConfigPath } from "@pane-ade/core/config";
+import { type ConfigLayer, localConfigPath, WORKSPACE_CONFIG_FILES } from "@pane-ade/core/config";
 import { createLogger } from "@pane-ade/core/logger";
 import type { ConfigPush } from "@pane-ade/protocol";
 import { hasCustomCss, themePaths } from "./custom-css.ts";
@@ -42,6 +42,13 @@ interface ConfigStatus {
   readonly error: string | null;
 }
 
+/** One workspace config file: where it is, whether its layer is in the running config, and the read error if any. */
+export interface WorkspaceFileState {
+  readonly path: string;
+  readonly loaded: boolean;
+  readonly error: string | null;
+}
+
 function loadResult(error: string | null): ConfigStatus {
   return { checkedAt: new Date().toISOString(), error };
 }
@@ -56,6 +63,7 @@ export class ConfigService {
   private stopConfigWatch: (() => void) | null = null;
   private stopCssWatch: (() => void) | null = null;
   private workspace: WorkspaceConfigFollow | undefined;
+  private workspaceTarget: WorkspaceConfigTarget | undefined;
   private workspaceRead: WorkspaceRead = { layers: [], error: undefined };
 
   constructor(private readonly options: ConfigServiceOptions) {
@@ -73,6 +81,22 @@ export class ConfigService {
   // stays here until a later reload succeeds.
   status(): ConfigStatus {
     return this.loadStatus;
+  }
+
+  // @unit config.workspace-files Name the active workspace's config files and say which of them loaded
+  // No active workspace, no files. A read error applies to every file of that workspace.
+  workspaceFiles(): WorkspaceFileState[] {
+    if (!this.workspaceTarget) return [];
+    const { root } = this.workspaceTarget;
+    const { layers, error } = this.workspaceRead;
+    return WORKSPACE_CONFIG_FILES.map((name) => {
+      const path = posix.join(root, name);
+      return {
+        path,
+        loaded: layers.some((layer) => layer.source === path),
+        error: error ?? null,
+      };
+    });
   }
 
   // @unit config.snapshot Build the config push payload
@@ -123,6 +147,7 @@ export class ConfigService {
   async setWorkspace(target: WorkspaceConfigTarget | undefined): Promise<void> {
     this.workspace?.end();
     this.workspace = undefined;
+    this.workspaceTarget = target;
     if (!target) {
       this.applyWorkspaceRead({ layers: [], error: undefined });
       return;

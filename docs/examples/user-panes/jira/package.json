@@ -5,7 +5,7 @@
   "type": "module",
   "pane-ade": {
     "id": "jira",
-    "contract": "1.0",
+    "contract": "2.0",
     "css": "./jira.css",
     "capabilities": [
       "network",

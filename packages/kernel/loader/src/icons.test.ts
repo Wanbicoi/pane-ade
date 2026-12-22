@@ -27,7 +27,7 @@ function pane(files: Record<string, string>, own: { css?: string; theme?: string
     id: "icons",
     version: "0.0.0",
     slot: null,
-    contract: { major: 1, minor: 0 },
+    contract: { major: 2, minor: 0 },
     capabilities: [],
     css: own.css === undefined ? undefined : join(dir, own.css),
     themes:

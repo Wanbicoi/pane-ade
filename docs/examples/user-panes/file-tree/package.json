@@ -6,7 +6,7 @@
   "pane-ade": {
     "id": "file-tree",
     "slot": "explorer",
-    "contract": "1.0",
+    "contract": "2.0",
     "css": "./file-tree.css",
     "capabilities": [
       "fs.read",

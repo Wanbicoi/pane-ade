@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import type { WorkspaceFileState } from "@pane-ade/config";
 import type { PaneAdeConfig } from "@pane-ade/core";
 import { join } from "pathe";
 import { readDoctorFacts, releasesSince } from "./doctor-facts.ts";
@@ -15,13 +16,26 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-function facts(database: string, error: string | null = null) {
+function facts(
+  database: string,
+  error: string | null = null,
+  workspaceFiles: WorkspaceFileState[] = [],
+  configPath: string | null = null,
+) {
   // rules: TS-04 exception — a partial config is enough for a reader of three fields;
   // remove when PaneAdeConfig has a test builder.
-  const config = { database, configDir: dir, sections: {} } as unknown as PaneAdeConfig;
+  const config = {
+    database,
+    configDir: dir,
+    configPath,
+    sections: {},
+  } as unknown as PaneAdeConfig;
   return readDoctorFacts({
     config,
-    configService: { status: () => ({ checkedAt: "t", error }) },
+    configService: {
+      status: () => ({ checkedAt: "t", error }),
+      workspaceFiles: () => workspaceFiles,
+    },
     upgradedFrom: null,
   });
 }
@@ -64,6 +78,80 @@ describe("readDoctorFacts", () => {
       expect(database.error).toContain("ENOTDIR");
     },
   );
+
+  // @unit server.read-config-files-test The doctor lists each config file with whether its content is in effect
+  test("lists the main config, the local override and each user pane's files", async () => {
+    const main = join(dir, "config.json");
+    writeFileSync(main, "{}");
+    writeFileSync(join(dir, "pane-ade.local.json"), "{ nope");
+    mkdirSync(join(dir, "user-panes", "todo"), { recursive: true });
+    writeFileSync(join(dir, "user-panes", "todo", "pane-ade.json"), '{"a":1}');
+    const { configFiles } = await facts(join(dir, "pane-ade.db"), null, [], main);
+    const at = (path: string) => configFiles.find((file) => file.path === path);
+    expect(at(main)).toEqual({
+      kind: "config",
+      pane: null,
+      path: main,
+      exists: true,
+      error: null,
+      loaded: true,
+    });
+    expect(at(join(dir, "pane-ade.local.json"))).toMatchObject({
+      kind: "local",
+      exists: true,
+      loaded: false,
+    });
+    expect(at(join(dir, "pane-ade.local.json"))?.error).toEqual(expect.any(String));
+    expect(at(join(dir, "user-panes", "todo", "pane-ade.json"))).toEqual({
+      kind: "pane",
+      pane: "todo",
+      path: join(dir, "user-panes", "todo", "pane-ade.json"),
+      exists: true,
+      error: null,
+      loaded: true,
+    });
+    expect(at(join(dir, "user-panes", "todo", "pane-ade.local.json"))).toMatchObject({
+      kind: "pane",
+      pane: "todo",
+      exists: false,
+      loaded: false,
+    });
+  });
+
+  test("a config file that is not a JSON object is not in effect", async () => {
+    writeFileSync(join(dir, "pane-ade.local.json"), "[1]");
+    const local = (await facts(join(dir, "pane-ade.db"))).configFiles.find(
+      (file) => file.kind === "local",
+    );
+    expect(local).toMatchObject({ exists: true, error: "not a JSON object", loaded: false });
+  });
+
+  test("lists the active workspace's files with their load state", async () => {
+    const root = "/work/app";
+    const workspaceFiles: WorkspaceFileState[] = [
+      { path: `${root}/pane-ade.json`, loaded: true, error: null },
+      { path: `${root}/pane-ade.local.json`, loaded: false, error: "cannot read" },
+    ];
+    const files = (await facts(join(dir, "pane-ade.db"), null, workspaceFiles)).configFiles;
+    expect(files.filter((file) => file.kind === "workspace")).toEqual([
+      {
+        kind: "workspace",
+        pane: null,
+        path: `${root}/pane-ade.json`,
+        exists: true,
+        error: null,
+        loaded: true,
+      },
+      {
+        kind: "workspace",
+        pane: null,
+        path: `${root}/pane-ade.local.json`,
+        exists: false,
+        error: "cannot read",
+        loaded: false,
+      },
+    ]);
+  });
 
   test("lists no themes when there are none, and says where the log file is", async () => {
     const result = await facts(join(dir, "pane-ade.db"));

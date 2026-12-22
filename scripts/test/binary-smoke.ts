@@ -183,7 +183,7 @@ async function checkSubfolderEntry(): Promise<void> {
           version: "0.1.0",
           private: true,
           type: "module",
-          "pane-ade": { id: "subfolder", contract: "1.0", capabilities: [] },
+          "pane-ade": { id: "subfolder", contract: "2.0", capabilities: [] },
         }),
       );
       writeFileSync(

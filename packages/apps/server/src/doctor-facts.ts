@@ -1,13 +1,18 @@
 /// <reference path="./text-modules.d.ts" />
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { ConfigService } from "@pane-ade/config";
 import { themeReport } from "@pane-ade/config";
-import type { PaneAdeConfig } from "@pane-ade/core";
+import { errorMessage, isJsonObject, type PaneAdeConfig } from "@pane-ade/core";
 import { commitsSinceRelease, parseChangelog, renderChanges } from "@pane-ade/core/changelog";
 import { localConfigPath } from "@pane-ade/core/config";
-import { diagnosticsLogPath } from "@pane-ade/loader";
-import type { DoctorFacts } from "@pane-ade/protocol";
+import {
+  diagnosticsLogPath,
+  PANE_CONFIG_FILE,
+  PANE_LOCAL_CONFIG_FILE,
+  panesDir,
+} from "@pane-ade/loader";
+import type { ConfigFile, DoctorFacts } from "@pane-ade/protocol";
 import changelogText from "../../../../CHANGELOG.md" with { type: "text" };
 
 /** The checkout this server runs from: `packages/apps/server/src` is four folders below it. */
@@ -82,9 +87,61 @@ function readDatabase(config: PaneAdeConfig): DoctorFacts["database"] {
   }
 }
 
+// @unit server.read-config-file Say whether one config file exists and holds a JSON object
+// A missing file is normal; a file that does not parse is what the doctor is for, so it is named.
+function inspectConfigFile(path: string): Pick<ConfigFile, "exists" | "error" | "loaded"> {
+  if (!existsSync(path)) return { exists: false, error: null, loaded: false };
+  try {
+    const raw: unknown = JSON.parse(readFileSync(path, "utf8"));
+    if (!isJsonObject(raw)) return { exists: true, error: "not a JSON object", loaded: false };
+    return { exists: true, error: null, loaded: true };
+  } catch (error) {
+    return { exists: true, error: errorMessage(error), loaded: false };
+  }
+}
+
+function configFile(kind: ConfigFile["kind"], pane: string | null, path: string): ConfigFile {
+  return { kind, pane, path, ...inspectConfigFile(path) };
+}
+
+// @unit server.read-config-files List every config file the server reads and whether its content is in effect
+// The main config, the local override, the active workspace's files, and each user pane's own
+// pair of files. Paths and states only: the contents stay out of the report.
+function readConfigFiles(
+  config: PaneAdeConfig,
+  configService: Pick<ConfigService, "workspaceFiles">,
+): ConfigFile[] {
+  const localPath = localConfigPath(config.configDir);
+  const files: ConfigFile[] = [];
+  // @call server.read-config-file Say whether one config file exists and holds a JSON object
+  if (config.configPath) files.push(configFile("config", null, config.configPath));
+  if (localPath !== config.configPath) files.push(configFile("local", null, localPath));
+  // @call config.workspace-files Name the active workspace's config files and say which of them loaded
+  for (const file of configService.workspaceFiles()) {
+    files.push({
+      kind: "workspace",
+      pane: null,
+      path: file.path,
+      exists: file.loaded,
+      error: file.error,
+      loaded: file.loaded,
+    });
+  }
+  const root = panesDir(config.configDir);
+  if (existsSync(root)) {
+    for (const folder of readdirSync(root, { withFileTypes: true })) {
+      if (!folder.isDirectory()) continue;
+      for (const name of [PANE_CONFIG_FILE, PANE_LOCAL_CONFIG_FILE]) {
+        files.push(configFile("pane", folder.name, join(root, folder.name, name)));
+      }
+    }
+  }
+  return files;
+}
+
 interface DoctorSources {
   config: PaneAdeConfig;
-  configService: Pick<ConfigService, "status">;
+  configService: Pick<ConfigService, "status" | "workspaceFiles">;
   /** The version before an upgrade to this one, or null. */
   upgradedFrom: string | null;
 }
@@ -111,6 +168,8 @@ export async function readDoctorFacts({
     // @call config.status Say whether the last config load took effect
     config: { ...configService.status(), localPath, localExists: existsSync(localPath) },
     database: readDatabase(config),
+    // @call server.read-config-files List every config file the server reads and whether its content is in effect
+    configFiles: readConfigFiles(config, configService),
     // @call config.theme-report List every configured theme, which are active and whether their files exist
     themes: themeReport(config),
     logFile: diagnosticsLogPath(config.configDir),

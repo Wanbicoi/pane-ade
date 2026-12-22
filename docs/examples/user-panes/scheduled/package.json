@@ -5,7 +5,7 @@
   "type": "module",
   "pane-ade": {
     "id": "scheduled",
-    "contract": "1.0",
+    "contract": "2.0",
     "css": "./scheduled.css",
     "capabilities": []
   },

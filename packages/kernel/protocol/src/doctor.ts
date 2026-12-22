@@ -54,6 +54,22 @@ const changelogEntrySchema = z.object({
   body: z.string(),
 });
 
+const configFileSchema = z.object({
+  /** What the file configures: the main config, the local override, the active workspace, or a user pane. */
+  kind: z.enum(["config", "local", "workspace", "pane"]),
+  /** The user pane whose folder holds the file, or null. */
+  pane: z.string().nullable(),
+  path: z.string(),
+  /** False when the file is absent, which is normal. A workspace file exists when its layer loaded. */
+  exists: z.boolean(),
+  /** Why the file cannot be read or is not a JSON object, or the workspace read failed; null when fine. */
+  error: z.string().nullable(),
+  /** True when the file's content is in effect: it exists, parses, and for a workspace file its layer loaded. */
+  loaded: z.boolean(),
+});
+
+export type ConfigFile = z.infer<typeof configFileSchema>;
+
 const themeSchema = z.object({
   name: z.string(),
   scheme: z.enum(["light", "dark"]),
@@ -86,6 +102,8 @@ export const doctorFactsSchema = z.object({
     /** Why the file could not be read, or null; a missing file is not an error. */
     error: z.string().nullable(),
   }),
+  /** Every config file the server reads: the main config, the local override, the active workspace's files and each user pane's own files. */
+  configFiles: z.array(configFileSchema),
   themes: z.array(themeSchema),
   /** The log file of the server and every pane, where what went wrong is written. */
   logFile: z.string(),

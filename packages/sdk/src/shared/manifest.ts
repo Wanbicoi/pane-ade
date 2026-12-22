@@ -9,7 +9,7 @@ export type ContractVersion = ServiceContract["version"];
  * `ctx`) bumps `minor`; a removed or changed one bumps `major`. `bun run verify` compares the pane
  * API with `packages/sdk/pane-api/` and fails when the bump is missing.
  */
-export const CONTRACT_VERSION: ContractVersion = { major: 1, minor: 1 };
+export const CONTRACT_VERSION: ContractVersion = { major: 2, minor: 0 };
 
 export interface PaneManifest {
   id: string;

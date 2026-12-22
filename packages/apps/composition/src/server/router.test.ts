@@ -71,6 +71,7 @@ function deps(): AppRouterDeps {
         localExists: false,
       },
       database: { bytes: null, error: null },
+      configFiles: [],
       themes: [],
       logFile: "/x/diagnostics.log",
     }),

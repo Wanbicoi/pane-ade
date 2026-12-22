@@ -5,7 +5,7 @@
   "type": "module",
   "pane-ade": {
     "id": "todo",
-    "contract": "1.0",
+    "contract": "2.0",
     "css": "./todo.css",
     "capabilities": []
   },

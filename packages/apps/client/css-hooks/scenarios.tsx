@@ -94,6 +94,7 @@ const DOCTOR_REPORT: DoctorReport = {
     localExists: false,
   },
   database: { bytes: 2_411_724, error: null },
+  configFiles: [],
   themes: [
     {
       name: "rose-pine",
