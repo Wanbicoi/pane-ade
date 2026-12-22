@@ -51,7 +51,9 @@ describe("Markdown linkPane", () => {
 
   test("links a path in inline code but not in a fence", () => {
     setup("`PROJ-3`\n\n```\nPROJ-4\n```\n", "markdown");
-    expect(screen.getAllByRole("button").map((link) => link.textContent)).toEqual(["PROJ-3"]);
+    expect(screen.getAllByRole("button", { name: /PROJ/ }).map((link) => link.textContent)).toEqual(
+      ["PROJ-3"],
+    );
   });
 
   test("shows no links without a linkPane", () => {

@@ -58,7 +58,7 @@ describe("AgentMarkdown links", () => {
 
   test("a fenced block is not scanned", () => {
     setup("```\nPROJ-2\n```", [TICKET]);
-    expect(screen.queryAllByRole("button")).toEqual([]);
+    expect(screen.queryAllByRole("button", { name: /PROJ/ })).toEqual([]);
   });
 
   test("a plain click runs nothing", () => {

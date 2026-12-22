@@ -17,6 +17,7 @@ import { findLinksIn } from "../find-links.ts";
 import { ColumnResizeHandle } from "../ui/column-resize-handle.tsx";
 import { ResizableTable } from "../ui/resizable-table.tsx";
 import { workbench } from "../workbench.ts";
+import { MarkdownCodeBlock } from "./MarkdownCodeBlock.tsx";
 import { MarkdownLink } from "./MarkdownLink.tsx";
 import { MermaidDiagram } from "./MermaidDiagram.tsx";
 import { classifyMarkdownLink, resolveImageSource } from "./paths.ts";
@@ -206,7 +207,7 @@ export function Markdown({
             </CodeBlock>
           );
         }
-        return createElement(CodeBlock, props, children);
+        return <MarkdownCodeBlock {...props}>{children}</MarkdownCodeBlock>;
       },
     };
   }, [path, paneId, workspaceId, onFileLink, onExternalLink, overrides]);

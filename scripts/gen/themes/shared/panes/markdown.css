@@ -94,6 +94,62 @@
   line-height: 1.45;
 }
 
+/* a code block is one box: a header row (copy, collapse) above its pre, which keeps the padding only */
+[data-pane-ade-slot="markdown-body"] [data-pane-ade-slot="markdown-code"] {
+  margin: 0 0 1em;
+  border: var(--pane-ade-border-w) solid var(--pane-ade-md-border);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-md-code-bg);
+  overflow: hidden;
+}
+
+[data-pane-ade-slot="markdown-body"] [data-pane-ade-slot="markdown-code-bar"] {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--pane-ade-space);
+  padding: var(--pane-ade-space) var(--pane-ade-space) 0;
+}
+
+[data-pane-ade-slot="markdown-body"] [data-pane-ade-slot="markdown-code"] > pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* a collapsed block hides its code; its header shows the first line instead, dimmed */
+[data-pane-ade-slot="markdown-body"]
+  [data-pane-ade-slot="markdown-code"][data-collapsed="true"]
+  > pre {
+  display: none;
+}
+
+[data-pane-ade-slot="markdown-body"] [data-pane-ade-slot="markdown-code-preview"] {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  padding: 0 calc(var(--pane-ade-space) * 2);
+  overflow: hidden;
+  background: transparent;
+  color: var(--pane-ade-md-code-text);
+  font-family: var(--pane-ade-mono-font);
+  white-space: pre;
+  text-overflow: ellipsis;
+  opacity: 0.6;
+}
+
+[data-pane-ade-slot="markdown-body"]
+  [data-pane-ade-slot="markdown-code"][data-collapsed="false"]
+  [data-pane-ade-slot="markdown-code-preview"] {
+  display: none;
+}
+
+[data-pane-ade-slot="markdown-body"]
+  [data-pane-ade-slot="markdown-code"][data-collapsed="true"]
+  > [data-pane-ade-slot="markdown-code-bar"] {
+  padding-block-end: var(--pane-ade-space);
+}
+
 [data-pane-ade-slot="markdown-body"] pre code {
   padding: 0;
   background: transparent;
