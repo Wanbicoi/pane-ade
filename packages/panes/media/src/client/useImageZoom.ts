@@ -172,7 +172,8 @@ export function useImageZoom(source: SourceSnapshot, initialNatural: Size | null
   // @unit media.drag-start Start dragging the image, or pinching with a second finger
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
     if (!natural) return;
-    event.currentTarget.focus();
+    // Focus without scrolling: the card body would otherwise jump to show the stage.
+    event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     addPointer(event);
   }

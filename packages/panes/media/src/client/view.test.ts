@@ -86,12 +86,22 @@ describe("zoomAtPoint", () => {
 });
 
 describe("clampPan", () => {
-  test("stops at the stage edges", () => {
+  test("stops with a margin past the stage edges", () => {
+    // The image's edge may come 24px inside the stage edge, so the edge shows.
     expect(
       clampPan({ x: 9999, y: 9999 }, { width: 2000, height: 1000 }, { width: 1000, height: 800 }),
-    ).toEqual({ x: 500, y: 100 });
+    ).toEqual({ x: 524, y: 124 });
+    expect(
+      clampPan({ x: -9999, y: -9999 }, { width: 2000, height: 1000 }, { width: 1000, height: 800 }),
+    ).toEqual({ x: -524, y: -124 });
+  });
+
+  test("keeps an image that fits the stage centred", () => {
     expect(
       clampPan({ x: 20, y: 20 }, { width: 400, height: 300 }, { width: 1000, height: 800 }),
+    ).toEqual({ x: 0, y: 0 });
+    expect(
+      clampPan({ x: 20, y: 20 }, { width: 1000, height: 800 }, { width: 1000, height: 800 }),
     ).toEqual({ x: 0, y: 0 });
   });
 });

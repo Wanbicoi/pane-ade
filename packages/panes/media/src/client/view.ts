@@ -124,14 +124,24 @@ export function pinchView(view: ViewTransform, from: Gesture, to: Gesture): View
   };
 }
 
+// The gap kept between an overflowing image's edge and the stage edge, so the edge shows.
+const PAN_MARGIN = 24;
+
 // @unit media.clamp-pan Keep the scaled image reachable inside the stage
+// An image larger than the stage can pan until its edge is PAN_MARGIN from
+// the stage edge; a smaller one stays centred.
+function panLimit(content: number, stage: number): number {
+  if (content <= stage) return 0;
+  return (content - stage) / 2 + PAN_MARGIN;
+}
+
 export function clampPan(
   pan: { x: number; y: number },
   content: Size,
   stage: Size,
 ): { x: number; y: number } {
-  const maxX = Math.max(0, (content.width - stage.width) / 2);
-  const maxY = Math.max(0, (content.height - stage.height) / 2);
+  const maxX = panLimit(content.width, stage.width);
+  const maxY = panLimit(content.height, stage.height);
   return {
     x: Math.min(maxX, Math.max(-maxX, pan.x)),
     y: Math.min(maxY, Math.max(-maxY, pan.y)),
