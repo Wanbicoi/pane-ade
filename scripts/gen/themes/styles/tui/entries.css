@@ -62,6 +62,6 @@
 }
 
 [data-pane-ade-slot="pane-agent"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   flex-shrink: 0;
 }

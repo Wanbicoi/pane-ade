@@ -13,7 +13,7 @@
 [data-pane-ade-slot="workspace-add"] {
   display: flex;
   align-items: center;
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   padding: 0 1ch;
 }
 

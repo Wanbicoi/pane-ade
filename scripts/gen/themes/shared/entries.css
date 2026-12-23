@@ -33,7 +33,7 @@
 
 /* Agent badge in a pane header: the agent's state icon, then its app name. */
 [data-pane-ade-slot="pane-agent"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
 }
 
 /* The state icon is masked like the icon slot: the glyph comes from data-icon. */

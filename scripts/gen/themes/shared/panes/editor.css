@@ -15,7 +15,7 @@
 
 /* index.css gives the open form no layout, and the field should take the row. */
 [data-pane-ade-slot="file-open-form"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   padding: calc(var(--pane-ade-space) * 2);
 }
 
@@ -43,7 +43,7 @@
 
 [data-pane-ade-slot="changed-on-disk"] {
   flex-wrap: wrap;
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   min-height: var(--pane-ade-row-h);
   padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
   border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-warning);

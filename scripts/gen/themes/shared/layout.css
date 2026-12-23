@@ -19,7 +19,7 @@
 
 /* index.css leaves the fallback bar unlaid, so the row is set here */
 [data-pane-ade-slot="fallback-bar"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   min-height: calc(var(--pane-ade-row-h) + var(--pane-ade-space) * 2);
   padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
   background: var(--pane-ade-color-surface);
@@ -211,7 +211,7 @@
 [data-pane-ade-slot="layout-error"] {
   display: flex;
   align-items: center;
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   padding: calc(var(--pane-ade-space) * 2);
   background: color-mix(
     in srgb,
@@ -329,7 +329,7 @@
 
 /* Tabs */
 [data-pane-ade-slot="stack-tabs"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   padding-bottom: var(--pane-ade-space);
   scrollbar-width: none;
 }
@@ -387,12 +387,12 @@
 /* Pane relations: icon buttons that open the related pane; index.css leaves the
  * group and its buttons unstyled. */
 [data-pane-ade-slot="pane-relations"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="opened-by-chip"],
 [data-pane-ade-slot="pane-child-chip"] {
-  gap: 2px;
+  gap: calc(var(--pane-ade-gap) / 2);
   min-height: var(--pane-ade-row-h);
   padding: 0 var(--pane-ade-space);
   background: transparent;
@@ -475,7 +475,7 @@
 }
 
 [data-pane-ade-slot="workspace-head"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="workspace-name"] {
@@ -515,7 +515,7 @@
 
 [data-pane-ade-slot="keymap-dialog"],
 [data-pane-ade-slot="keymap-hints"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   padding: calc(var(--pane-ade-space) * 3);
   background: var(--pane-ade-color-raised);
   color: var(--pane-ade-color-fg);
@@ -540,7 +540,7 @@
 /* keymap rows are a reference, not choices: no hover, no pointer */
 [data-pane-ade-slot="keymap-dialog"] [data-pane-ade-slot="list-item"],
 [data-pane-ade-slot="keymap-hints"] [data-pane-ade-slot="list-item"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   min-height: var(--pane-ade-row-h);
   cursor: default;
 }
@@ -561,7 +561,7 @@
 /* Selection toolbar: index.css does not place it, so it is placed here; the shell
  * sets left and top while it floats. */
 [data-pane-ade-slot="selection-toolbar"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   padding: var(--pane-ade-space);
   background: var(--pane-ade-color-raised);
   color: var(--pane-ade-color-fg);
@@ -578,7 +578,7 @@
 }
 
 [data-pane-ade-slot="selection-note"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   width: min(60ch, calc(100vw - var(--pane-ade-space) * 8));
 }
 
@@ -588,7 +588,7 @@
 }
 
 [data-pane-ade-slot="selection-note-head"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   font-weight: 600;
 }
 
@@ -620,7 +620,7 @@
 }
 
 [data-pane-ade-slot="selection-note-actions"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
 }
 
 /* Top bar, laid out like waybar: a transparent row of three region cards, each as wide as its
@@ -662,7 +662,7 @@
 [data-pane-ade-slot="workspace-icons"] {
   display: inline-flex;
   align-items: center;
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="workspace-icon"] {
@@ -725,7 +725,7 @@
 
 [data-pane-ade-slot="arrange-strip"] {
   background: var(--pane-ade-color-bg);
-  gap: calc(var(--pane-ade-space) / 2);
+  gap: calc(var(--pane-ade-gap) / 2);
   padding: calc(var(--pane-ade-space) / 2);
   border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
 }

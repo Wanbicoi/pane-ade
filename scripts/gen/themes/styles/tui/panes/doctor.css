@@ -6,7 +6,7 @@
 }
 
 [data-pane-ade-slot="doctor-header"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="doctor-summary"] {
@@ -37,7 +37,7 @@
 }
 
 [data-pane-ade-slot="doctor-row"] {
-  gap: 2ch;
+  gap: calc(var(--pane-ade-gap) * 2);
 }
 
 [data-pane-ade-slot="doctor-label"] {

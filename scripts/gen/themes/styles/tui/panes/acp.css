@@ -7,7 +7,7 @@
 }
 
 [data-pane-ade-slot="acp-pane"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   height: 100%;
   padding: 0;
 }
@@ -31,7 +31,7 @@
   border-left: 1px solid var(--pane-ade-color-fg-muted);
   color: var(--tui-fg-subtle);
   font-size: var(--pane-ade-ui-font-size);
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   padding-left: 1ch;
 }
 
@@ -44,7 +44,7 @@
 }
 
 [data-pane-ade-slot="acp-transcript"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="acp-scroll-bottom"] {
@@ -55,7 +55,7 @@
 }
 
 [data-pane-ade-slot="acp-history"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   max-height: 100%;
   pointer-events: none;
   scrollbar-width: none;
@@ -68,7 +68,7 @@
   cursor: pointer;
   font: inherit;
   font-size: var(--pane-ade-ui-font-size);
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   justify-content: flex-end;
   padding: 0;
   pointer-events: auto;
@@ -241,7 +241,7 @@
   background: var(--pane-ade-color-raised);
   display: flex;
   flex-direction: column;
-  gap: 0.5ch;
+  gap: calc(var(--pane-ade-gap) / 2);
   padding: 0 1ch;
 }
 
@@ -257,7 +257,7 @@
   display: flex;
   font: inherit;
   font-size: var(--pane-ade-ui-font-size);
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   min-width: 0;
   padding: 0;
   text-align: left;
@@ -304,7 +304,7 @@
 
 [data-pane-ade-slot="acp-activity-list"] {
   border-left: 1px solid var(--pane-ade-color-border);
-  gap: 0.5ch;
+  gap: calc(var(--pane-ade-gap) / 2);
   list-style: none;
   margin: 0.5ch 0 0 1ch;
   padding: 0 0 0 1ch;
@@ -312,7 +312,7 @@
 
 [data-pane-ade-slot="acp-activity-preview"] {
   color: var(--pane-ade-color-fg-muted);
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   padding: 0 0 0 3ch;
 }
 
@@ -330,7 +330,7 @@
 }
 
 [data-pane-ade-slot="acp-activity-body"] {
-  gap: 0.5ch;
+  gap: calc(var(--pane-ade-gap) / 2);
   padding: 0.5ch 0 0 3ch;
 }
 
@@ -354,7 +354,7 @@
 [data-pane-ade-slot="acp-question"] > form {
   display: flex;
   flex-direction: column;
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="acp-question-summary"] {
@@ -364,7 +364,7 @@
   cursor: pointer;
   font: inherit;
   font-size: var(--pane-ade-ui-font-size);
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   padding: 0;
   text-align: left;
   width: 100%;
@@ -384,7 +384,7 @@
 }
 
 [data-pane-ade-slot="acp-question-asked"] {
-  gap: 0.5ch;
+  gap: calc(var(--pane-ade-gap) / 2);
 }
 
 /* the agent's words in a question are one paragraph or a few lines, so the card's own gaps space them, not the markdown's margins */
@@ -397,12 +397,12 @@
 }
 
 [data-pane-ade-slot="acp-question-field"] {
-  gap: 0.5ch;
+  gap: calc(var(--pane-ade-gap) / 2);
 }
 
 [data-pane-ade-slot="acp-question-options"] {
   border: 0;
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   margin: 0;
   padding: 0;
 }
@@ -457,7 +457,7 @@
   color: var(--pane-ade-color-fg);
   font-size: var(--pane-ade-ui-font-size);
   font-weight: 600;
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="acp-tool-paths"] {
@@ -488,7 +488,7 @@
 [data-pane-ade-slot="acp-permission-options"],
 [data-pane-ade-slot="acp-composer"] {
   display: flex;
-  gap: 0;
+  gap: var(--pane-ade-gap-joined);
   padding: 0;
   /* the input's own background, so the config row and the keys sit inside it */
   background: var(--pane-ade-color-raised);
@@ -509,7 +509,7 @@
 
 /* the config line lines up with the input above it: the same 1ch inset on both sides */
 [data-pane-ade-slot="acp-composer-bar"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   padding: 0 1ch;
 }
 

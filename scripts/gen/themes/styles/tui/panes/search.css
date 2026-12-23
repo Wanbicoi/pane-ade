@@ -21,7 +21,7 @@
 }
 
 [data-pane-ade-slot="search-bar"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   background: var(--pane-ade-color-raised);
   padding: 0 1ch;
 }
@@ -75,7 +75,7 @@
 }
 
 [data-pane-ade-slot="search-footer"] {
-  gap: 2ch;
+  gap: calc(var(--pane-ade-gap) * 2);
   background: var(--pane-ade-color-raised);
   padding: 0 1ch;
   font-size: var(--pane-ade-ui-font-size);

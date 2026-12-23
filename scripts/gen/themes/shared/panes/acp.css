@@ -2,7 +2,7 @@
 
 /* index.css lays out only the narrow-pane variant, so the base gives the pane its column. */
 [data-pane-ade-slot="acp-pane"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   height: 100%;
   padding: var(--pane-ade-space);
   color: var(--pane-ade-color-fg);
@@ -27,7 +27,7 @@
 
 [data-pane-ade-slot="acp-composer"] {
   align-items: flex-end;
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   padding: calc(var(--pane-ade-space) * 2);
   border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
   border-radius: var(--pane-ade-radius);
@@ -40,18 +40,18 @@
 
 /* the composer's second line: the config row and the buttons */
 [data-pane-ade-slot="acp-composer-bar"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
 }
 
 /* the option pickers in the composer's second line; the context usage leads the row */
 [data-pane-ade-slot="acp-config"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   color: var(--pane-ade-color-fg-muted);
   font-variant-numeric: tabular-nums;
 }
 
 [data-pane-ade-slot="acp-transcript"] {
-  gap: calc(var(--pane-ade-space) * 3);
+  gap: calc(var(--pane-ade-gap) * 3);
 }
 
 [data-pane-ade-slot="acp-message"] {
@@ -84,7 +84,7 @@
 
 /* the subagent viewer: a read-only chat with its state and title on one head line */
 [data-pane-ade-slot="acp-subagent-pane"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   height: 100%;
   padding: var(--pane-ade-space);
   color: var(--pane-ade-color-fg);
@@ -94,7 +94,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="acp-subagent-head"] > [data-pane-ade-slot="button"] {
@@ -141,11 +141,11 @@
 
 /* a run of tool calls: one quiet line, and under it a list that opens on a click */
 [data-pane-ade-slot="acp-activity"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="acp-activity-summary"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   width: 100%;
   min-height: max(var(--pane-ade-row-h), var(--pane-ade-touch-size));
   padding: 0 var(--pane-ade-space);
@@ -198,7 +198,7 @@
 
 /* the jump rail: a tick per user message on the right edge, its text shown on hover */
 [data-pane-ade-slot="acp-history"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   max-height: 100%;
   scrollbar-width: none;
   pointer-events: none;
@@ -257,7 +257,7 @@
 }
 
 [data-pane-ade-slot="acp-activity-preview"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   padding-left: calc(var(--pane-ade-space) * 5);
   color: var(--pane-ade-color-fg-muted);
 }
@@ -272,14 +272,14 @@
 /* messages written while the agent works: a quiet list above the composer */
 /* the structure layer centres the queue in the chat's column; only its block margin is reset */
 [data-pane-ade-slot="acp-queue"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   margin-block: 0;
   padding: 0;
   list-style: none;
 }
 
 [data-pane-ade-slot="acp-queue-item"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   min-height: max(var(--pane-ade-row-h), var(--pane-ade-touch-size));
   padding-left: calc(var(--pane-ade-space) * 2);
   border-left: calc(var(--pane-ade-space) / 2) solid var(--pane-ade-color-border);
@@ -303,7 +303,7 @@
 }
 
 [data-pane-ade-slot="acp-activity-list"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   margin: 0 0 0 calc(var(--pane-ade-space) * 3);
   padding: 0 0 0 calc(var(--pane-ade-space) * 2);
   border-left: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
@@ -311,7 +311,7 @@
 }
 
 [data-pane-ade-slot="acp-activity-row"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   width: 100%;
   min-height: max(var(--pane-ade-row-h), var(--pane-ade-touch-size));
   padding: 0 var(--pane-ade-space);
@@ -360,7 +360,7 @@
 }
 
 [data-pane-ade-slot="acp-activity-body"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   padding: var(--pane-ade-space) 0 var(--pane-ade-space) calc(var(--pane-ade-space) * 5);
 }
 
@@ -374,7 +374,7 @@
 }
 
 [data-pane-ade-slot="acp-tool-title"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   color: var(--pane-ade-color-fg);
   font-weight: 600;
 }
@@ -438,7 +438,7 @@
 
 /* the agent's question and a permission prompt: cards the reader has to answer */
 [data-pane-ade-slot="acp-question"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   padding: calc(var(--pane-ade-space) * 2);
   border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
   border-radius: var(--pane-ade-radius);
@@ -449,7 +449,7 @@
 [data-pane-ade-slot="acp-question"] > form {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
 }
 
 [data-pane-ade-slot="acp-question"][data-outcome="waiting"] {
@@ -472,7 +472,7 @@
 }
 
 [data-pane-ade-slot="acp-question-field"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="acp-question-field"] > [data-pane-ade-slot="input"] {
@@ -485,7 +485,7 @@
 }
 
 [data-pane-ade-slot="acp-question-options"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   margin: 0;
   padding: 0;
   border: 0;
@@ -521,7 +521,7 @@
 
 [data-pane-ade-slot="acp-permission-options"] {
   flex-wrap: wrap;
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
 }
 
 [data-pane-ade-slot="acp-question-answer"] {
@@ -532,7 +532,7 @@
 }
 
 [data-pane-ade-slot="acp-question-summary"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   width: 100%;
   min-height: max(var(--pane-ade-row-h), var(--pane-ade-touch-size));
   padding: 0;
@@ -560,7 +560,7 @@
 }
 
 [data-pane-ade-slot="acp-question-asked"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   padding-top: var(--pane-ade-space);
   border-top: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
   color: var(--pane-ade-color-fg);
@@ -600,7 +600,7 @@
 /* the images pasted into the composer: thumbnails above the input */
 [data-pane-ade-slot="acp-composer-images"] {
   order: -1;
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -647,7 +647,7 @@
 }
 
 [data-pane-ade-slot="acp-permission"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   padding: calc(var(--pane-ade-space) * 2);
   border: var(--pane-ade-border-w) solid var(--pane-ade-color-warning);
   border-left-width: calc(var(--pane-ade-space) / 2);

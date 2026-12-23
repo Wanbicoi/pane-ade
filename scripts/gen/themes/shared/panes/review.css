@@ -123,7 +123,7 @@
 [data-pane-ade-slot="review-section"] > [data-pane-ade-slot="empty-hint"] {
   display: flex;
   align-items: center;
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   margin: 0;
   padding: var(--pane-ade-space-page);
 }

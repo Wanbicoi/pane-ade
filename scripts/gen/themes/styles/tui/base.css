@@ -25,6 +25,8 @@
   --pane-ade-editor-font-size: 14px;
   /* The cell: 1ch wide, --pane-ade-row-h tall. Rows and block heights are multiples. */
   --pane-ade-row-h: 21px;
+  /* siblings sit one cell apart */
+  --pane-ade-gap: 1ch;
   /* NOTE: Icons match a Nerd Font glyph: a little over one cell wide, so they read
    * at the weight of the text beside them. */
   --pane-ade-icon-size: 1.75ch;

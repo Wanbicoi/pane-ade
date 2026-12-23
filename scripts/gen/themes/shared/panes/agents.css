@@ -63,7 +63,7 @@
 [data-pane-ade-slot="agents-error"] {
   display: flex;
   align-items: center;
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   margin: calc(var(--pane-ade-space) * 2);
   padding: calc(var(--pane-ade-space) * 2);
   border-radius: var(--pane-ade-radius);
@@ -83,7 +83,7 @@
 [data-pane-ade-slot="agent-dots"] {
   display: inline-flex;
   align-items: center;
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="agent-dot"] {

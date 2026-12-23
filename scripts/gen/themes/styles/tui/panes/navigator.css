@@ -9,7 +9,7 @@
   color: var(--tui-fg-subtle);
   cursor: pointer;
   font: inherit;
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   text-align: left;
 }
 

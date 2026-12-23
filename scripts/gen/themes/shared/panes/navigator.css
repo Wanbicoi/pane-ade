@@ -7,7 +7,7 @@
 }
 
 [data-pane-ade-slot="navigator-row"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
   padding-inline-end: calc(var(--pane-ade-space) * 2);
   border: 0;
   background: transparent;

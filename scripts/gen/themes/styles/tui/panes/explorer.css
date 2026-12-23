@@ -46,7 +46,7 @@
 }
 
 [data-pane-ade-slot="explorer-sync"] {
-  gap: 0.5ch;
+  gap: calc(var(--pane-ade-gap) / 2);
   color: var(--pane-ade-color-fg-muted);
   font-size: var(--pane-ade-ui-font-size);
   white-space: nowrap;

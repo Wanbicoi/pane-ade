@@ -5,7 +5,7 @@
 }
 
 [data-pane-ade-slot="workspace-head"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   min-width: 0;
 }
 

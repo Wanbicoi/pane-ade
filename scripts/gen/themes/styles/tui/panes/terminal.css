@@ -13,7 +13,7 @@
 }
 
 [data-pane-ade-slot="terminal-exited-inner"] {
-  gap: 2ch;
+  gap: calc(var(--pane-ade-gap) * 2);
   padding: 0 1ch;
   border: 1px solid var(--pane-ade-color-border);
   border-radius: 0;

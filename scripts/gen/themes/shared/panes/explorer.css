@@ -12,7 +12,7 @@
 }
 
 [data-pane-ade-slot="explorer-sync"] {
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   color: var(--pane-ade-color-fg-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

@@ -106,7 +106,7 @@
 [data-pane-ade-slot="markdown-body"] [data-pane-ade-slot="markdown-code-bar"] {
   display: flex;
   justify-content: flex-end;
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   padding: var(--pane-ade-space) var(--pane-ade-space) 0;
 }
 

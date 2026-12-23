@@ -11,14 +11,14 @@
  * alternate between two tints. A bar button drops its brackets, since the
  * block is already its edge. */
 [data-pane-ade-slot="topbar"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   height: calc(var(--pane-ade-row-h) + 2px);
   padding: 0;
 }
 
 /* each region card is a tinted block around its entries, joined edge to edge inside it */
 [data-pane-ade-slot="topbar-region"] {
-  gap: 0;
+  gap: var(--pane-ade-gap-joined);
   background: var(--pane-ade-color-surface);
 }
 
@@ -31,8 +31,9 @@
   padding: 0 0.5ch;
 }
 
-[data-pane-ade-slot="workspace-icons"] {
-  gap: 0;
+[data-pane-ade-slot="workspace-icons"],
+[data-pane-ade-slot="agent-dots"] {
+  gap: var(--pane-ade-gap-joined);
 }
 
 /* The bar is flush with the window's edges, a full-width row. The page margin
@@ -85,7 +86,7 @@
 
 [data-pane-ade-slot="button"] {
   display: inline-flex;
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   border: 0;
   background: transparent;
   color: var(--pane-ade-color-fg);
@@ -196,7 +197,7 @@
 /* split groups contribute no outer padding; the handle IS the gap, one cell
  * wide (1ch) between side-by-side panes and half a row tall between stacked ones. */
 [data-pane-ade-slot="split-group"] {
-  gap: 0;
+  gap: var(--pane-ade-gap-joined);
   padding: 0;
   background: var(--pane-ade-color-bg);
 }
@@ -274,7 +275,7 @@
   padding: 0 1ch;
   color: var(--tui-fg-subtle);
   font-size: var(--pane-ade-ui-font-size);
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
 }
 
 /* 6. Stacks, dock and tabs ================================ */
@@ -282,7 +283,7 @@
  * A stack's tab strip sits above the pane, with half a row of page between. */
 [data-pane-ade-slot="stack-tabs"] {
   /* NOTE: Tabs are one continuous strip of cells: no gap between them. */
-  gap: 0;
+  gap: var(--pane-ade-gap-joined);
   /* A drop between tabs opens a 12px slot. */
   --pane-ade-drop-gap: 12px;
   padding: 0 0 calc(var(--pane-ade-row-h) / 2);
@@ -366,7 +367,7 @@
 }
 
 [data-pane-ade-slot="fallback-bar"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   padding: 0 1ch;
   background: var(--pane-ade-color-raised);
 }
@@ -384,7 +385,7 @@
   align-self: stretch;
   height: var(--pane-ade-row-h);
   padding: 0 1ch;
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   background: var(--pane-ade-color-surface);
   border: none;
   color: var(--tui-fg-subtle);
@@ -440,7 +441,7 @@
 /* The panes linked to this one by an open request: an arrow back to the pane that
  * opened it, and an icon per pane it opened. Icons only; each is coloured by its pane's state. */
 [data-pane-ade-slot="pane-relations"] {
-  gap: 0.5ch;
+  gap: calc(var(--pane-ade-gap) / 2);
 }
 
 [data-pane-ade-slot="opened-by-chip"],
@@ -621,7 +622,7 @@
 }
 
 [data-pane-ade-slot="list-item"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   border-radius: 0;
   padding: 0 1ch;
   cursor: pointer;
@@ -691,7 +692,7 @@
 /* The selection toolbar: a one-row strip of actions under the selected text,
  * or a sheet along the bottom on a phone. The shell sets left/top when it floats. */
 [data-pane-ade-slot="selection-toolbar"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   padding: 0 1ch;
   background: var(--pane-ade-color-surface);
   border: 1px solid var(--pane-ade-color-border);
@@ -704,7 +705,7 @@
 }
 
 [data-pane-ade-slot="selection-note"] {
-  gap: 0.5ch;
+  gap: calc(var(--pane-ade-gap) / 2);
   width: min(60ch, calc(100vw - 4ch));
   padding: 0.5ch 0;
 }
@@ -715,7 +716,7 @@
 }
 
 [data-pane-ade-slot="selection-note-head"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   color: var(--tui-fg-subtle);
   font-weight: 700;
 }
@@ -744,12 +745,12 @@
 }
 
 [data-pane-ade-slot="selection-note-actions"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
 }
 
 /* state hooks the pane audit added: row buttons, loading, error banners */
 [data-pane-ade-slot="list-item-button"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   width: 100%;
   background: transparent;
   cursor: inherit;
@@ -771,7 +772,7 @@
 }
 
 [data-pane-ade-slot="workspace-head"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="workspace-name"],

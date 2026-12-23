@@ -70,7 +70,7 @@
  * and send on the right. The box carries the only border and the focus ring. */
 [data-pane-ade-slot="acp-composer"] {
   align-items: center;
-  gap: var(--pane-ade-space);
+  gap: var(--pane-ade-gap);
   padding: calc(var(--pane-ade-space) * 2);
 }
 

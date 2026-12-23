@@ -41,7 +41,7 @@
  * The border and icon carry severity; the message is the one bold line. */
 [data-pane-ade-slot="notification-stack"] {
   width: min(52ch, calc(100vw - 32px));
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
 }
 
 [data-pane-ade-slot="notification"] {
@@ -84,7 +84,7 @@
 [data-pane-ade-slot="notification-details"],
 [data-pane-ade-slot="notification-action"],
 [data-pane-ade-slot="notification-dismiss"] {
-  gap: 1ch;
+  gap: var(--pane-ade-gap);
   border: 0;
   background: transparent;
   border-radius: 0;

@@ -28,7 +28,12 @@
   --pane-ade-border-w: 1px;
   --pane-ade-shadow: 0 4px 16px color-mix(in srgb, var(--pane-ade-color-shadow) 24%, transparent);
   --pane-ade-space: 4px;
-  /* gaps inside a group use --pane-ade-space multiples (8px, 12px); the space between
+  /* the space between siblings in a row or column (icons, buttons, entries); a rule takes
+   * a multiple of it (2x, 3x), never a length of its own. --pane-ade-gap-joined is the
+   * gap of groups a style draws edge to edge (a bar card, a tab strip): none by default. */
+  --pane-ade-gap: var(--pane-ade-space);
+  --pane-ade-gap-joined: 0;
+  /* gaps inside a group use --pane-ade-gap multiples (8px, 12px); the space between
    * groups of rows or blocks is --pane-ade-space-group, and between major sections
    * --pane-ade-space-section */
   --pane-ade-space-group: calc(var(--pane-ade-space) * 6);

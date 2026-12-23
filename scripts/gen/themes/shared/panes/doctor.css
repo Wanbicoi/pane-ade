@@ -2,14 +2,14 @@
 
 /* index.css lays out nothing of this pane, so the base gives it its column */
 [data-pane-ade-slot="doctor"] {
-  gap: calc(var(--pane-ade-space) * 4);
+  gap: calc(var(--pane-ade-gap) * 4);
   height: 100%;
   padding: var(--pane-ade-space);
   box-sizing: border-box;
 }
 
 [data-pane-ade-slot="doctor-header"] {
-  gap: calc(var(--pane-ade-space) * 2);
+  gap: calc(var(--pane-ade-gap) * 2);
 }
 
 [data-pane-ade-slot="doctor-summary"] {
@@ -43,7 +43,7 @@
 }
 
 [data-pane-ade-slot="doctor-row"] {
-  gap: calc(var(--pane-ade-space) * 4);
+  gap: calc(var(--pane-ade-gap) * 4);
   align-items: baseline;
 }
 
