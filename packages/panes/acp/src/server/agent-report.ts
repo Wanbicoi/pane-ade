@@ -4,7 +4,7 @@ import { errorMessage } from "@pane-ade/sdk";
 import type { PaneLogFields } from "@pane-ade/sdk/server";
 import type { AcpEntry, AcpService } from "../shared/contract/index.ts";
 
-type SessionSignalSource = Pick<AcpService, "onStatus" | "onEntry" | "onEntries">;
+type SessionSignalSource = Pick<AcpService, "onStatus" | "onEntry" | "onEntries" | "onSubagents">;
 
 interface PaneState {
   state: "starting" | "ready" | "busy" | "error" | "closed";
@@ -14,13 +14,16 @@ interface PaneState {
   turned: boolean;
   waiting: Map<string, { kind: "permission" | "question"; msg: string }>;
   running: Map<string, string>;
+  /** How many of the chat's subagents the agent reports as running. */
+  subagentsRunning: number;
   plan: { done: number; total: number; current: string | undefined } | undefined;
   error: string | undefined;
 }
 
 // @unit acp.report-agent-state Show an agent session in the agents pane
 // Reports what a terminal agent reports (idle, working, blocked, done, error),
-// so the agents pane, pane header badge and search treat both alike. A report
+// so the agents pane, pane header badge and search treat both alike. A chat
+// stays `working` after its turn ends while any subagent runs. A report
 // carries the session's title when the agent has named it. Reports are
 // sent on one serialized tail so they apply in event order; errors are logged
 // and never thrown.
@@ -58,8 +61,11 @@ export function reportAgentState(
       send(paneId, { state: "error", ...(pane.error ? { msg: pane.error } : {}), ...named });
     } else if (first) {
       send(paneId, { state: "blocked", kind: first.kind, msg: first.msg, ...progress, ...named });
-    } else if (pane.state === "busy") {
-      const doing = [...pane.running.values()].pop() ?? plan?.current;
+    } else if (pane.state === "busy" || pane.subagentsRunning > 0) {
+      const count = pane.subagentsRunning;
+      const subagents = `${count} subagent${count === 1 ? "" : "s"} running`;
+      const doing =
+        [...pane.running.values()].pop() ?? plan?.current ?? (count > 0 ? subagents : "");
       send(paneId, { state: "working", ...(doing ? { msg: doing } : {}), ...progress, ...named });
     } else {
       send(paneId, { state: pane.state === "ready" && pane.turned ? "done" : "idle", ...named });
@@ -112,6 +118,7 @@ export function reportAgentState(
         turned: false,
         waiting: new Map(),
         running: new Map(),
+        subagentsRunning: 0,
         plan: undefined,
         error: undefined,
       };
@@ -127,6 +134,14 @@ export function reportAgentState(
         pane.plan = undefined;
       }
       panes.set(paneId, pane);
+      report(paneId, pane);
+    }),
+    source.onSubagents(({ paneId, subagents }) => {
+      const pane = panes.get(paneId);
+      if (!pane) return;
+      const running = subagents.filter((one) => one.state === "running").length;
+      if (running === pane.subagentsRunning) return;
+      pane.subagentsRunning = running;
       report(paneId, pane);
     }),
     source.onEntry(({ paneId, entry }) => follow(paneId, entry)),

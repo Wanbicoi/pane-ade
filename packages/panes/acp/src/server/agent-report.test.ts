@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { OscReport } from "@pane-ade/contracts/terminal";
-import type { AcpEntry, AcpStatus } from "../shared/contract/index.ts";
+import type { AcpEntry, AcpStatus, AcpSubagent } from "../shared/contract/index.ts";
 import { reportAgentState } from "./agent-report.ts";
 
 function harness() {
@@ -9,6 +9,7 @@ function harness() {
   let status: (e: { paneId: string; status: AcpStatus }) => void = () => {};
   let entry: (e: { paneId: string; entry: AcpEntry }) => void = () => {};
   let reset: (e: { paneId: string; entries: never[] }) => void = () => {};
+  let subagents: (e: { paneId: string; subagents: AcpSubagent[] }) => void = () => {};
   reportAgentState(
     {
       onStatus: (h) => {
@@ -23,6 +24,10 @@ function harness() {
         reset = h;
         return () => {};
       },
+      onSubagents: (h) => {
+        subagents = h;
+        return () => {};
+      },
     },
     {
       handleReport: async (paneId, report) => {
@@ -34,7 +39,18 @@ function harness() {
   );
   const setStatus = (state: AcpStatus["state"], agent?: string) =>
     status({ paneId: "p", status: { state, resumed: false, ...(agent ? { agent } : {}) } });
-  return { reports, traces, setStatus, entry, reset, status };
+  const setSubagents = (...states: string[]) =>
+    subagents({
+      paneId: "p",
+      subagents: states.map((state, i) => ({
+        sessionId: `s${i}`,
+        parentSessionId: "root",
+        state,
+        cancellable: false,
+        configOptions: [],
+      })),
+    });
+  return { reports, traces, setStatus, setSubagents, entry, reset, status };
 }
 
 const states = (reports: { report: OscReport }[]) => reports.map((r) => r.report.state);
@@ -49,6 +65,27 @@ describe("reportAgentState", () => {
     await flush();
     expect(states(h.reports)).toEqual(["idle", "working", "done"]);
     expect(h.reports[2]?.report.app).toBe("claude");
+  });
+
+  test("a finished turn keeps working while a subagent runs, then goes done", async () => {
+    const h = harness();
+    h.setStatus("ready");
+    h.setStatus("busy");
+    h.setSubagents("running", "idle");
+    h.setStatus("ready");
+    h.setSubagents("idle", "idle");
+    await flush();
+    expect(states(h.reports)).toEqual(["idle", "working", "working", "working", "done"]);
+    expect(h.reports[2]?.report.msg).toBe("1 subagent running");
+  });
+
+  test("a subagent running while the chat is idle shows working", async () => {
+    const h = harness();
+    h.setStatus("ready");
+    h.setSubagents("running", "running");
+    await flush();
+    expect(states(h.reports)).toEqual(["idle", "working"]);
+    expect(h.reports[1]?.report.msg).toBe("2 subagents running");
   });
 
   test("every report carries the session title, and a cleared title leaves it off", async () => {
