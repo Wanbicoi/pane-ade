@@ -19,6 +19,8 @@ History stays _linear_: the branch is rebased onto the base before it merges (ha
 - Git plumbing, tests, docs, generated output (`bun run fix` output) and config ride in the phase whose code they cover. A bug's red test and its fix share one phase. Order the phases by dependency, so each is green alone.
 - Let the pre-commit hook run on each commit.
 - _Verify cadence_: while fixing, run `bun run verify --only <step>` for the failing step. Run the full `bun run verify` once per step (build, review, retest, hand back), after all of that step's fixes are in: each full run spends a minute of tests and holds the machine-wide queue other sessions wait on (tooling.md (./docs/tooling.md)).
+- A visible change takes every value from its _reference_: the token or element that already plays the role (the pane header for a bar's height, an icon `Button` for a bar icon, the active workspace for an active mark). Apply it to each _sibling_ that shares the role (every bar entry, every active mark), in the shared theme unless the look is one theme's own. A value with no reference is a design choice: put it in the plan for approval.
+- A request to remove space or a style scopes the change to what the user pointed at: measure each element that contributes, change only those, and name them in hand back.
 - Fold fixes from review and retest into their phase's commit (fixup, autosquash).
 - When the plan missed a step, add a phase to the Phases list, commit it, and report it.
 - Report a test that fails on `main` too, and keep it out of every phase.
