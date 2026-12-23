@@ -678,6 +678,7 @@
 }
 
 [data-pane-ade-slot="workspace-icon"]:hover {
+  background: var(--pane-ade-color-hover);
   color: var(--pane-ade-color-fg);
 }
 
