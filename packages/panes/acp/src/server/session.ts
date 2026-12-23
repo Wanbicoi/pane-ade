@@ -121,6 +121,9 @@ export type SessionStart = { kind: "stored" } | { kind: "new" };
 
 const forkedId = z.object({ sessionId: z.string() });
 
+/** What an interrupted turn is told once its session is loaded again. */
+const AUTO_CONTINUE_TEXT = "continue";
+
 /** The stable schema leaves out `sessionCapabilities.fork`, an unstable field an agent may still send. */
 function canFork(capabilities: { sessionCapabilities?: object } | undefined): boolean {
   const sessions = capabilities?.sessionCapabilities;
@@ -389,11 +392,7 @@ export class AcpSession {
       const sessionId = this.sessionId;
       if (sessionId === undefined) throw new PaneAdeError("the agent returned no session");
       // @call acp.session-store Remember the session for the next start
-      await this.deps.store.set(this.paneId, {
-        sessionId,
-        host: hostId,
-        ...(this.status.title === undefined ? {} : { title: this.status.title }),
-      });
+      await this.remember("over");
       const agent = init.agentInfo?.title ?? init.agentInfo?.name;
       this.setStatus({
         state: "ready",
@@ -404,9 +403,32 @@ export class AcpSession {
         canFork: canFork(init.agentCapabilities),
         ...(agent === undefined || agent === "" ? {} : { agent }),
       });
+      // @call acp.session-auto-continue Pick up the turn the last stop cut off
+      if (resumed && stored?.busy === true && this.options.autoContinue === true) {
+        await this.continueCutOffTurn();
+      }
     } catch (error) {
       this.lost(errorMessage(error));
     }
+  }
+
+  // @unit acp.session-auto-continue Send `continue` to a session whose turn the last stop cut off
+  // The record holds `busy` from a turn's start to its end, so one still busy at the next start
+  // means pane-ade went down mid-turn. The agent does not resume the turn itself; the prompt does.
+  private continueCutOffTurn(): Promise<void> {
+    return this.prompt(AUTO_CONTINUE_TEXT, [], []);
+  }
+
+  // @unit acp.session-remember Write the session record, with whether a turn is running
+  private async remember(turn: "running" | "over"): Promise<void> {
+    const sessionId = this.sessionId;
+    if (sessionId === undefined) return;
+    await this.deps.store.set(this.paneId, {
+      sessionId,
+      host: this.options.host ?? LOCAL_HOST_ID,
+      ...(this.status.title === undefined ? {} : { title: this.status.title }),
+      ...(turn === "running" ? { busy: true } : {}),
+    });
   }
 
   private async resume(
@@ -782,6 +804,8 @@ export class AcpSession {
     this.queueHeld = false;
     this.push(this.transcript.startMessage("user", text, images));
     this.setStatus({ state: "busy", sessionId });
+    // @call acp.session-remember Mark the turn as running, so a restart can tell it was cut off
+    await this.remember("running");
     this.turn = connection.agent
       .request(methods.agent.session.prompt, {
         sessionId,
@@ -797,6 +821,8 @@ export class AcpSession {
       })
       .finally(() => {
         if (this.status.state === "busy") this.setStatus({ state: "ready", sessionId });
+        // @call acp.session-remember Mark the turn as over
+        return this.remember("over");
       })
       .then(() => this.drainQueue())
       .catch((error: unknown) =>

@@ -70,7 +70,7 @@
       "id": "user.codex",
       "title": "New Codex chat",
       "command": "pane.newAcp",
-      "args": { "agent": "codex", "options": { "effort": "high" } },
+      "args": { "agent": "codex", "options": { "effort": "high" }, "autoContinue": true },
       "keywords": ["agent", "ai", "acp", "openai"]
     },
     {

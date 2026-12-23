@@ -35,6 +35,10 @@ export const acpPaneConfigSchema = z.strictObject({
     description:
       "The id of the agent session to continue when the pane first starts. The pane writes the session it runs here as it starts, so a closed pane reopened from this config continues that chat. Once the pane has run, it continues its own latest session instead. A duplicate drops it.",
   }),
+  autoContinue: z.boolean().optional().meta({
+    description:
+      "When true, a restart of pane-ade that interrupted a running turn sends the agent `continue` once the session is loaded again. Needs an agent that can load sessions. Default `false`.",
+  }),
   options: acpOptionValuesSchema.optional().meta({
     description:
       "The value each option the agent offers held when the pane last changed it, keyed by the option's id: a select option's value id (for example `opus` for `model`, `high` for `effort`) or a boolean. Each is selected when the session starts, the model first; a value the agent does not offer is skipped. `mode` also selects a permission mode the agent offers without an option. Picking an option in the pane updates it; a `pane.newAcp` launcher can seed it.",

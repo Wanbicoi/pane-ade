@@ -1,17 +1,22 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { z } from "zod";
 
 /**
  * NOTE: A pane's session, and the host that made it. An agent keeps its conversations where it
  * runs (a user's own folder on one machine), so a session can only be continued on the
  * host it was started on.
  */
-export interface SessionRecord {
-  sessionId: string;
-  host: string;
+const sessionRecordSchema = z.object({
+  sessionId: z.string(),
+  host: z.string(),
   /** The title the agent gave the session, shown again until the agent names it anew. */
-  title?: string;
-}
+  title: z.string().min(1).optional().catch(undefined),
+  /** A turn was running when the record was last written: set at its start, cleared at its end. */
+  busy: z.literal(true).optional().catch(undefined),
+});
+
+export type SessionRecord = z.infer<typeof sessionRecordSchema>;
 
 export interface SessionStore {
   get(paneId: string): Promise<SessionRecord | undefined>;
@@ -20,10 +25,6 @@ export interface SessionStore {
 }
 
 type Log = (level: "info" | "warn" | "error", message: string) => void;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function isMissing(error: unknown): boolean {
   return error instanceof Error && "code" in error && error.code === "ENOENT";
@@ -44,20 +45,11 @@ async function readAll(file: string, log: Log): Promise<Record<string, SessionRe
     throw error;
   }
   try {
-    const parsed: unknown = JSON.parse(text);
-    if (typeof parsed !== "object" || parsed === null) throw new Error("not an object");
+    const parsed = z.record(z.string(), z.unknown()).parse(JSON.parse(text));
     const records: Record<string, SessionRecord> = {};
     for (const [paneId, value] of Object.entries(parsed)) {
-      if (isRecord(value)) {
-        const { sessionId, host, title } = value;
-        if (typeof sessionId === "string" && typeof host === "string") {
-          records[paneId] = {
-            sessionId,
-            host,
-            ...(typeof title === "string" && title !== "" ? { title } : {}),
-          };
-        }
-      }
+      const record = sessionRecordSchema.safeParse(value);
+      if (record.success) records[paneId] = record.data;
     }
     return records;
   } catch (error) {

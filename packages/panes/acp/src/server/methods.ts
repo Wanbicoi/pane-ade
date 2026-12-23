@@ -87,7 +87,7 @@ export function createAcpMethods(deps: AcpMethodDeps): AcpMethods {
     picked?: AcpLoadParams,
   ): Promise<AcpOpenOptions> {
     const { config } = await paneConfig(paneId, picked);
-    const { agent, backend, cwd, session, options } = config;
+    const { agent, backend, cwd, session, options, autoContinue } = config;
     const root = await workspaces.root(workspaceId);
     const wanted = cwd === undefined ? root : resolveWirePath(root, cwd);
     const located = await workspaces.locate(workspaceId, wanted);
@@ -100,6 +100,7 @@ export function createAcpMethods(deps: AcpMethodDeps): AcpMethods {
       ...(session === undefined ? {} : { session }),
       ...(agent === undefined ? {} : { agent }),
       ...(options === undefined ? {} : { options }),
+      ...(autoContinue === undefined ? {} : { autoContinue }),
       backend: backend ? { command: backend.command, args: backend.args, env: backend.env } : null,
     };
   }

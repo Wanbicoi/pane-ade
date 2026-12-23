@@ -43,6 +43,9 @@ async function scratch(): Promise<string> {
 /** The part of a `session/fork` request the fake reads: an unstable method, so the stable builder takes its parser. */
 const forkRequest = z.object({ sessionId: z.string() });
 
+/** A text block of a prompt, as the fake agent reads it. */
+const textBlock = z.object({ type: z.literal("text"), text: z.string() });
+
 interface FakeOptions {
   loadSession?: boolean;
   images?: boolean;
@@ -1104,6 +1107,64 @@ describe("acp service", () => {
     await service.close("p1");
     expect(lists.at(-1)).toEqual([]);
     expect(await service.subagent("p1", "child-1")).toBeNull();
+  });
+
+  describe("auto-continue", () => {
+    /** Opens a pane on a store whose session was cut off mid-turn, and returns what the agent was sent. */
+    async function reopen(stop: {
+      autoContinue?: boolean;
+      busyAtStop: boolean;
+    }): Promise<string[]> {
+      const first = await harness();
+      await first.service.open("p1", first.options);
+      await first.store.set("p1", {
+        sessionId: "s1",
+        host: "local",
+        ...(stop.busyAtStop ? { busy: true as const } : {}),
+      });
+      const sent: string[] = [];
+      const second = createAcpService({
+        connect: fakeAgent({
+          onPrompt: (blocks) => {
+            for (const block of blocks) {
+              const text = textBlock.safeParse(block);
+              if (text.success) sent.push(text.data.text);
+            }
+          },
+        }),
+        hostFor: localHosts,
+        store: first.store,
+        log,
+      });
+      await second.open("p1", {
+        ...first.options,
+        ...(stop.autoContinue === undefined ? {} : { autoContinue: stop.autoContinue }),
+      });
+      await until(async () => (await second.snapshot("p1"))?.status.state === "ready");
+      // The agent receives a prompt just after the open returns, so give it a moment to arrive.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return sent;
+    }
+
+    test("sends continue when the stored turn was cut off", async () => {
+      expect(await reopen({ autoContinue: true, busyAtStop: true })).toEqual(["continue"]);
+    });
+
+    test("sends nothing when the pane did not ask for it", async () => {
+      expect(await reopen({ busyAtStop: true })).toEqual([]);
+    });
+
+    test("sends nothing when the last turn finished", async () => {
+      expect(await reopen({ autoContinue: true, busyAtStop: false })).toEqual([]);
+    });
+
+    test("a finished turn leaves the record not busy", async () => {
+      const { service, store, options } = await harness();
+      await service.open("p1", options);
+      await turn(service, "hello");
+      await until(async () => (await service.snapshot("p1"))?.status.state === "ready");
+      expect(await store.get("p1")).toEqual({ sessionId: "s1", host: "local" });
+    });
   });
 
   test("a new server loads the stored session and replays it", async () => {

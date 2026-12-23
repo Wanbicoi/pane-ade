@@ -32,6 +32,8 @@ export const acpOpenOptionsSchema = z.object({
    * is a configured host, and `cwd` is a path on it.
    */
   host: z.string().optional(),
+  /** Send `continue` when a stored session was mid-turn at the last stop and the agent loads it. */
+  autoContinue: z.boolean().optional(),
   /** The value each option to select once the session starts, keyed by option id. */
   options: acpOptionValuesSchema.optional(),
 });

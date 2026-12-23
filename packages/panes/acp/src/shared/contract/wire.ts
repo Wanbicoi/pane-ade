@@ -27,7 +27,7 @@ const none = z.null();
  */
 export const ACP_CONTRACT = defineContract({
   id: "acp",
-  version: { major: 4, minor: 5 },
+  version: { major: 4, minor: 6 },
   methods: {
     /** Fork the chat's session into a copy the caller opens in a new chat; refused when the agent cannot fork. */
     fork: { params: pane, result: acpForkedSessionSchema },
