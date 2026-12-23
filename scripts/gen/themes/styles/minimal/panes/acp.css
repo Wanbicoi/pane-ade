@@ -17,7 +17,6 @@
   max-width: min(80%, 75ch);
   margin-inline: 0;
   border: none;
-  border-radius: calc(var(--pane-ade-radius) * 2);
 }
 
 /* a queued message waits where the user's own message lands: its text is the user's bubble, muted,
@@ -36,7 +35,7 @@
 [data-pane-ade-slot="acp-queue-item"] > span:not([data-pane-ade-slot]) {
   flex: 0 1 auto;
   padding: calc(var(--pane-ade-space) * 2);
-  border-radius: calc(var(--pane-ade-radius) * 2);
+  border-radius: var(--pane-ade-radius);
   background: var(--pane-ade-color-active);
 }
 
@@ -73,7 +72,6 @@
   align-items: center;
   gap: var(--pane-ade-space);
   padding: calc(var(--pane-ade-space) * 2);
-  border-radius: calc(var(--pane-ade-radius) * 2);
 }
 
 [data-pane-ade-slot="acp-composer"]:focus-within {

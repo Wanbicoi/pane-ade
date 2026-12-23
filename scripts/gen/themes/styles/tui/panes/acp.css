@@ -75,10 +75,7 @@
 }
 
 [data-pane-ade-slot="acp-history-item"]::after {
-  background: var(--pane-ade-color-fg-muted);
-  content: "";
   height: 1ch;
-  transition: transform 120ms;
   width: 1ch;
 }
 
@@ -93,10 +90,6 @@
   white-space: nowrap;
 }
 
-[data-pane-ade-slot="acp-history"]:hover > [data-pane-ade-slot="acp-history-item"]::after {
-  transform: scale(1.8);
-}
-
 [data-pane-ade-slot="acp-history"]:hover > [data-pane-ade-slot="acp-history-item"]:hover > span,
 [data-pane-ade-slot="acp-history-item"]:focus-visible > span {
   display: block;
@@ -104,7 +97,7 @@
 
 [data-pane-ade-slot="acp-history-item"]:hover::after,
 [data-pane-ade-slot="acp-history-item"]:focus-visible::after {
-  background: var(--pane-ade-color-accent);
+  height: auto;
 }
 
 [data-pane-ade-slot="acp-message"] {

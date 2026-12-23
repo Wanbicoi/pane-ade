@@ -205,15 +205,24 @@
 }
 
 [data-pane-ade-slot="acp-history-item"] {
-  min-height: calc(var(--pane-ade-space) * 2);
+  justify-content: flex-end;
   padding: 0;
   border: 0;
-  border-right: calc(var(--pane-ade-space) * 3) solid var(--pane-ade-color-fg-muted);
   background: transparent;
   color: var(--pane-ade-color-fg);
   font: inherit;
   cursor: pointer;
   pointer-events: auto;
+}
+
+/* the jump mark: a square at rest that grows to the preview's height on hover, never wider */
+[data-pane-ade-slot="acp-history-item"]::after {
+  content: "";
+  flex: none;
+  width: calc(var(--pane-ade-space) * 3);
+  height: calc(var(--pane-ade-space) * 3);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-color-fg-muted);
 }
 
 [data-pane-ade-slot="acp-history-item"] > span {
@@ -232,8 +241,14 @@
 
 [data-pane-ade-slot="acp-history-item"]:hover,
 [data-pane-ade-slot="acp-history-item"]:focus-visible {
-  border-right-color: var(--pane-ade-color-accent);
   outline: none;
+}
+
+[data-pane-ade-slot="acp-history-item"]:hover::after,
+[data-pane-ade-slot="acp-history-item"]:focus-visible::after {
+  align-self: stretch;
+  height: auto;
+  background: var(--pane-ade-color-accent);
 }
 
 [data-pane-ade-slot="acp-history-item"]:hover > span,
