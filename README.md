@@ -73,11 +73,27 @@ Create a fresh temp folder and work only inside it:
 - macOS/Linux: `mktemp -d`
 - Windows PowerShell: `New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("pane-ade-" + [guid]::NewGuid()))`
 
-Start the app with the runner, with the home folder and database in that folder (quote them if they contain spaces). Setting the home folder makes the first run write the starter config there. Set it for this one process only:
-- macOS/Linux: `HOME="<folder>" <runner> pane-ade@beta --db "<folder>/pane-ade.db"`
-- Windows PowerShell: `$env:USERPROFILE="<folder>"; <runner> pane-ade@beta --db "<folder>\pane-ade.db"`, then restore `$env:USERPROFILE` to its old value.
+Inside it, create a `project` folder: `<folder>/project`. It becomes the workspace. Done when `<folder>/project` exists.
 
-Do not touch the real config (~/.config/pane-ade, %USERPROFILE%\.config\pane-ade) or the real database. Tell me the URL it prints and the folder path. Keep it running until I say stop, then stop it.
+From `<folder>/project`, install the pane-ade skill into that project for your own agent (`claude-code`, `codex`, …), with the home folder set to `<folder>` for this one command:
+- macOS/Linux: `HOME="<folder>" <runner> skills add Wanbicoi/pane-ade --skill pane-ade -p -y --copy -a <agent>`
+- Windows PowerShell: `$env:USERPROFILE="<folder>"; <runner> skills add Wanbicoi/pane-ade --skill pane-ade -p -y --copy -a <agent>`, then restore `$env:USERPROFILE`.
+
+Done when `<folder>/project` holds the skill's `SKILL.md` (for claude-code: `.claude/skills/pane-ade/SKILL.md`).
+
+Go back to `<folder>` and start the app there in the background with the runner, so its first workspace is that folder. Put the home folder and database in that folder (quote them if they contain spaces). Setting the home folder makes the first run write the starter config there. Set it for this one process only. `<port>` starts at 4790, so a pane-ade already running on 4780 is left alone. When the log says `EADDRINUSE`, try the next port. Done when the log says `listening on`:
+- macOS/Linux: `HOME="<folder>" <runner> pane-ade@beta --port <port> --db "<folder>/pane-ade.db"`
+- Windows PowerShell: `$env:USERPROFILE="<folder>"; <runner> pane-ade@beta --port <port> --db "<folder>\pane-ade.db"`, then restore `$env:USERPROFILE` to its old value.
+
+When it prints its URL, create a workspace on the project folder with `pane-ade ctl` through the same runner, then switch to it:
+1. `<runner> pane-ade@beta ctl --url <URL> call --field id workspace.create '{"path":"<folder>/project"}'`. Done when it prints the new workspace id.
+2. `<runner> pane-ade@beta ctl --url <URL> call workspace.activate '{"workspaceId":"<id>"}'`. Done when it returns without error.
+
+On Windows:
+- Write the path in the JSON with `/` or `\\`.
+- In Windows PowerShell 5.1, escape each inner quote as `\"`.
+
+Do not touch the real config (~/.config/pane-ade, %USERPROFILE%\.config\pane-ade) or the real database. Tell me the URL, the folder path, the skill's path and the workspace id. Keep the app running until I say stop, then stop it.
 ```
 
 ## Install
