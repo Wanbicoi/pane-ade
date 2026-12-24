@@ -16,18 +16,8 @@
         --muted: #6e6a86;
         --font: "JetBrains Mono", "DejaVu Sans Mono", monospace;
       }
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        width: 1920px;
-        height: 1080px;
-        overflow: hidden;
-        background: var(--paper);
-      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
       #root {
         position: relative;
         width: 1920px;
@@ -41,34 +31,15 @@
           linear-gradient(90deg, var(--grid) 1px, transparent 1px);
         background-size: 24px 24px;
       }
-      .scene {
-        position: absolute;
-        inset: 0;
-      }
-      .stage {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 1920px;
-        height: 1080px;
-        transform-origin: 0 0;
-      }
+      .scene { position: absolute; inset: 0; }
+      .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 50% 50%; }
       .frame {
         position: absolute;
-        left: 110px;
-        top: 40px;
-        width: 1700px;
-        height: 926px;
         background: var(--paper);
         border: 3px solid var(--ink);
         box-shadow: 14px 14px 0 var(--ink);
       }
-      .frame img {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-      }
+      .frame img.fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
       .caption {
         position: absolute;
         left: 50%;
@@ -76,213 +47,72 @@
         transform: translateX(-50%);
         white-space: nowrap;
         padding: 10px 34px;
-        font-size: 54px;
+        font-size: 58px;
         font-weight: 800;
         letter-spacing: -0.03em;
         background: var(--paper);
         border: 3px solid var(--ink);
         box-shadow: 8px 8px 0 var(--ink);
       }
-      .caption b {
-        color: var(--rose);
-      }
-      .caption span {
-        color: var(--pine);
-      }
-      #logo {
-        position: absolute;
-        left: 820px;
-        top: 190px;
-        width: 280px;
-        height: 280px;
-      }
-      #name {
+      .caption b { color: var(--rose); }
+      .caption span { color: var(--pine); }
+
+      /* scene A: panes */
+      #fA { left: 110px; top: 40px; width: 1700px; height: 926px; }
+      #fA img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+      /* scene B: big typed command */
+      #hB { position: absolute; left: 0; right: 0; top: 130px; text-align: center; font-size: 132px; font-weight: 800; letter-spacing: -0.06em; }
+      #hB b { color: var(--rose); }
+      .big {
         position: absolute;
         left: 0;
         right: 0;
-        top: 500px;
         text-align: center;
-        font-size: 150px;
+        font-size: 64px;
         font-weight: 800;
-        letter-spacing: -0.06em;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
       }
-      #tagline {
+      .big i { font-style: normal; color: var(--rose); }
+      #cmdB { top: 420px; }
+      #cmdB2 { top: 560px; color: var(--pine); }
+      #cmdB2 span { color: var(--rose); }
+
+      /* scene C: themes */
+      #fC { left: 160px; top: 50px; width: 1600px; height: 871px; }
+      .tshot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+      .tag {
         position: absolute;
-        left: 0;
-        right: 0;
-        top: 720px;
-        text-align: center;
-        font-size: 46px;
-        font-weight: 700;
-        color: var(--pine);
-      }
-      #hi {
-        position: absolute;
-        border: 4px solid var(--rose);
-        border-radius: 8px;
-        opacity: 0;
-        left: 26.02%;
-        top: 6.76%;
-        width: 47.97%;
-        height: 8.16%;
-      }
-      .card {
-        position: absolute;
-        top: 120px;
-        height: 615px;
-        background: var(--paper);
-        border: 3px solid var(--ink);
-        box-shadow: 12px 12px 0 var(--ink);
-        overflow: hidden;
-      }
-      #cardL {
-        left: 60px;
-        width: 700px;
-      }
-      #cardR {
-        left: 820px;
-        width: 1040px;
-      }
-      .head {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 0;
-        height: 46px;
+        left: 22px;
+        top: 20px;
+        padding: 6px 20px;
+        font-size: 34px;
+        font-weight: 800;
         background: var(--ink);
         color: var(--paper);
-        font-size: 24px;
-        font-weight: 700;
-        line-height: 46px;
-        padding-left: 18px;
-      }
-      .tfile,
-      .tlabel {
-        position: absolute;
-        left: 18px;
         opacity: 0;
       }
-      #count {
+
+      /* scene D: user pane */
+      #fD { left: 160px; top: 140px; width: 1600px; height: 781px; }
+      #chipD {
         position: absolute;
-        right: 18px;
-        top: 0;
-        color: #f6c177;
-      }
-      #codeclip {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 46px;
-        bottom: 0;
-        overflow: hidden;
-      }
-      #code {
-        position: absolute;
-        left: 0;
-        top: 12px;
-        padding: 0 14px;
-        font-size: 19px;
-        line-height: 27px;
-        white-space: pre;
-        color: var(--ink);
-      }
-      #code .ln {
-        color: var(--muted);
-        margin-right: 18px;
-      }
-      #shots {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 46px;
-        height: 563px;
-      }
-      .tshot {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 1034px;
-        height: 563px;
-        opacity: 0;
-      }
-      #cfg {
-        position: absolute;
-        left: 60px;
-        top: 810px;
-        width: 1800px;
-        height: 84px;
+        left: 160px;
+        top: 24px;
+        height: 80px;
+        padding: 0 30px;
+        font-size: 42px;
+        font-weight: 800;
+        line-height: 74px;
         background: var(--ink);
         color: var(--paper);
-        font-size: 30px;
-        font-weight: 700;
-        line-height: 84px;
-        padding-left: 28px;
         box-shadow: 8px 8px 0 var(--rose);
-        clip-path: inset(0 100% 0 0);
         white-space: nowrap;
       }
-      #cfg b {
-        color: #f6c177;
-      }
-      .mono {
-        position: absolute;
-        left: 28px;
-        right: 20px;
-        font-size: 28px;
-        font-weight: 700;
-        white-space: pre;
-      }
-      .mono i {
-        font-style: normal;
-        color: var(--rose);
-      }
-      .mono em {
-        font-style: normal;
-        color: var(--muted);
-        font-weight: 400;
-      }
-      #input {
-        position: absolute;
-        left: 28px;
-        right: 28px;
-        top: 80px;
-        height: 100px;
-        border: 3px solid var(--ink);
-        font-size: 37px;
-        font-weight: 700;
-        line-height: 94px;
-        padding-left: 22px;
-        white-space: nowrap;
-        color: var(--ink);
-      }
-      #input span {
-        color: var(--rose);
-      }
-      .chip {
-        position: absolute;
-        left: 28px;
-        right: 28px;
-        height: 84px;
-        border: 3px solid var(--ink);
-        background: var(--paper);
-        box-shadow: 6px 6px 0 var(--pine);
-        font-size: 31px;
-        font-weight: 700;
-        line-height: 78px;
-        padding-left: 22px;
-        opacity: 0;
-      }
-      .chip b {
-        color: var(--rose);
-        margin-right: 14px;
-      }
-      #urImg {
-        position: absolute;
-        left: 0;
-        top: 46px;
-        width: 1034px;
-        height: 563px;
-      }
+      #chipD i { font-style: normal; color: #f6c177; }
+
+      /* scene E: phone */
       #phone {
         position: absolute;
         left: 420px;
@@ -295,379 +125,138 @@
         object-position: top;
         box-shadow: 14px 14px 0 var(--ink);
       }
-      #cap6 {
-        position: absolute;
-        left: 960px;
-        top: 390px;
-        font-size: 100px;
-        font-weight: 800;
-        line-height: 1.05;
-        letter-spacing: -0.05em;
-      }
-      #cap6 span {
-        color: var(--rose);
-      }
-      #cmdwrap {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 390px;
-        text-align: center;
-      }
-      #cmd {
-        display: inline-block;
-        font-size: 84px;
-        font-weight: 800;
-        letter-spacing: -0.04em;
-      }
-      #cmd i {
-        font-style: normal;
-        color: var(--rose);
-      }
-      #repo {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 560px;
-        text-align: center;
-        font-size: 44px;
-        font-weight: 700;
-        color: var(--pine);
-      }
-      #bar {
-        position: absolute;
-        left: 0;
-        bottom: 0;
-        width: 1920px;
-        height: 10px;
-        background: var(--rose);
-        transform-origin: 0 0;
-      }
+      #capE { position: absolute; left: 960px; top: 390px; font-size: 110px; font-weight: 800; line-height: 1.05; letter-spacing: -0.05em; }
+      #capE span { color: var(--rose); }
+
+      /* scene F: CTA */
+      #logo { position: absolute; left: 850px; top: 120px; width: 220px; height: 220px; }
+      #cmdwrap { position: absolute; left: 0; right: 0; top: 420px; text-align: center; }
+      #cmd { display: inline-block; font-size: 92px; font-weight: 800; letter-spacing: -0.04em; }
+      #cmd i { font-style: normal; color: var(--rose); }
+      #repo { position: absolute; left: 0; right: 0; top: 600px; text-align: center; font-size: 46px; font-weight: 700; color: var(--pine); }
+
+      #bar { position: absolute; left: 0; bottom: 0; width: 1920px; height: 10px; background: var(--rose); transform-origin: 0 0; }
     </style>
   </head>
   <body>
-    <div
-      id="root"
-      data-composition-id="main"
-      data-start="0"
-      data-duration="28.5"
-      data-width="1920"
-      data-height="1080"
-    >
-      <div id="s1" class="scene clip" data-start="0" data-duration="2.5" data-track-index="0">
-        <img id="logo" src="assets/logo.svg" alt="pane-ade logo" />
-        <div id="name">pane-ade</div>
-        <div id="tagline">Your agentic dev environment</div>
-      </div>
-
-      <div id="s2" class="scene clip" data-start="2.5" data-duration="5" data-track-index="0">
-        <div id="stage2" class="stage">
-          <div class="frame">
-            <img id="p_ws" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 82.99% 49.30% 0.51% round 10px)" />
-            <img id="p_ag" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(51.86% 82.99% 1.17% 0.51% round 10px)" />
-            <img id="p_ed" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 50.19% 1.17% 17.32% round 10px)" />
-            <img id="p_ch" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 17.39% 49.53% 50.25% round 10px)" />
-            <img id="p_tm" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(51.63% 17.39% 1.17% 50.25% round 10px)" />
-            <img id="p_ex" class="pane" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 0.51% 1.17% 82.99% round 10px)" />
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15.5" data-width="1920" data-height="1080">
+      <!-- A: hook (0-1.5) -->
+      <div id="sA" class="scene clip" data-start="0" data-duration="2.5" data-track-index="0">
+        <div id="stageA" class="stage">
+          <div id="fA" class="frame">
+            <img id="p_ws" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 82.99% 49.30% 0.51% round 10px)" />
+            <img id="p_ag" src="assets/layout.png" alt="" style="clip-path: inset(51.86% 82.99% 1.17% 0.51% round 10px)" />
+            <img id="p_ed" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 50.19% 1.17% 17.32% round 10px)" />
+            <img id="p_ch" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 17.39% 49.53% 50.25% round 10px)" />
+            <img id="p_tm" src="assets/layout.png" alt="" style="clip-path: inset(51.63% 17.39% 1.17% 50.25% round 10px)" />
+            <img id="p_ex" src="assets/layout.png" alt="" style="clip-path: inset(3.73% 0.51% 1.17% 82.99% round 10px)" />
           </div>
         </div>
-        <div id="cap2" class="caption">Everything is a <b>pane</b></div>
+        <div id="capA" class="caption">Everything is a <b>pane</b></div>
       </div>
 
-      <div id="s3" class="scene clip" data-start="7.5" data-duration="5.5" data-track-index="0">
-        <div id="skillL" class="card" style="left: 60px; width: 780px">
-          <div class="head">terminal</div>
-          <div class="mono" id="k1" style="top: 84px; font-size: 36px"><i>$</i> npx skills add</div>
-          <div class="mono" id="k2" style="top: 142px; font-size: 36px">    Wanbicoi/pane-ade \</div>
-          <div class="mono" id="k3" style="top: 200px; font-size: 36px">    --skill pane-ade</div>
-          <div class="mono" id="k4" style="top: 320px; font-size: 26px"><em># adds the pane-ade skill to your agent</em></div>
-        </div>
-        <div id="skillR" class="card" style="left: 900px; width: 960px">
-          <div class="head">your coding agent</div>
-          <div id="input"><span>/pane-ade</span> scaffold a pane for my todos</div>
-          <div class="chip" id="c1" style="top: 205px"><b>&#10003;</b>drive the running app with pane-ade ctl</div>
-          <div class="chip" id="c2" style="top: 305px"><b>&#10003;</b>read its state, troubleshoot it</div>
-          <div class="chip" id="c3" style="top: 405px"><b>&#10003;</b>scaffold or replace a pane</div>
-          <div class="chip" id="c4" style="top: 505px"><b>&#10003;</b>install a pane from a marketplace</div>
-        </div>
-        <div id="cap3" class="caption">Teach your agent <b>/pane-ade</b></div>
+      <!-- B: teach your agent (1.5-3) -->
+      <div id="sB" class="scene clip" data-start="2.5" data-duration="2.5" data-track-index="0">
+        <div id="hB">Teach your <b>agent</b></div>
+        <div id="cmdB" class="big"><i>$</i> npx skills add Wanbicoi/pane-ade</div>
+        <div id="cmdB2" class="big"><span>/pane-ade</span> scaffold a pane</div>
       </div>
 
-      <div id="s4" class="scene clip" data-start="13" data-duration="5" data-track-index="0">
-        <div id="cardL" class="card">
-          <div class="head">
-            <span id="tf_0" class="tfile">rose-pine-dawn.css</span>
-            <span id="tf_1" class="tfile">catppuccin-mocha.css</span>
-            <span id="tf_2" class="tfile">monokai-pro.css</span>
-            <span id="tf_3" class="tfile">catppuccin-latte.css</span>
-            <span id="tf_4" class="tfile">monokai-pro-ristretto.css</span>
-            <span id="tf_5" class="tfile">rose-pine.css</span>
-            <span id="count">1 lines</span>
-          </div>
-          <div id="codeclip"><div id="code"><span class="ln">  17</span>:root {
-<span class="ln">  18</span>  --pane-ade-mono-font:
-<span class="ln">  19</span>    &quot;JetBrainsMono Nerd Font&quot;, &quot;JetBrains Mono&quot;, ui-monosp
-<span class="ln">  21</span>  --pane-ade-ui-font: var(--pane-ade-mono-font);
-<span class="ln">  24</span>  --pane-ade-ui-font-size: 14px;
-<span class="ln">  25</span>  --pane-ade-editor-font-size: 14px;
-<span class="ln">  27</span>  --pane-ade-row-h: 21px;
-<span class="ln">  30</span>  --pane-ade-icon-size: 1.75ch;
-<span class="ln">  31</span>  --pane-ade-terminal-font-size: 14;
-<span class="ln">  33</span>  --pane-ade-split-overflow: visible;
-<span class="ln">  34</span>  --pane-ade-radius: 0;
-<span class="ln">  36</span>  --pane-ade-dock-resize: 5px;
-<span class="ln">  37</span>  --pane-ade-dock-resize-overlap: 0px;
-<span class="ln">  38</span>
-<span class="ln">  40</span>  --pane-ade-hue-red: #b4637a;
-<span class="ln">  41</span>  --pane-ade-hue-yellow: #ea9d34;
-<span class="ln">  42</span>  --pane-ade-hue-green: #286983;
-<span class="ln">  43</span>  --pane-ade-hue-cyan: #56949f;
-<span class="ln">  44</span>  --pane-ade-hue-blue: #56949f;
-<span class="ln">  45</span>  --pane-ade-hue-magenta: #907aa9;
-<span class="ln">  47</span>  --pane-ade-color-bg: #faf4ed;
-<span class="ln">  48</span>  --pane-ade-color-surface: #fffaf3;
-<span class="ln">  49</span>  --pane-ade-color-raised: #f2e9e1;
-<span class="ln">  50</span>  --pane-ade-color-fg: #575279;
-<span class="ln">  51</span>  --pane-ade-color-fg-muted: #9893a5;
-<span class="ln">  52</span>  --pane-ade-color-border: #dfdad9;
-<span class="ln">  53</span>  --pane-ade-color-accent: var(--pane-ade-hue-green);
-<span class="ln">  54</span>  --pane-ade-color-accent-fg: var(--pane-ade-color-bg);
-<span class="ln">  55</span>  --pane-ade-color-danger: var(--pane-ade-hue-red);
-<span class="ln">  56</span>  --pane-ade-color-warning: var(--pane-ade-hue-yellow);
-<span class="ln">  57</span>  --pane-ade-color-success: var(--pane-ade-hue-green);
-<span class="ln">  58</span>  --pane-ade-color-info: var(--pane-ade-hue-cyan);
-<span class="ln">  59</span>  --pane-ade-color-selection: color-mix(in srgb, var(--pan
-<span class="ln">  60</span>  --pane-ade-color-focus-ring: var(--pane-ade-hue-magenta)
-<span class="ln">  62</span>  --pane-ade-color-shadow: #000000;
-<span class="ln">  64</span>  --pane-ade-syntax-number: #d7827e;
-<span class="ln">  66</span>  --tui-fg-subtle: #797593;
-<span class="ln">  67</span>  --tui-tint: #f4ede8;
-<span class="ln">  68</span>  --pane-ade-editor-indent-guide: var(--pane-ade-color-bor
-<span class="ln">  69</span>  --pane-ade-editor-indent-guide-active: var(--pane-ade-co
-<span class="ln">  70</span>  --pane-ade-terminal-bg: #faf4ed;
-<span class="ln">  71</span>  --pane-ade-terminal-fg: #575279;
-<span class="ln">  72</span>  --pane-ade-terminal-cursor: #cecacd;
-<span class="ln">  73</span>  --pane-ade-terminal-cursor-accent: #575279;
-<span class="ln">  76</span>  --pane-ade-terminal-selection: #c9bfdb;
-<span class="ln">  80</span>  --pane-ade-terminal-black: var(--pane-ade-color-raised);
-<span class="ln">  81</span>  --pane-ade-terminal-red: var(--pane-ade-hue-red);
-<span class="ln">  82</span>  --pane-ade-terminal-green: var(--pane-ade-hue-green);
-<span class="ln">  83</span>  --pane-ade-terminal-yellow: var(--pane-ade-hue-yellow);
-<span class="ln">  84</span>  --pane-ade-terminal-blue: var(--pane-ade-hue-cyan);
-<span class="ln">  85</span>  --pane-ade-terminal-magenta: var(--pane-ade-hue-magenta)
-<span class="ln">  86</span>  --pane-ade-terminal-cyan: #d7827e;
-<span class="ln">  87</span>  --pane-ade-terminal-white: var(--pane-ade-color-fg);
-<span class="ln">  88</span>  --pane-ade-terminal-bright-black: var(--pane-ade-color-f
-<span class="ln">  89</span>  --pane-ade-terminal-bright-red: var(--pane-ade-hue-red);
-<span class="ln">  90</span>  --pane-ade-terminal-bright-green: var(--pane-ade-hue-gre
-<span class="ln">  91</span>  --pane-ade-terminal-bright-yellow: var(--pane-ade-hue-ye
-<span class="ln">  92</span>  --pane-ade-terminal-bright-blue: var(--pane-ade-hue-cyan
-<span class="ln">  93</span>  --pane-ade-terminal-bright-magenta: var(--pane-ade-hue-m
-<span class="ln">  94</span>  --pane-ade-terminal-bright-cyan: #d7827e;
-<span class="ln">  95</span>  --pane-ade-terminal-bright-white: var(--pane-ade-color-f
-<span class="ln">  96</span>  --pane-ade-editor-gutter: #9893a5;
-<span class="ln">  97</span>  --pane-ade-md-bg: #faf4ed;
-<span class="ln">  98</span>  --pane-ade-md-text: #575279;
-<span class="ln">  99</span>  --pane-ade-md-heading: #575279;
-<span class="ln"> 100</span>  --pane-ade-md-link: #286983;
-<span class="ln"> 101</span>  --pane-ade-md-muted: #9893a5;
-<span class="ln"> 102</span>  --pane-ade-md-border: #dfdad9;
-<span class="ln"> 103</span>  --pane-ade-md-code-bg: #f4ede8;
-<span class="ln"> 104</span>  --pane-ade-md-code-text: #575279;
-<span class="ln"> 105</span>  --pane-ade-md-blockquote-border: #d7827e;
-<span class="ln"> 106</span>}
-<span class="ln"> 107</span>
-<span class="ln"> 110</span>@layer pane-ade.shared {
-<span class="ln"> 112</span>
-<span class="ln"> 127</span>
-<span class="ln"> 128</span>:where(:root) {
-<span class="ln"> 129</span>  --pane-ade-ui-font:
-<span class="ln"> 130</span>    ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI&quot;, R
-<span class="ln"> 131</span>  --pane-ade-mono-font:
-<span class="ln"> 132</span>    &quot;JetBrains Mono&quot;, &quot;JetBrainsMono Nerd Font&quot;, ui-monosp
-<span class="ln"> 133</span>    monospace;
-<span class="ln"> 134</span>  --pane-ade-ui-font-size: 14px;
-<span class="ln"> 135</span>  --pane-ade-editor-font-size: 13px;
-<span class="ln"> 137</span>  --pane-ade-terminal-font-size: 13;
-<span class="ln"> 138</span>
-<span class="ln"> 139</span>  --pane-ade-radius: 0;
-<span class="ln"> 140</span>  --pane-ade-border-w: 1px;
-<span class="ln"> 141</span>  --pane-ade-shadow: 0 4px 16px color-mix(in srgb, var(--p
-<span class="ln"> 142</span>  --pane-ade-space: 4px;
-<span class="ln"> 146</span>  --pane-ade-space-group: calc(var(--pane-ade-space) * 6);
-<span class="ln"> 147</span>  --pane-ade-space-section: calc(var(--pane-ade-space) * 8
-<span class="ln"> 149</span>  --pane-ade-space-page: calc(var(--pane-ade-space) * 4);
-<span class="ln"> 152</span>  --pane-ade-gutter: var(--pane-ade-space);
-<span class="ln"> 154</span>  --pane-ade-dock-resize: var(--pane-ade-gutter);
-<span class="ln"> 155</span>  --pane-ade-dock-resize-overlap: calc(var(--pane-ade-gutt
-<span class="ln"> 156</span>  --pane-ade-row-h: 24px;
-<span class="ln"> 157</span>  --pane-ade-icon-size: 14px;
-<span class="ln"> 158</span>
-<span class="ln"> 159</span>  --pane-ade-color-hover: color-mix(in srgb, var(--pane-ad
-<span class="ln"> 160</span>  --pane-ade-color-active: color-mix(in srgb, var(--pane-a
-<span class="ln"> 162</span>  --pane-ade-tint-status: 15%;
-<span class="ln"> 164</span>  --pane-ade-focus-width: 2px;
-<span class="ln"> 165</span>  --pane-ade-focus-offset: -2px;
-<span class="ln"> 166</span>
-<span class="ln"> 167</span>  --pane-ade-app-bg: var(--pane-ade-color-bg);
-<span class="ln"> 168</span>
-<span class="ln"> 169</span>  --pane-ade-syntax-comment: var(--pane-ade-color-fg-muted
-<span class="ln"> 170</span>  --pane-ade-syntax-keyword: var(--pane-ade-color-accent);
-<span class="ln"> 171</span>  --pane-ade-syntax-string: var(--pane-ade-hue-yellow);
-<span class="ln"> 172</span>  --pane-ade-syntax-number: var(--pane-ade-hue-red);
-<span class="ln"> 173</span>  --pane-ade-syntax-type: var(--pane-ade-hue-cyan);
-<span class="ln"> 174</span>  --pane-ade-syntax-function: var(--pane-ade-hue-magenta);
-<span class="ln"> 175</span>  --pane-ade-syntax-property: var(--pane-ade-hue-magenta);
-<span class="ln"> 176</span>  --pane-ade-syntax-punctuation: var(--pane-ade-color-fg-m
-<span class="ln"> 177</span>}
-<span class="ln"> 178</span>
-<span class="ln"> 181</span>::selection {
-<span class="ln"> 182</span>  background: var(--pane-ade-color-selection);
-<span class="ln"> 183</span>  color: inherit;
-<span class="ln"> 184</span>}
-<span class="ln"> 185</span>
-<span class="ln"> 186</span>body {
-<span class="ln"> 187</span>  background: var(--pane-ade-color-bg);
-<span class="ln"> 188</span>  color: var(--pane-ade-color-fg);
-<span class="ln"> 189</span>  font-family: var(--pane-ade-ui-font);
-<span class="ln"> 190</span>  font-size: var(--pane-ade-ui-font-size);
-<span class="ln"> 191</span>}
-<span class="ln"> 192</span>
-<span class="ln"> 194</span></div></div>
+      <!-- C: themes (3-5) -->
+      <div id="sC" class="scene clip" data-start="5" data-duration="3" data-track-index="0">
+        <div id="fC" class="frame">
+          <img id="t_0" class="tshot" src="assets/themes/rose-pine-dawn.png" alt="" />
+          <img id="t_1" class="tshot" src="assets/themes/catppuccin-mocha.png" alt="" />
+          <img id="t_2" class="tshot" src="assets/themes/monokai-pro.png" alt="" />
+          <img id="t_3" class="tshot" src="assets/themes/catppuccin-latte.png" alt="" />
+          <img id="t_4" class="tshot" src="assets/themes/monokai-pro-ristretto.png" alt="" />
+          <img id="t_5" class="tshot" src="assets/themes/rose-pine.png" alt="" />
+          <span id="n_0" class="tag">rose-pine-dawn</span>
+          <span id="n_1" class="tag">catppuccin-mocha</span>
+          <span id="n_2" class="tag">monokai-pro</span>
+          <span id="n_3" class="tag">catppuccin-latte</span>
+          <span id="n_4" class="tag">monokai-pro-ristretto</span>
+          <span id="n_5" class="tag">rose-pine</span>
         </div>
-        <div id="cardR" class="card">
-          <div class="head">
-            <span id="tl_0" class="tlabel">rose-pine-dawn</span>
-            <span id="tl_1" class="tlabel">catppuccin-mocha</span>
-            <span id="tl_2" class="tlabel">monokai-pro</span>
-            <span id="tl_3" class="tlabel">catppuccin-latte</span>
-            <span id="tl_4" class="tlabel">monokai-pro-ristretto</span>
-            <span id="tl_5" class="tlabel">rose-pine</span>
-          </div>
-          <div id="shots">
-            <img id="t_0" class="tshot" src="assets/themes/rose-pine-dawn.png" alt="rose-pine-dawn" />
-            <img id="t_1" class="tshot" src="assets/themes/catppuccin-mocha.png" alt="catppuccin-mocha" />
-            <img id="t_2" class="tshot" src="assets/themes/monokai-pro.png" alt="monokai-pro" />
-            <img id="t_3" class="tshot" src="assets/themes/catppuccin-latte.png" alt="catppuccin-latte" />
-            <img id="t_4" class="tshot" src="assets/themes/monokai-pro-ristretto.png" alt="monokai-pro-ristretto" />
-            <img id="t_5" class="tshot" src="assets/themes/rose-pine.png" alt="rose-pine" />
-          </div>
-        </div>
-        <div id="cfg">{ <b>"name"</b>: "rose-pine", <b>"css"</b>: "built-in:tui/rose-pine", <b>"scheme"</b>: "dark" }</div>
-        <div id="cap4" class="caption"><b>One CSS file.</b> One <span>theme.</span></div>
+        <div id="capC" class="caption"><b>One CSS file.</b> One <span>theme.</span></div>
       </div>
 
-      <div id="s5" class="scene clip" data-start="18" data-duration="5" data-track-index="0">
-        <div id="upL" class="card" style="left: 60px; width: 700px">
-          <div class="head">terminal</div>
-          <div class="mono" id="u1" style="top: 70px"><i>$</i> pane-ade new todo</div>
-          <div class="mono" id="u2" style="top: 114px">created user-panes/todo</div>
-          <div class="mono" id="u3" style="top: 158px">  package.json  todo.css</div>
-          <div class="mono" id="u4" style="top: 196px">  src/shared/  <em>contract</em></div>
-          <div class="mono" id="u5" style="top: 234px">  src/server/  <em>process side</em></div>
-          <div class="mono" id="u6" style="top: 272px">  src/client/  <em>React pane</em></div>
-          <div class="mono" id="u7" style="top: 360px"><i>$</i> pane-ade new file-tree \</div>
-          <div class="mono" id="u8" style="top: 398px">    --slot explorer</div>
-          <div class="mono" id="u9" style="top: 454px"><em># replaces a built-in pane</em></div>
-        </div>
-        <div id="upR" class="card" style="left: 820px; width: 1040px">
-          <div class="head">todo · agent kanban · inbox</div>
-          <img id="urImg" src="assets/userpane.png" alt="Three user panes" />
-        </div>
-        <div id="cap5" class="caption">Build your own <b>pane</b></div>
+      <!-- D: your own pane (5-6.5) -->
+      <div id="sD" class="scene clip" data-start="8" data-duration="2.5" data-track-index="0">
+        <div id="chipD"><i>$</i> pane-ade new todo</div>
+        <div id="fD" class="frame"><img class="fill" src="assets/userpane.png" alt="" /></div>
+        <div id="capD" class="caption">Build your own <b>pane</b></div>
       </div>
 
-      <div id="s6" class="scene clip" data-start="23" data-duration="2.5" data-track-index="0">
-        <img id="phone" src="assets/mobile.png" alt="Mobile view" />
-        <div id="cap6">On any<br /><span>screen</span></div>
+      <!-- E: any screen (6.5-7.5) -->
+      <div id="sE" class="scene clip" data-start="10.5" data-duration="2" data-track-index="0">
+        <img id="phone" src="assets/mobile.png" alt="" />
+        <div id="capE">On any<br /><span>screen</span></div>
       </div>
 
-      <div id="s7" class="scene clip" data-start="25.5" data-duration="3" data-track-index="0">
+      <!-- F: CTA (7.5-9.5) -->
+      <div id="sF" class="scene clip" data-start="12.5" data-duration="3" data-track-index="0">
+        <img id="logo" src="assets/logo.svg" alt="" />
         <div id="cmdwrap"><span id="cmd"><i>$</i> npx pane-ade@beta</span></div>
         <div id="repo">github.com/Wanbicoi/pane-ade</div>
       </div>
 
-      <div id="bar" class="clip" data-start="0" data-duration="28.5" data-track-index="1"></div>
+      <div id="bar" class="clip" data-start="0" data-duration="15.5" data-track-index="1"></div>
     </div>
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
-      const N = 6;
 
-      // Progress bar
-      tl.fromTo("#bar", { scaleX: 0 }, { scaleX: 1, duration: 28.5, ease: "none" }, 0);
+      const fadeUp = (sel, at, dur = 0.6) =>
+        tl.fromTo(sel, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: dur, ease: "power3.out" }, at);
 
-      // Scene 1 (0-2.5): snap-in title
-      tl.fromTo("#logo", { scale: 0.5, rotation: -12 }, { scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2)" }, 0);
-      tl.fromTo("#name", { y: 40 }, { y: 0, duration: 0.5, ease: "power4.out" }, 0.15);
-      tl.fromTo("#tagline", { y: 30 }, { y: 0, duration: 0.5, ease: "power3.out" }, 0.3);
+      // progress bar
+      tl.fromTo("#bar", { scaleX: 0 }, { scaleX: 1, duration: 15.5, ease: "none" }, 0);
 
-      // Scene 2 (2.5-7.5): panes assemble one by one, then push in
+      // A (0-2.5): panes glide in one by one, caption fades up, slow push
       const from = { l: { x: -500 }, r: { x: 500 }, t: { y: -400 }, b: { y: 400 } };
       const order = [["ex", "r"], ["ws", "l"], ["ed", "t"], ["ch", "b"], ["tm", "b"], ["ag", "l"]];
       order.forEach(([k, d], i) => {
-        tl.fromTo("#p_" + k, { opacity: 0, ...from[d] }, { opacity: 1, x: 0, y: 0, duration: 0.55, ease: "power3.out" }, 2.6 + i * 0.35);
+        tl.fromTo("#p_" + k, { opacity: 0, ...from[d] }, { opacity: 1, x: 0, y: 0, duration: 0.6, ease: "power3.out" }, 0.9 + i * 0.18);
       });
-      tl.fromTo("#cap2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 4.7);
-      tl.fromTo("#stage2", { scale: 1 }, { scale: 1.06, x: -50, y: -24, duration: 2.6, ease: "power1.inOut" }, 4.9);
+      tl.fromTo("#fA", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.85);
+      // caption first, centered on the empty grid; drops to the bottom as panes arrive
+      tl.fromTo("#capA", { opacity: 0, y: -440 }, { opacity: 1, y: -470, duration: 0.6, ease: "power3.out" }, 0.2);
+      tl.to("#capA", { y: 0, duration: 0.7, ease: "power3.inOut" }, 1.0);
+      tl.fromTo("#stageA", { scale: 1 }, { scale: 1.06, duration: 1.5, ease: "power1.inOut" }, 1.0);
 
-      const reveal = (sel, at, dur, steps) =>
-        tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "steps(" + steps + ")" }, at);
-      const pop = (sel, at) =>
-        tl.fromTo(sel, { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, at);
+      // B (2.5-5): headline, command, skill call fade up in turn
+      fadeUp("#hB", 2.6);
+      fadeUp("#cmdB", 3.2);
+      fadeUp("#cmdB2", 3.9);
 
-      // Scene 3 (7.5-13): the pane-ade skill
-      tl.fromTo("#skillL", { x: -900 }, { x: 0, duration: 0.5, ease: "power3.out" }, 7.5);
-      tl.fromTo("#skillR", { x: 1000 }, { x: 0, duration: 0.5, ease: "power3.out" }, 7.5);
-      tl.fromTo("#cap3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 7.9);
-      reveal("#k1", 8.1, 0.5, 17);
-      reveal("#k2", 8.6, 0.5, 19);
-      reveal("#k3", 9.1, 0.5, 20);
-      tl.fromTo("#k4", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 9.7);
-      reveal("#input", 9.8, 1.0, 38);
-      pop("#c1", 11.0);
-      pop("#c2", 11.4);
-      pop("#c3", 11.8);
-      pop("#c4", 12.2);
-
-      // Scene 4 (13-18): one CSS file, many themes
-      tl.fromTo("#cardL", { x: -800 }, { x: 0, duration: 0.5, ease: "power3.out" }, 13);
-      tl.fromTo("#cardR", { x: 1000 }, { x: 0, duration: 0.5, ease: "power3.out" }, 13);
-      tl.fromTo("#cap4", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 13.5);
-      tl.fromTo("#code", { y: 0 }, { y: -2300, duration: 2.8, ease: "power2.out" }, 13.1);
-      const counter = { n: 1 };
-      tl.to(counter, { n: 7087, duration: 2.4, ease: "power2.out", onUpdate: () => { document.getElementById("count").textContent = Math.round(counter.n).toLocaleString("en-US") + " lines"; } }, 13.5);
-      for (let i = 0; i < N; i++) {
-        const at = i === 0 ? 13 : 13.7 + (i - 1) * 0.4;
-        const next = 13.7 + i * 0.4;
-        ["#t_", "#tl_", "#tf_"].forEach((p) => {
-          tl.set(p + i, { opacity: 1 }, at);
-          if (i < N - 1) tl.set(p + i, { opacity: 0 }, next);
+      // C (5-8): themes cycle every 0.45s
+      const T = 6;
+      const STEP = 0.45;
+      for (let i = 0; i < T; i++) {
+        const at = 5 + i * STEP;
+        const next = 5 + (i + 1) * STEP;
+        ["#t_", "#n_"].forEach((pfx) => {
+          tl.set(pfx + i, { opacity: 1 }, at);
+          if (i < T - 1) tl.set(pfx + i, { opacity: 0 }, next);
         });
+        tl.fromTo("#fC", { scale: 1.02 }, { scale: 1, duration: 0.35, ease: "power2.out" }, at);
       }
-      tl.fromTo("#cfg", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "steps(30)" }, 16);
+      fadeUp("#capC", 5.2);
 
-      // Scene 5 (18-23): your own pane
-      tl.fromTo("#upL", { x: -800 }, { x: 0, duration: 0.5, ease: "power3.out" }, 18);
-      tl.fromTo("#upR", { x: 1000 }, { x: 0, duration: 0.5, ease: "power3.out" }, 18);
-      tl.fromTo("#cap5", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4 }, 18.4);
-      reveal("#u1", 18.6, 0.6, 19);
-      tl.fromTo("#u2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 19.3);
-      ["#u3", "#u4", "#u5", "#u6"].forEach((s, i) => {
-        tl.fromTo(s, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3 }, 19.6 + i * 0.25);
-      });
-      tl.fromTo("#urImg", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 18.8);
-      reveal("#u7", 20.7, 0.6, 24);
-      reveal("#u8", 21.3, 0.4, 15);
-      tl.fromTo("#u9", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 21.8);
+      // D (8-10.5): user panes, command chip, caption
+      tl.fromTo("#fD", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 8.0);
+      fadeUp("#chipD", 8.4);
+      fadeUp("#capD", 9.0);
 
-      // Scene 6 (23-25.5): phone
-      tl.fromTo("#phone", { y: 220, opacity: 0, rotation: 6 }, { y: 0, opacity: 1, rotation: 0, duration: 0.7, ease: "back.out(1.4)" }, 23);
-      tl.fromTo("#cap6", { x: 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 23.4);
+      // E (10.5-12.5): phone and text
+      tl.fromTo("#phone", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 10.5);
+      tl.fromTo("#capE", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 10.8);
 
-      // Scene 7 (25.5-28.5): command types in, then hold
-      tl.fromTo("#cmd", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.0, ease: "steps(19)" }, 25.6);
-      tl.fromTo("#repo", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 26.5);
+      // F (12.5-15.5): logo, command, repo, then hold
+      tl.fromTo("#logo", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" }, 12.5);
+      fadeUp("#cmd", 13.1);
+      fadeUp("#repo", 13.8);
 
       window.__timelines.main = tl;
       tl.seek(0);
