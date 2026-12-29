@@ -5,6 +5,7 @@ import {
   CardBody,
   type FileTarget,
   Markdown,
+  markdownFileLinkPlacement,
   type Pane,
   trpcSend,
   useFileWatch,
@@ -161,12 +162,14 @@ export function MarkdownPaneView({
 
   // @unit editor.markdown-follow-file-link Open a file linked from the preview
   const followFileLink = (target: FileTarget): void => {
-    // @call ui.open Open the linked file beside the preview
+    // @call ui.markdown-file-link-placement Read where a file link opens
+    const placement = markdownFileLinkPlacement();
+    // @call ui.open Open the linked file beside the preview, or on the chain the config names
     void workbench
       .open({
         target: { kind: "file", path: target.path, line: target.line, col: target.col },
         from: { paneId, path: path ?? undefined },
-        placement: "split",
+        placement,
         inline: true,
       })
       .then((result) => onLinkError(result.ok ? null : result.message));

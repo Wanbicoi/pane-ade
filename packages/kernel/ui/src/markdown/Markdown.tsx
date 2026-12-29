@@ -17,6 +17,7 @@ import { findLinksIn } from "../find-links.ts";
 import { ColumnResizeHandle } from "../ui/column-resize-handle.tsx";
 import { ResizableTable } from "../ui/resizable-table.tsx";
 import { workbench } from "../workbench.ts";
+import { markdownFileLinkPlacement } from "./file-link-placement.ts";
 import { MarkdownCodeBlock } from "./MarkdownCodeBlock.tsx";
 import { MarkdownGuidedBlock } from "./MarkdownGuidedBlock.tsx";
 import { MarkdownLink } from "./MarkdownLink.tsx";
@@ -52,13 +53,16 @@ function scrollToAnchor(id: string): void {
 }
 
 // @unit ui.markdown-open-file-link Open a file linked from rendered markdown beside it
-// A caller that shows a failed open itself passes `onFileLink`.
+// A caller that shows a failed open itself passes `onFileLink`. The placement is the
+// `markdown.fileLinks.placement` the config names.
 function openFileLink(target: FileTarget, from: { paneId?: string; path: string | null }): void {
+  // @call ui.markdown-file-link-placement Read where a file link opens
+  const placement = markdownFileLinkPlacement();
   // @call ui.open Open the linked file beside the markdown
   void workbench.open({
     target: { kind: "file", path: target.path, line: target.line, col: target.col },
     from: { paneId: from.paneId, path: from.path ?? undefined },
-    placement: "split",
+    placement,
   });
 }
 

@@ -22,12 +22,20 @@ export interface PushParser<T> {
 
 /**
  * Where an opened pane lands: `replace` retargets a pane that may be replaced,
- * `tab` joins the source pane's stack, `split` divides it, `float` floats.
+ * `tab` joins the source pane's stack, `split` divides it, `float` floats. `follow` joins the
+ * stack of the pane the last `follow` open from the same source opened, so a chain of links
+ * stays in one stack, and splits beside the source when the chain has no pane yet.
  */
-export type OpenPlacement = "replace" | "tab" | "split" | "float";
+export type OpenPlacement = "replace" | "tab" | "split" | "float" | "follow";
 
 function isOpenPlacement(value: unknown): value is OpenPlacement {
-  return value === "replace" || value === "tab" || value === "split" || value === "float";
+  return (
+    value === "replace" ||
+    value === "tab" ||
+    value === "split" ||
+    value === "float" ||
+    value === "follow"
+  );
 }
 
 function textArg(args: Record<string, unknown> | undefined, key: string): string | undefined {

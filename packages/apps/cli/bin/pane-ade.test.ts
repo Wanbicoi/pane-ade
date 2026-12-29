@@ -165,14 +165,18 @@ describe("pane-ade commands", () => {
     await runCli(["new", "xplorer", "--slot", "explorer", "-c", file]);
     // The scaffold declares the contract this pane-ade provides.
     const provides = `${CONTRACT_VERSION.major}.${CONTRACT_VERSION.minor}`;
+    const newer = `${CONTRACT_VERSION.major + 1}.0`;
     for (const id of ["future", "xplorer"]) {
       const manifest = join(config, "user-panes", id, "package.json");
-      writeFileSync(manifest, readFileSync(manifest, "utf8").replace(`"${provides}"`, '"3.0"'));
+      writeFileSync(
+        manifest,
+        readFileSync(manifest, "utf8").replace(`"${provides}"`, `"${newer}"`),
+      );
     }
 
     const { exitCode, stdout } = await runCli(["user-panes", "-c", file]);
 
-    const reason = `needs pane contract 3.0, this pane-ade provides ${provides}: update pane-ade`;
+    const reason = `needs pane contract ${newer}, this pane-ade provides ${provides}: update pane-ade`;
     expect(exitCode).toBe(0);
     expect(stdout).toContain(`future  [refused]   ${reason}`);
     expect(stdout).toContain(`explorer   (xplorer is refused: ${reason}; the built-in stays)`);

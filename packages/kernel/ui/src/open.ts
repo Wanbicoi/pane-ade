@@ -160,11 +160,66 @@ function sourcePane(paneId: string): Pane | undefined {
   );
 }
 
-// @unit ui.place-pane Create the requested pane as a tab, a split or a floating pane
+// @unit ui.split-beside Create the requested pane as a split beside its source
+function splitBeside(spec: OpenSpec, source: Pane): Promise<Pane | null> {
+  const { type, config } = spec;
+  // @call server.app-split-pane Divide the source pane's stack beside it
+  return trpcMutate("pane.split", { paneId: source.id, dir: "horizontal", type, config });
+}
+
+// The chains of `follow` opens, kept per client runtime. Each source pane maps to the pane its
+// last follow open created; a pane that is gone no longer counts, so the next follow starts the
+// chain again. A queue per source runs its follow opens in turn, so two in flight cannot both split.
+interface FollowChains {
+  tips: Map<string, string>;
+  queues: Map<string, Promise<unknown>>;
+}
+
+const followChainsByRuntime = new WeakMap<object, FollowChains>();
+
+function followChains(): FollowChains {
+  const runtime = getRuntime();
+  const existing = followChainsByRuntime.get(runtime);
+  if (existing) return existing;
+  const chains: FollowChains = { tips: new Map(), queues: new Map() };
+  followChainsByRuntime.set(runtime, chains);
+  return chains;
+}
+
+// @unit ui.place-follow-pane Open a follow link as a tab on the chain tip of its source
+// The tip is the pane the last follow open from this source made, wherever the user moved it.
+// A tab joins the tip's stack and becomes the new tip. With no live tip, the link splits
+// beside the source and starts the chain.
+async function placeFollowPane(spec: OpenSpec, source: Pane): Promise<Pane | null> {
+  const { type, config } = spec;
+  const chains = followChains();
+  const run = async (): Promise<Pane | null> => {
+    const tipId = chains.tips.get(source.id);
+    const tip = tipId === undefined ? undefined : sourcePane(tipId);
+    let created: Pane | null;
+    if (tip) {
+      // @call server.app-add-tab Open a tab in the chain tip's stack
+      created = await trpcMutate("pane.addTab", { paneId: tip.id, type, config });
+    } else {
+      // @call ui.split-beside Start the chain with a split beside the source
+      created = await splitBeside(spec, source);
+    }
+    if (created) chains.tips.set(source.id, created.id);
+    return created;
+  };
+  const queued = (chains.queues.get(source.id) ?? Promise.resolve()).then(run, run);
+  chains.queues.set(
+    source.id,
+    queued.catch(() => undefined),
+  );
+  return queued;
+}
+
+// @unit ui.place-pane Create the requested pane as a tab, a split, a follow or a floating pane
 // A float is a new window holding the pane. A tab with no stack to join (no source) is a silent
 // tab of the outermost stack, so it never splits; a source on a float has a stack like any other.
 // A `split` or a `replace` that found nothing to retarget creates the pane without an anchor,
-// which splits the layout.
+// which splits the layout. A `follow` with no source is a silent tab, as a `tab` is.
 async function placePane(spec: OpenSpec, request: OpenRequest): Promise<Pane | null> {
   const { type, config } = spec;
   const placement = request.placement ?? "replace";
@@ -181,21 +236,20 @@ async function placePane(spec: OpenSpec, request: OpenRequest): Promise<Pane | n
     return trpcMutate("pane.create", {
       type,
       config,
-      ...(placement === "tab" ? { activate: false } : {}),
+      ...(placement === "tab" || placement === "follow" ? { activate: false } : {}),
       ...openedBy,
     });
+  }
+  if (placement === "follow") {
+    // @call ui.place-follow-pane Join the chain of this source
+    return placeFollowPane(spec, source);
   }
   if (placement === "tab") {
     // @call server.app-add-tab Open a tab in the source pane's stack
     return trpcMutate("pane.addTab", { paneId: source.id, type, config });
   }
-  // @call server.app-split-pane Split beside the source pane
-  return trpcMutate("pane.split", {
-    paneId: source.id,
-    dir: "horizontal",
-    type,
-    config,
-  });
+  // @call ui.split-beside Split beside the source pane
+  return splitBeside(spec, source);
 }
 
 // @unit ui.find-shown-pane Find the pane that already shows the requested target

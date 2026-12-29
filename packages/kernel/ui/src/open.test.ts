@@ -418,6 +418,48 @@ describe("open: place a new pane", () => {
   });
 });
 
+describe("open: follow the chain", () => {
+  const source = pane("follow-src", "bar", {});
+
+  test("the first follow open splits beside the source and starts the chain", async () => {
+    const trpc = setup([source]);
+    await open(file("/w/b.md", { from: { paneId: "follow-src" }, placement: "follow" }));
+    expect(trpc.mutations.map((call) => call.path)).toEqual(["pane.split"]);
+  });
+
+  test("a later follow open tabs on the pane the chain opened, wherever it sits", async () => {
+    const trpc = setup([source]);
+    await open(file("/w/b.md", { from: { paneId: "follow-src" }, placement: "follow" }));
+    // The split made p_new; the user has moved it, so it now lives in a stack of its own.
+    getRuntime().client.store.setState({
+      panes: [source, pane("p_new", "editor", { path: "/w/b.md" })],
+    });
+    await open(file("/w/c.md", { from: { paneId: "follow-src" }, placement: "follow" }));
+    expect(trpc.mutations[1]).toEqual({
+      path: "pane.addTab",
+      input: { paneId: "p_new", type: "editor", config: { path: "/w/c.md" } },
+    });
+  });
+
+  test("a chain whose last pane is gone starts again with a split", async () => {
+    const trpc = setup([source]);
+    await open(file("/w/b.md", { from: { paneId: "follow-src" }, placement: "follow" }));
+    // p_new is never added to the client state, so it is not a live tip.
+    await open(file("/w/c.md", { from: { paneId: "follow-src" }, placement: "follow" }));
+    expect(trpc.mutations.map((call) => call.path)).toEqual(["pane.split", "pane.split"]);
+  });
+
+  test("a follow open with no source is a silent tab, as a tab is", async () => {
+    const trpc = setup([]);
+    await open(file("/w/c.md", { placement: "follow" }));
+    expect(trpc.mutations[0]?.input).toEqual({
+      type: "editor",
+      config: { path: "/w/c.md" },
+      activate: false,
+    });
+  });
+});
+
 describe("open: targets", () => {
   test("a relative link resolves from the asking pane's file", async () => {
     const trpc = setup([pane("src", "bar", {})]);

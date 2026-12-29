@@ -164,6 +164,9 @@
   "files": {
     "maxBytes": 10485760
   },
+  "markdown": {
+    "fileLinks": { "placement": "split" }
+  },
   "layout": {
     "paneHeader": {
       "chromeButtons": "always-visible",

@@ -24,6 +24,7 @@ import { hostsConfigSection } from "./hosts.ts";
 import { layoutConfigSection } from "./layout.ts";
 import { linksConfigSection } from "./links.ts";
 import { loggingConfigSection } from "./logging.ts";
+import { markdownConfigSection } from "./markdown.ts";
 import { userCommandsConfigSection } from "./user-commands.ts";
 import { userPanesConfigSection } from "./user-panes.ts";
 import { workspaceConfigSection } from "./workspace.ts";
@@ -146,6 +147,7 @@ export function configSections(server: ServerPaneRegistry): Record<string, Confi
     ui: uiConfigSection,
     layout: layoutConfigSection,
     links: linksConfigSection,
+    markdown: markdownConfigSection,
     hosts: hostsConfigSection,
     files: filesConfigSection,
     dev: devConfigSection,

@@ -133,6 +133,11 @@ export {
   linksConfigSchema,
 } from "./link-config.ts";
 export { parseExternalUrl } from "./links.ts";
+export {
+  type FileLinkPlacement,
+  type MarkdownConfig,
+  markdownConfigSchema,
+} from "./markdown-config.ts";
 export { isJsonObject, mergeConfig } from "./merge-config.ts";
 export { parsePositiveInt } from "./numeric.ts";
 export {

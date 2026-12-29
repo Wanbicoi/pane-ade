@@ -19,6 +19,7 @@ export {
 export { eventChord, isLeaderEscape } from "./keymap.ts";
 export { loadLanguage } from "./language.ts";
 export { type FileLink, parseFileLink } from "./markdown/file-link.ts";
+export { markdownFileLinkPlacement } from "./markdown/file-link-placement.ts";
 export { Markdown } from "./markdown/Markdown.tsx";
 export { MermaidView } from "./markdown/MermaidDiagram.tsx";
 export {

@@ -27,7 +27,7 @@ beforeEach(() => {
       type: "module",
       "pane-ade": {
         id: "typed",
-        contract: "2.0",
+        contract: "3.0",
         themes: [{ name: "rose-pine", css: "./typed.css", scheme: "dark" }],
       },
     }),

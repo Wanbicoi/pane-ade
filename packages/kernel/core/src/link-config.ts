@@ -12,7 +12,7 @@ function isRegularExpression(source: string): boolean {
   }
 }
 
-export const LINK_PLACEMENTS = ["tab", "split"] as const;
+export const LINK_PLACEMENTS = ["tab", "split", "follow"] as const;
 export type LinkPlacement = (typeof LINK_PLACEMENTS)[number];
 
 const LINK_ACTIVATIONS = ["click", "ctrl-click", "shift-click"] as const;
@@ -44,7 +44,7 @@ const linkPatternSchema = z.strictObject({
     .default("tab")
     .meta({
       description:
-        "Where the target opens: a `tab` of the source pane's stack (the outermost stack when there is no source; the default) or a `split` beside it.",
+        "Where the target opens: a `tab` of the source pane's stack (the outermost stack when there is no source; the default), a `split` beside it, or `follow`: a tab of the stack of the pane the last `follow` link from the same source opened, so a chain of links shares one stack (a `split` beside the source when the chain has no pane yet).",
     }),
 });
 

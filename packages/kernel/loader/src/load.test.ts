@@ -63,7 +63,7 @@ function writePane(name: string, options: FixtureOptions = {}): string {
       version: "1.2.3",
       "pane-ade": {
         id,
-        contract: options.contract ?? "2.0",
+        contract: options.contract ?? `${CONTRACT_VERSION.major}.${CONTRACT_VERSION.minor}`,
         themes: [{ name: "T", css: "./t.css", scheme: "dark" }],
         ...(options.slot ? { slot: options.slot } : {}),
       },
@@ -181,7 +181,11 @@ describe("discover and classify", () => {
       file,
       JSON.stringify({
         name: "bare",
-        "pane-ade": { id: "bare", contract: "2.0", css: "./gone.css" },
+        "pane-ade": {
+          id: "bare",
+          contract: `${CONTRACT_VERSION.major}.${CONTRACT_VERSION.minor}`,
+          css: "./gone.css",
+        },
       }),
     );
     const logged = captureLog();
@@ -197,7 +201,11 @@ describe("discover and classify", () => {
       join(dir, "package.json"),
       JSON.stringify({
         name: "styled",
-        "pane-ade": { id: "styled", contract: "2.0", css: "./styled.css" },
+        "pane-ade": {
+          id: "styled",
+          contract: `${CONTRACT_VERSION.major}.${CONTRACT_VERSION.minor}`,
+          css: "./styled.css",
+        },
       }),
     );
     const [pane] = discoverPanes(configDir);
@@ -210,7 +218,7 @@ describe("discover and classify", () => {
     const provides = `${major}.${minor}`;
     const ahead = `${major}.${minor + 1}`;
     writePane("older", { contract: "0.9" });
-    writePane("newer", { contract: "3.0" });
+    writePane("newer", { contract: `${major + 1}.0` });
     writePane("ahead", { contract: ahead });
     const logged = captureLog();
     expect(discoverPanes(configDir)).toHaveLength(0);
@@ -219,7 +227,7 @@ describe("discover and classify", () => {
       `skipped: needs pane contract 0.9, this pane-ade provides ${provides}: update the pane to contract ${major}.x`,
     );
     expect(messages).toContain(
-      `skipped: needs pane contract 3.0, this pane-ade provides ${provides}: update pane-ade`,
+      `skipped: needs pane contract ${major + 1}.0, this pane-ade provides ${provides}: update pane-ade`,
     );
     expect(messages).toContain(
       `skipped: needs pane contract ${ahead}, this pane-ade provides ${provides}: update pane-ade`,

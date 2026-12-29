@@ -80,7 +80,7 @@ async function boot(declared: boolean): Promise<Booted> {
       version: "0.1.0",
       "pane-ade": {
         id: "spawner",
-        contract: "2.0",
+        contract: "3.0",
         themes: [{ name: "T", css: "./t.css", scheme: "dark" }],
         ...(declared ? { requires: ["kernel"] } : {}),
       },

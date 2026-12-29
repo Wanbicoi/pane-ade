@@ -6,6 +6,7 @@ import {
   findLinks,
   isActivateGesture,
   Markdown,
+  markdownFileLinkPlacement,
   parseFileLink,
   reportError,
   workbench,
@@ -54,6 +55,8 @@ async function openAgentFileLink(target: FileTarget, origin: AgentLinkOrigin): P
       ? undefined
       : resolveWirePath(origin.workspaceRoot, target.path);
   if (path === undefined) return;
+  // @call ui.markdown-file-link-placement Read where a file link opens; an image opens as a tab
+  const placement = isViewerImagePath(path) ? "tab" : markdownFileLinkPlacement();
   // @call ui.open Open the linked file in its registered viewer
   try {
     await workbench.open({
@@ -64,7 +67,7 @@ async function openAgentFileLink(target: FileTarget, origin: AgentLinkOrigin): P
         ...(target.col !== undefined ? { col: target.col } : {}),
       },
       from: { paneId: origin.paneId, workspaceId: origin.workspaceId },
-      placement: isViewerImagePath(path) ? "tab" : "split",
+      placement,
     });
   } catch (error) {
     reportError(error, { source: "acp.markdown-file-link" });

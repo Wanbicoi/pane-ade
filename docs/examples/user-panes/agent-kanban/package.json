@@ -5,7 +5,7 @@
   "type": "module",
   "pane-ade": {
     "id": "agent-kanban",
-    "contract": "2.0",
+    "contract": "3.0",
     "requires": [
       "agents"
     ],
