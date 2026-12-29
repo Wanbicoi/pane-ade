@@ -13,7 +13,6 @@ import {
   type LayoutNode,
   maximizableRoots,
   paneOfTab,
-  panesOf,
   readKeepMounted,
   readKeepMountedMinutes,
   readShowSingleTab,
@@ -32,7 +31,7 @@ import {
 } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { openPaneOnSurface } from "./arrange-open.ts";
-import { closablePanes, closeGroup } from "./close-group.ts";
+import { closableTabPanes, closeGroup } from "./close-group.ts";
 import { startKeptPanesExpiry, useKeptPanes } from "./kept-panes.ts";
 import { PaneHost } from "./PaneHost.tsx";
 import { dragAllowsSideDrops } from "./pane-drag.ts";
@@ -156,19 +155,10 @@ interface StackViewProps {
 
 type ClientHandle = ReturnType<typeof useClient>;
 
-// The panes a tab closes: its own pane, or the panes a layout tab holds, minus those whose type cannot be closed.
-function closablePanesOf(
-  tab: Tab,
-  state: ReturnType<typeof clientState>,
-  client: ClientHandle,
-): string[] {
-  return closablePanes("layout" in tab ? panesOf(tab.layout) : [tab.pane], state, client);
-}
-
-// @unit client.tab-close Close a tab from the strip, by middle-click or the strip's close button, closing every closable pane it holds
+// @unit client.tab-close Close a tab from the strip, by middle-click or its own close button, closing every closable pane it holds
 function closeTab(tab: Tab, client: ClientHandle): void {
   // @call ui.close-panes Close them together and show the pane focus returns to
-  closePanes(closablePanesOf(tab, clientState(), client));
+  closePanes(closableTabPanes(tab, clientState(), client));
 }
 
 // @unit client.stack-view Render a stack leaf (headless)
@@ -225,7 +215,7 @@ function StackView({ tabs, active, header, drag, path, inSplit }: StackViewProps
     tabMaximized && activeTab !== undefined && (showTabs || "layout" in activeTab);
   // The strip's close button closes the whole group, so it shows only while the group has a closable pane.
   const groupClosable = useClientState((s) =>
-    tabs.some((tab) => closablePanesOf(tab, s, client).length > 0),
+    tabs.some((tab) => closableTabPanes(tab, s, client).length > 0),
   );
   const closeFromStrip = (tab: Tab): void => {
     // @call client.tab-close Close the tab the user picked on the strip

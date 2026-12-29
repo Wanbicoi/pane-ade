@@ -456,12 +456,13 @@ const SHELL: ShellScenario[] = [
     about:
       "A stack with several panes shows a `stack-tabs` strip above its active pane, one " +
       '`stack-tab` per pane; `stack-tab` carries `aria-selected`. A layout tab (`data-kind="layout"`) ' +
-      "is one more tab, and closing it closes every pane it holds. A one-pane stack shows its single " +
-      "tab only when `layout.stack.showSingleTab` is true. A stack whose active pane is " +
-      "headerless, the bar, never has a strip. The tabs scroll inside the strip, and its right end " +
-      "stays in view and holds one `stack-maximize` " +
+      "is one more tab. Each tab sits in a `stack-tab-wrap` beside its `stack-tab-close` x, which " +
+      "closes that tab and every pane it holds; the x is hidden when the tab has no closable pane. " +
+      "A one-pane stack shows its single tab only when `layout.stack.showSingleTab` is true. A stack " +
+      "whose active pane is headerless, the bar, never has a strip. The tabs scroll inside the strip, " +
+      "and its right end stays in view and holds one `stack-maximize` " +
       "button that maximizes the active tab over the whole window, then one `stack-close` button " +
-      "that closes the active tab; it is hidden when that tab has no closable pane.",
+      "that closes the whole group; it is hidden when no tab has a closable pane.",
     world: {
       panes: [pane("a", "workspaces"), pane("b", "workspaces")],
       layout: { type: "stack", tabs: [{ pane: "a" }, { pane: "b" }], active: "b" },

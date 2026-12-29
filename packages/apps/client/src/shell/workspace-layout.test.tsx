@@ -223,14 +223,14 @@ describe("the tab strip", () => {
     dock: [],
   };
 
-  test("the strip holds one close button, after maximize, and no close button on a tab", () => {
+  test("the strip holds one group close button after maximize, and each tab its own close button", () => {
     const html = render({
       panes: [pane("a", "workspaces"), pane("b", "workspaces")],
       layout: { type: "stack", tabs: [{ pane: "a" }, { pane: "b" }], active: "a" },
       dock: [],
     });
     expect([...html.matchAll(/data-pane-ade-slot="stack-close"/g)]).toHaveLength(1);
-    expect(html).not.toContain('data-pane-ade-slot="stack-tab-close"');
+    expect([...html.matchAll(/data-pane-ade-slot="stack-tab-close"/g)]).toHaveLength(2);
     expect(html.indexOf('data-pane-ade-slot="stack-close"')).toBeGreaterThan(
       html.indexOf('data-pane-ade-slot="stack-maximize"'),
     );
@@ -307,6 +307,7 @@ describe("the tab strip", () => {
     });
     expect(strips(html)).toBe(1);
     expect(html).not.toContain('data-pane-ade-slot="stack-close"');
+    expect(html).not.toContain('data-pane-ade-slot="stack-tab-close"');
   });
 
   test("the strip's close button shows while any tab of the group has a closable pane", () => {
@@ -320,6 +321,8 @@ describe("the tab strip", () => {
       dock: [],
     });
     expect([...html.matchAll(/data-pane-ade-slot="stack-close"/g)]).toHaveLength(1);
+    // Only the pane tab can close; the layout tab holds an unclosable bar pane, so its x is hidden.
+    expect([...html.matchAll(/data-pane-ade-slot="stack-tab-close"/g)]).toHaveLength(1);
   });
 
   const beside: World = {

@@ -1,7 +1,8 @@
 import { type Pane, tabKey } from "@pane-ade/core";
-import { useClient, useClientState, usePaneTitle } from "@pane-ade/ui";
+import { Button, Icon, useClient, useClientState, usePaneTitle } from "@pane-ade/ui";
 import { layoutTabDefaultTitle, paneOfTab, type Tab } from "@pane-ade/ui/host";
 import type { ReactElement } from "react";
+import { closableTabPanes } from "./close-group.ts";
 import { dragSourcePanes, layoutRoots, usePaneDrag } from "./pane-drag.ts";
 import { panePanelId, paneTabId } from "./tab-nav.ts";
 
@@ -16,7 +17,8 @@ interface TabLabelProps {
   guide?: boolean;
 }
 
-// @unit client.tab-label Render the strip button of a tab, a pane or a nested layout, named by its own name or else by its pane or panes; it drags, activates, and closes on middle-click
+// @unit client.tab-label Render the strip button of a tab, a pane or a nested layout, named by its own name or else by its pane or panes; it drags, activates, and closes from its own x or on middle-click
+// The x sits beside the tab button, not inside it (a button cannot nest a button); it shows only while the tab holds a closable pane.
 // A pane tab drags its pane and a layout tab drags the whole tab with every pane it holds.
 export function TabLabel({
   tab,
@@ -32,6 +34,8 @@ export function TabLabel({
   const lead = paneOfTab(tab);
   const layoutTab = "layout" in tab ? tab : undefined;
   const layoutTabId = layoutTab?.id;
+  // The arrange guide's copy of the strip carries no close control of its own.
+  const closable = useClientState((s) => !guide && closableTabPanes(tab, s, client).length > 0);
   const startDrag = usePaneDrag(lead ?? "", { enabled: tiled && lead !== undefined, layoutTabId });
   const dragging = useClientState((s) => {
     if (s.paneDrag === null) return false;
@@ -56,7 +60,7 @@ export function TabLabel({
     layoutTab !== undefined
       ? (layoutTab.title ?? derived)
       : (tab.title ?? (pane ? <PaneTabTitle pane={pane} /> : lead));
-  return (
+  const tabButton = (
     <button
       type="button"
       role="tab"
@@ -85,6 +89,26 @@ export function TabLabel({
     >
       {label}
     </button>
+  );
+  if (guide) return tabButton;
+  return (
+    <div role="presentation" data-pane-ade-slot="stack-tab-wrap">
+      {tabButton}
+      {closable && (
+        // @call client.tab-close Close the tab from its own x, with every closable pane it holds
+        <span data-pane-ade-slot="stack-tab-close">
+          <Button
+            variant="ghost"
+            size="icon"
+            title="Close tab"
+            aria-label="Close tab"
+            onClick={onClose}
+          >
+            <Icon name="x" />
+          </Button>
+        </span>
+      )}
+    </div>
   );
 }
 

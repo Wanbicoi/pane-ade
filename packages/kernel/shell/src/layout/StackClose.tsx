@@ -8,8 +8,8 @@ interface Props {
 }
 
 // @unit client.stack-close Close the whole tab group from the strip's end, after the maximize button
-// One button for the whole strip, so each tab carries no close control of its own. It closes every
-// tab of the group, layout tabs included, and shows only while the group has a closable pane.
+// One button for the whole strip: it closes every tab of the group, layout tabs included, and shows
+// only while the group has a closable pane. Each tab has its own close control (`TabLabel`).
 export function StackClose({ onClose, vertical }: Props): ReactElement {
   return (
     <span data-pane-ade-slot="stack-close">

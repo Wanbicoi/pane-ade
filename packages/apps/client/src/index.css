@@ -1968,6 +1968,17 @@
     overflow: hidden;
   }
 
+  [data-pane-ade-slot="stack-tab-wrap"] {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+
+  [data-pane-ade-slot="stack-tab-close"] {
+    display: inline-flex;
+    flex: none;
+  }
+
   [data-pane-ade-slot="pane-relations"] {
     display: inline-flex;
     align-items: center;

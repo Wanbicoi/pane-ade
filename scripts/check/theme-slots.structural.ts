@@ -48,6 +48,8 @@ export const STRUCTURAL_SLOTS: Readonly<Record<string, string>> = {
   "pane-actions": "row layout",
   "pane-actions-separator": "a rule of currentColor between two button groups",
   "stack-close": "row-end placement; the shared icon button styles the glyph",
+  "stack-tab-close": "row placement beside its tab; the shared icon button styles the glyph",
+  "stack-tab-wrap": "row layout of a tab and its close button",
   "stack-maximize": "row-end placement; the shared icon button styles the glyph",
   "stack-nested": "fills its stack",
   "arrange-guide": "overlay root: positioning only",

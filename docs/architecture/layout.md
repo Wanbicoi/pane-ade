@@ -41,8 +41,10 @@ stack that holds the moved tab, so a group keeps its strip. An optional `header`
 several tabs always shows its strip; a one-tab stack shows it only when `layout.stack.showSingleTab` is true
 (default false; the `stack.toggleSingleTab` command flips it until reload, in the store, never saved) and the
 stack sits in a split or is the group around a split layout; a lone pane with nothing beside it never does, and a
-headerless pane such as the bar never does. The strip's end `x` closes the whole group, every tab and nested layout, with no
-confirm; a pane header's close button closes that pane. Middle-clicking a tab closes that tab. The tree and the
+headerless pane such as the bar never does. Each tab has its own `x` beside it (`stack-tab-close`) that closes that tab with every pane it
+holds, layout tabs included; it shows only while the tab holds a closable pane, and middle-clicking a tab
+does the same. The strip's end `x` closes the whole group, every tab and nested layout, with no
+confirm; a pane header's close button closes that pane. The tree and the
 tab operations live in `@pane-ade/layout` (`tree.ts`); a stack is a valid tree root,
 so the same operations drive every surface. A **surface** is an area that holds a layout tree: a
 workspace's own (kind `workspace`, its id is the workspace id), one side of the dock (kind

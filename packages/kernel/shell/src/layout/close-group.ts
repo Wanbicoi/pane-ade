@@ -5,7 +5,7 @@ type ClientHandle = ReturnType<typeof useClient>;
 type StoreState = ReturnType<typeof clientState>;
 
 // The panes among `paneIds` whose type can be closed
-export function closablePanes(
+function closablePanes(
   paneIds: readonly string[],
   state: StoreState,
   client: ClientHandle,
@@ -15,6 +15,11 @@ export function closablePanes(
       state.panes.find((p) => p.id === paneId) ?? state.surfacePanes.find((p) => p.id === paneId);
     return !(pane && client.panes[pane.type]?.traits?.closable === false);
   });
+}
+
+// The panes a tab closes: its own pane, or every pane a layout tab holds, minus those whose type cannot be closed
+export function closableTabPanes(tab: Tab, state: StoreState, client: ClientHandle): string[] {
+  return closablePanes(tabPanes(tab), state, client);
 }
 
 // @unit client.close-group Close a tab group: every tab it holds, layout tabs included
