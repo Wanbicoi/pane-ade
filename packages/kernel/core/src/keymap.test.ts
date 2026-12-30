@@ -137,6 +137,25 @@ describe("validateKeymap", () => {
     expect(warnings.join("\n")).toMatch(/unknown command "does.not.exist"/);
   });
 
+  test("keeps the default and the other bindings when a user binding is dropped", () => {
+    const { keymap } = validateKeymap(
+      { bindings: { "<leader> p": "does.not.exist", "<leader> q": "pane.close" } },
+      registry,
+      FIXTURE_BINDINGS,
+    );
+    expect(keymap.bindings[`${keymap.leader} p`]).toEqual({ command: "demo.open" });
+    expect(keymap.bindings[`${keymap.leader} q`]).toEqual({ command: "pane.close" });
+  });
+
+  test("still unbinds a default with null", () => {
+    const { keymap } = validateKeymap(
+      { bindings: { "<leader> p": null } },
+      registry,
+      FIXTURE_BINDINGS,
+    );
+    expect(keymap.bindings[`${keymap.leader} p`]).toBeUndefined();
+  });
+
   test("rejects a built-in binding to an unknown command", () => {
     expect(() => validateKeymap({}, registry, { "<leader> q": "does.not.exist" })).toThrow(
       /unknown command "does.not.exist"/,
