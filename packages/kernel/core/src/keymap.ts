@@ -172,6 +172,11 @@ function addConfigIssue(ctx: z.RefinementCtx, path: PropertyKey[], message: stri
   ctx.addIssue({ code: "custom", path, message, params: { absolute: true } });
 }
 
+function bindingCommand(binding: KeyBindingInput): string | null {
+  if (binding === null) return null;
+  return typeof binding === "string" ? binding : binding.command;
+}
+
 function validateBinding(
   binding: KeyBindingInput,
   registry: CommandRegistry,
@@ -271,6 +276,10 @@ function keymapSchema(registry: CommandRegistry, defaults: Record<string, KeyBin
           }
           userSequences.set(normalized, sequence);
         }
+        // An unknown command is dropped with a warning below: its pane may be skipped or gone.
+        if (!registry.isCommandId(bindingCommand(binding) ?? "")) {
+          continue;
+        }
         validateBinding(binding, registry, ctx, ["bindings", sequence]);
       }
       for (const [sequence, binding] of Object.entries(defaults)) {
@@ -293,10 +302,17 @@ function keymapSchema(registry: CommandRegistry, defaults: Record<string, KeyBin
         else merged.set(normalized, binding);
       }
       const bindings: Record<string, KeyBinding> = {};
-      for (const [normalized, binding] of merged) {
-        bindings[normalized] = toKeyBinding(binding);
-      }
       const warnings: string[] = [];
+      for (const [normalized, binding] of merged) {
+        const key = toKeyBinding(binding);
+        if (!registry.isCommandId(key.command)) {
+          warnings.push(
+            `keymap binding "${normalized}" dropped: unknown command "${key.command}" (its pane may be skipped or not installed)`,
+          );
+          continue;
+        }
+        bindings[normalized] = key;
+      }
       for (const sequence of Object.keys(bindings)) {
         if (sequence.includes(" ")) continue;
         if (RESERVED_COMBOS.has(sequence)) {
