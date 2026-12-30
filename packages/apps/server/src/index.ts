@@ -87,6 +87,9 @@ async function startServer(
   const server = Bun.serve({
     port: config.port,
     hostname: config.host,
+    // Bun closes a request that sends no bytes for 10s by default; a slow call (an agent, a
+    // service starting up) must not be cut. 255s is Bun's maximum.
+    idleTimeout: 255,
     websocket: {
       open: (ws) => void hub.open(ws),
       close: (ws) => hub.close(ws),

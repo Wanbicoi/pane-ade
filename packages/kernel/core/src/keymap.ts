@@ -172,6 +172,13 @@ function addConfigIssue(ctx: z.RefinementCtx, path: PropertyKey[], message: stri
   ctx.addIssue({ code: "custom", path, message, params: { absolute: true } });
 }
 
+/** The command a binding names when the registry does not know it; an unbinding names none. */
+function unknownCommand(binding: KeyBindingInput, registry: CommandRegistry): string | null {
+  if (binding === null) return null;
+  const command = typeof binding === "string" ? binding : binding.command;
+  return registry.isCommandId(command) ? null : command;
+}
+
 function validateBinding(
   binding: KeyBindingInput,
   registry: CommandRegistry,
@@ -271,6 +278,8 @@ function keymapSchema(registry: CommandRegistry, defaults: Record<string, KeyBin
           }
           userSequences.set(normalized, sequence);
         }
+        // The transform drops it with a warning, so it is not an issue here.
+        if (unknownCommand(binding, registry) !== null) continue;
         validateBinding(binding, registry, ctx, ["bindings", sequence]);
       }
       for (const [sequence, binding] of Object.entries(defaults)) {
@@ -282,6 +291,7 @@ function keymapSchema(registry: CommandRegistry, defaults: Record<string, KeyBin
       }
     })
     .transform((value): { keymap: KeymapConfig; warnings: string[] } => {
+      const warnings: string[] = [];
       const merged = new Map<string, Exclude<KeyBindingInput, null>>();
       for (const [sequence, binding] of Object.entries(defaults)) {
         if (binding === null) continue;
@@ -289,6 +299,12 @@ function keymapSchema(registry: CommandRegistry, defaults: Record<string, KeyBin
       }
       for (const [sequence, binding] of Object.entries(value.bindings)) {
         const normalized = knownSequence(sequence, value.leader);
+        const unknown = unknownCommand(binding, registry);
+        if (unknown !== null) {
+          // The pane that owned the command may be skipped or not installed; a default stays.
+          warnings.push(`keymap binding "${sequence}" dropped: unknown command "${unknown}"`);
+          continue;
+        }
         if (binding === null) merged.delete(normalized);
         else merged.set(normalized, binding);
       }
@@ -296,7 +312,6 @@ function keymapSchema(registry: CommandRegistry, defaults: Record<string, KeyBin
       for (const [normalized, binding] of merged) {
         bindings[normalized] = toKeyBinding(binding);
       }
-      const warnings: string[] = [];
       for (const sequence of Object.keys(bindings)) {
         if (sequence.includes(" ")) continue;
         if (RESERVED_COMBOS.has(sequence)) {

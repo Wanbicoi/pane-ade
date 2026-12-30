@@ -127,10 +127,39 @@ describe("validateKeymap", () => {
     });
   });
 
-  test("rejects a binding to an unknown command", () => {
-    expect(() =>
-      validateKeymap({ bindings: { "<leader> q": "does.not.exist" } }, registry, FIXTURE_BINDINGS),
-    ).toThrow(/unknown command "does.not.exist"/);
+  test("drops a binding to an unknown command with a warning", () => {
+    const { keymap, warnings } = validateKeymap(
+      { bindings: { "<leader> q": "does.not.exist" } },
+      registry,
+      FIXTURE_BINDINGS,
+    );
+    expect(Object.values(keymap.bindings).some((b) => b.command === "does.not.exist")).toBe(false);
+    expect(warnings.join("\n")).toMatch(/unknown command "does.not.exist"/);
+  });
+
+  test("keeps the default and the other bindings when a user binding is dropped", () => {
+    const { keymap } = validateKeymap(
+      { bindings: { "<leader> p": "does.not.exist", "<leader> q": "pane.close" } },
+      registry,
+      FIXTURE_BINDINGS,
+    );
+    expect(keymap.bindings[`${keymap.leader} p`]).toEqual({ command: "demo.open" });
+    expect(keymap.bindings[`${keymap.leader} q`]).toEqual({ command: "pane.close" });
+  });
+
+  test("still unbinds a default with null", () => {
+    const { keymap } = validateKeymap(
+      { bindings: { "<leader> p": null } },
+      registry,
+      FIXTURE_BINDINGS,
+    );
+    expect(keymap.bindings[`${keymap.leader} p`]).toBeUndefined();
+  });
+
+  test("rejects a built-in binding to an unknown command", () => {
+    expect(() => validateKeymap({}, registry, { "<leader> q": "does.not.exist" })).toThrow(
+      /unknown command "does.not.exist"/,
+    );
   });
 
   test("rejects two spellings of the same user sequence", () => {
