@@ -58,6 +58,21 @@ the program a pane's config names, the adapter another host was sent, or the ada
 only the question form (`elicitation.form`) to the agent, so the agent runs its own commands and file
 access; the client offers no terminal or file capability.
 
+An agent that takes MCP servers over ACP (`mcpCapabilities.acp`, the Claude adapter) also gets
+the card tool: an MCP server, `pane-ade-ui` with the one tool `show_ui`, served by the session
+over the chat's own connection (`mcp/message`), so no extra process runs on any host
+(ui-tool.ts (./packages/panes/acp/src/server/ui-tool.ts:1)). The tool takes an OpenUI Lang
+program, checks it against the card catalog (ui-catalog.ts (./packages/panes/acp/src/shared/ui-catalog.ts:1))
+and answers with the errors, or that the card is shown. The catalog's parts are pane-ade's own,
+drawn from the chat's controls: text, stats, tags, callouts, lists, steps, tables, images and
+galleries (files on the agent's host, never URLs), separators, buttons, forms, bar, line, area and
+pie charts, and the containers row, tabs and accordion. Its call needs no permission. When the
+agent appends to its instructions (`sessionCapabilities.systemPrompt`), the session adds a rule
+to end reviews and decisions with one card, using Markdown in its text, list items and callouts,
+and to keep its text reply to two short lines that do not repeat the card. The transcript draws the call's input as a `ui`
+entry, so a loaded session shows its cards again; a click on a card is the user's next message.
+The pane's `cards: false`, or the header's Cards item, starts the session without either.
+
 Rules the channel keeps:
 
 - **Order.** One provider's events reach a subscriber in emit order, across all of
