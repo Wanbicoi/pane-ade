@@ -69,9 +69,11 @@ export {
 } from "./host.ts";
 export {
   defaultHostSchema,
+  type HostConfig,
   type HostsConfig,
   hostsConfigSchema,
   type SshHostConfig,
+  type WslHostConfig,
 } from "./host-config.ts";
 /** @public */
 export {

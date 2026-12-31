@@ -47,10 +47,38 @@ const sshHostSchema = z
   )
   .meta({ description: "One machine or user a workspace can run as." });
 
+const wslHostSchema = z
+  .strictObject(
+    {
+      type: z.literal("wsl", { error: 'must be "wsl"' }).meta({
+        description:
+          "How the host is reached. `wsl` runs a helper in a WSL distro through `wsl.exe`, on the Windows machine pane-ade runs on.",
+      }),
+      distro: z
+        .string("must be a string")
+        .min(1, "must not be empty")
+        .regex(/^[^-]/, "must not start with -")
+        .meta({
+          description:
+            "The WSL distribution's name, as `wsl.exe -l -v` lists it (`NixOS`, `Ubuntu`).",
+        }),
+      user: z.string("must be a string").min(1, "must not be empty").optional().meta({
+        description:
+          "The user to run as in the distro (`wsl.exe -u`). Without it, the distro's default user. Each user is its own host, with its own home folder.",
+      }),
+    },
+    { error: "must be an object" },
+  )
+  .meta({ description: "One WSL distro, as one user in it, a workspace can run as." });
+
+const hostConfigSchema = z.discriminatedUnion("type", [sshHostSchema, wslHostSchema], {
+  error: 'must be "ssh" or "wsl"',
+});
+
 export const hostsConfigSchema = z.preprocess(
   (raw) => raw ?? {},
   z
-    .record(hostName, sshHostSchema, { error: "must be an object of hosts by name" })
+    .record(hostName, hostConfigSchema, { error: "must be an object of hosts by name" })
     .refine((hosts) => !Object.hasOwn(hosts, LOCAL_HOST_ID), {
       message: `${LOCAL_HOST_ID} is the built-in host and cannot be redefined`,
     })
@@ -75,4 +103,6 @@ export const defaultHostSchema = z
   });
 
 export type HostsConfig = z.output<typeof hostsConfigSchema>;
-export type SshHostConfig = HostsConfig[string];
+export type HostConfig = HostsConfig[string];
+export type SshHostConfig = Extract<HostConfig, { type: "ssh" }>;
+export type WslHostConfig = Extract<HostConfig, { type: "wsl" }>;

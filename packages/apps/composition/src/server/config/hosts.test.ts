@@ -52,6 +52,23 @@ describe("the hosts config section", () => {
     );
   });
 
+  test("reads a WSL distro, and a user in it, as their own hosts", () => {
+    const hosts = {
+      "wsl-troy": { type: "wsl" as const, distro: "NixOS", user: "troy" },
+      ubuntu: { type: "wsl" as const, distro: "Ubuntu" },
+    };
+    expect(readHosts({ hosts })).toEqual(hosts);
+  });
+
+  test("refuses a WSL host with an SSH option, a missing distro or an empty user", () => {
+    expect(hostsConfigSection.parse({ a: { type: "wsl" } })).toBeNull();
+    expect(hostsConfigSection.parse({ a: { type: "wsl", distro: "-x" } })).toBeNull();
+    expect(hostsConfigSection.parse({ a: { type: "wsl", distro: "NixOS", user: "" } })).toBeNull();
+    expect(
+      hostsConfigSection.parse({ a: { type: "wsl", distro: "NixOS", destination: "x" } }),
+    ).toBeNull();
+  });
+
   test("refuses a port that is not one", () => {
     expect(hostsConfigSection.parse({ a: { ...troy, port: 0 } })).toBeNull();
     expect(hostsConfigSection.parse({ a: { ...troy, port: 70000 } })).toBeNull();

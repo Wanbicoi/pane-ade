@@ -9,6 +9,7 @@ import { basename, dirname, join, relative } from "pathe";
 import ts from "typescript";
 import { z } from "zod";
 import { declarationKey, type Surface, surfaceKey } from "./pane-api-diff.ts";
+import { sortedEnumMembers } from "./pane-api-enums.ts";
 
 const ROOT = join(import.meta.dir, "../..");
 
@@ -210,7 +211,9 @@ class EmittedDeclarations {
       [...group.statements]
         .sort((a, b) => a.pos - b.pos)
         .map((statement) =>
-          printer.printNode(ts.EmitHint.Unspecified, statement, group.file).trim(),
+          printer
+            .printNode(ts.EmitHint.Unspecified, sortedEnumMembers(statement), group.file)
+            .trim(),
         )
         .join("\n");
     const used = new Map<string, string>();

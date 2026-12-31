@@ -1,13 +1,19 @@
 import {
   type Host,
+  type HostConfig,
   type HostLookup,
   type HostsConfig,
   LOCAL_HOST_ID,
-  type SshHostConfig,
 } from "@pane-ade/core";
 import { createLocalHost } from "@pane-ade/core/local-host";
 import type { HelperConnection } from "./connect.ts";
 import { connectSsh } from "./ssh.ts";
+import { connectWsl } from "./wsl.ts";
+
+/** Reaches a configured host through the transport its `type` names. */
+function connectConfiguredHost(id: string, config: HostConfig): Promise<HelperConnection> {
+  return config.type === "wsl" ? connectWsl(id, config) : connectSsh(id, config);
+}
 
 // @unit host.create-lookup Build the lookup of the hosts a server can reach
 // `local` is always there; a configured host is added by name. A name that is
@@ -43,7 +49,7 @@ interface Connected {
 // rejects with the reason and is tried again on the next ask.
 export function createConfiguredHostLookup(
   hosts: () => HostsConfig,
-  connect: (id: string, config: SshHostConfig) => Promise<HelperConnection> = connectSsh,
+  connect: (id: string, config: HostConfig) => Promise<HelperConnection> = connectConfiguredHost,
 ): ConfiguredHosts {
   const local = createLocalHost();
   const open = new Map<string, Connected>();

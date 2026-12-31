@@ -155,7 +155,8 @@
     ]
   },
   "hosts": {
-    "devbox": { "type": "ssh", "destination": "me@devbox.example.com" }
+    "devbox": { "type": "ssh", "destination": "me@devbox.example.com" },
+    "nixos": { "type": "wsl", "distro": "NixOS" }
   },
   "workspace": {
     "recentLimit": 20,

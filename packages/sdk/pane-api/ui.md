@@ -1549,8 +1549,8 @@ export declare const doctorReportSchema: z.ZodObject<{
     themes: z.ZodArray<z.ZodObject<{
         name: z.ZodString;
         scheme: z.ZodEnum<{
-            light: "light";
             dark: "dark";
+            light: "light";
         }>;
         css: z.ZodString;
         exists: z.ZodBoolean;

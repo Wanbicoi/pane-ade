@@ -1,4 +1,9 @@
-import { defaultHostSchema, hostsConfigSchema, LOCAL_HOST_ID } from "@pane-ade/core";
+import {
+  defaultHostSchema,
+  type HostConfig,
+  hostsConfigSchema,
+  LOCAL_HOST_ID,
+} from "@pane-ade/core";
 import { z } from "zod";
 import { clientState } from "./active.ts";
 
@@ -25,6 +30,11 @@ export function hostParam(host: string | undefined): { host?: string } {
   return host === undefined ? {} : { host };
 }
 
+function hostWhere(host: HostConfig): string {
+  if (host.type === "ssh") return host.destination;
+  return `WSL ${host.distro}${host.user === undefined ? "" : ` as ${host.user}`}`;
+}
+
 // @unit ui.host-choices List the hosts a workspace can run on
 // `local` is always there; the others come from the `hosts` config. The default
 // comes first, so choosing it is one keypress. A default that names no known host
@@ -38,7 +48,7 @@ export function hostChoices(): HostChoice[] {
   const defaultName = defaultHostName();
   const known = [
     { name: LOCAL_HOST_ID, where: "this machine, as your own user" },
-    ...Object.entries(configured).map(([name, host]) => ({ name, where: host.destination })),
+    ...Object.entries(configured).map(([name, host]) => ({ name, where: hostWhere(host) })),
   ];
   const all = known.some((choice) => choice.name === defaultName)
     ? known

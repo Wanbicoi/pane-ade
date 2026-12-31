@@ -4,11 +4,15 @@
  * spacing is not a change. Anything this file cannot prove additive is a change.
  */
 import ts from "typescript";
+import { canonicalDeclarations } from "./pane-api-enums.ts";
 
 type Edit = "same" | "extended" | "changed";
 
 function parse(text: string): readonly ts.Statement[] {
-  return ts.createSourceFile("declaration.d.ts", text, ts.ScriptTarget.Latest, true).statements;
+  // The enum order is not part of the surface (`pane-api-enums.ts (./scripts/gen/pane-api-enums.ts:1)`), so both sides are read in it.
+  const canonical = canonicalDeclarations(text);
+  return ts.createSourceFile("declaration.d.ts", canonical, ts.ScriptTarget.Latest, true)
+    .statements;
 }
 
 function nodeText(node: ts.Node | undefined): string {

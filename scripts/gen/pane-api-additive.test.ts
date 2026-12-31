@@ -3,6 +3,16 @@ import { editOf } from "./pane-api-additive.ts";
 
 const props = (...members: string[]) => `export interface Props {\n${members.join("\n")}\n}`;
 
+describe("a zod enum", () => {
+  test("reads alike in any order of its members", () => {
+    const a = 'export declare const s: z.ZodEnum<{ builtin: "builtin"; user: "user"; }>;';
+    const b = 'export declare const s: z.ZodEnum<{ user: "user"; builtin: "builtin"; }>;';
+    expect(editOf(a, b)).toBe("same");
+    const c = 'export declare const s: z.ZodEnum<{ builtin: "builtin"; }>;';
+    expect(editOf(a, c)).toBe("changed");
+  });
+});
+
 describe("an interface or object type", () => {
   test("reads alike when only a comment differs", () => {
     expect(editOf(props("a: string;"), `${props("a: string;")}\n// uses x#Y`)).toBe("same");
