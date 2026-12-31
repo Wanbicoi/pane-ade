@@ -143,10 +143,10 @@ export const terminalConformance: ConformanceSuite<TerminalService> = {
               'process.stdout.write("a\\n"); process.stdin.once("data", () => { process.stdout.write("b\\n"); process.stdin.once("data", () => process.stdout.write("c\\n", () => process.exit(0))); });',
             ),
           );
-          await events.waitFor(() => events.text().includes("a"), "the first line");
-          await service.write("ct-2", "1\n");
-          await events.waitFor(() => events.text().includes("b"), "the second line");
-          await service.write("ct-2", "2\n");
+          await events.waitFor(() => events.text().includes("a\r\n"), "the first line");
+          await service.write("ct-2", "1\r");
+          await events.waitFor(() => events.text().includes("b\r\n"), "the second line");
+          await service.write("ct-2", "2\r");
           await events.waitFor(() => events.seen.some((s) => s.kind === "exit"), "exit");
           const seqs = events.seen.flatMap((s) => (s.kind === "output" ? [s.seq] : []));
           expectEqual(seqs[0], 1, "first seq");
@@ -173,7 +173,7 @@ export const terminalConformance: ConformanceSuite<TerminalService> = {
             ),
           );
           await events.waitFor(() => events.text().includes("before"), "the earlier output");
-          await service.write("ct-3", "go\n");
+          await service.write("ct-3", "go\r");
           await events.waitFor(() => events.seen.some((s) => s.kind === "exit"), "exit");
           const reportAt = events.seen.findIndex((s) => s.kind === "report");
           if (reportAt < 0) throw new Error("no report event");

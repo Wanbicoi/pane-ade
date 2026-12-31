@@ -1,6 +1,5 @@
 /// <reference path="./text-modules.d.ts" />
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
 import type { ConfigService } from "@pane-ade/config";
 import { themeReport } from "@pane-ade/config";
 import { errorMessage, isJsonObject, type PaneAdeConfig } from "@pane-ade/core";
@@ -13,6 +12,7 @@ import {
   panesDir,
 } from "@pane-ade/loader";
 import type { ConfigFile, DoctorFacts } from "@pane-ade/protocol";
+import { join } from "pathe";
 import changelogText from "../../../../CHANGELOG.md" with { type: "text" };
 
 /** The checkout this server runs from: `packages/apps/server/src` is four folders below it. */

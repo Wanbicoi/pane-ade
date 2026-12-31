@@ -205,19 +205,18 @@ export function treeKillCommand(pid: number, platform: NodeJS.Platform): string[
   return platform === "win32" ? ["taskkill", "/PID", String(pid), "/T", "/F"] : undefined;
 }
 
-function killTree(proc: {
-  readonly pid: number;
-  readonly exitCode: number | null;
-  readonly signalCode: unknown;
-  kill(): void;
-}): void {
+/** taskkill's exit code for a PID that is no longer running (checked on Windows 11, not localised). */
+const TASKKILL_NOT_RUNNING = 128;
+
+function killTree(proc: { readonly pid: number; kill(): void }): void {
   const command = treeKillCommand(proc.pid, process.platform);
   const result = command
     ? Bun.spawnSync({ cmd: command, stdin: "ignore", stdout: "ignore", stderr: "pipe" })
     : undefined;
   proc.kill();
-  // A tree kill that fails on a process that already ended is not a failure.
-  if (result && !result.success && proc.exitCode === null && proc.signalCode === null) {
+  // The process may end on its own before taskkill runs: that is the outcome a kill asks for.
+  // Its exit code is read here, not the process's, because Bun reports an exit only later.
+  if (result && !result.success && result.exitCode !== TASKKILL_NOT_RUNNING) {
     throw new Error(
       `taskkill could not end process ${proc.pid} and its children (exit ${result.exitCode}): ${result.stderr.toString().trim()}`,
     );

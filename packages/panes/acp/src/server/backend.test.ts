@@ -13,6 +13,12 @@ function backend(command: string, ...args: string[]): AcpBackend {
   return { command, args, env: {} };
 }
 
+/** A program that stays up reading its input: `cat` is not on Windows, so this runtime reads it there. */
+const READER: AcpBackend =
+  process.platform === "win32"
+    ? backend(process.execPath, "-e", "process.stdin.resume()")
+    : backend("cat", "-");
+
 async function tell(agent: ReturnType<typeof agentProcessOnHost>, text: string): Promise<void> {
   const writer = agent.input.getWriter();
   await writer.write(new TextEncoder().encode(text));
@@ -156,7 +162,7 @@ describe("an agent that runs on a host", () => {
     };
     const agent = agentProcessWith({
       host: Promise.resolve(watched),
-      backend: { command: "cat", args: ["-"], env: {} },
+      backend: READER,
       cwd: dir,
       paneId: "pane-7",
       agent: "claude",
