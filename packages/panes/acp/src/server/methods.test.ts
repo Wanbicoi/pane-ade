@@ -29,10 +29,15 @@ interface SetupOptions {
   held?: Pick<AcpSnapshot, "modes" | "configOptions">;
   /** The id of the session the pane runs. */
   session?: string;
+  /** The service refuses to start the session again, as it does while the agent waits on the user. */
+  refuseReopen?: boolean;
 }
 
 function setup(options: SetupOptions = {}) {
+  /** The pane's config as the last update left it. */
+  let config: unknown = options.config ?? {};
   const calls = {
+    reopened: 0,
     opened: [] as AcpOpenOptions[],
     updated: [] as unknown[],
   };
@@ -55,6 +60,11 @@ function setup(options: SetupOptions = {}) {
     open: started,
     restart: started,
     load: started,
+    reopen: async (paneId, opts) => {
+      if (options.refuseReopen) throw new Error("answer or dismiss the agent's question first");
+      calls.reopened += 1;
+      return started(paneId, opts);
+    },
     listSessions: unused,
     fork: unused,
     snapshot: async () => ({
@@ -96,12 +106,12 @@ function setup(options: SetupOptions = {}) {
         options.located === false ? { ok: false, reason: "missing" } : { ok: true, path },
     },
     layout: {
-      getPane: async (id) =>
-        id === "p1" ? pane("p1", options.config ?? {}, options.storedUnder) : null,
+      getPane: async (id) => (id === "p1" ? pane("p1", config, options.storedUnder) : null),
     },
     app: {
       updatePane: async (_id, patch) => {
         calls.updated.push(patch.config);
+        config = patch.config;
         return pane("p1", patch.config);
       },
     },
@@ -222,6 +232,22 @@ describe("acp methods", () => {
       held: { modes: planned, configOptions: [] },
     });
     await methods.setMode("p1", "plan");
+    expect(calls.updated).toEqual([]);
+  });
+
+  test("the cards toggle writes the flipped key and starts the session again with it", async () => {
+    const { methods, calls } = setup({ config: { cwd: "sub" }, session: "s9" });
+    await methods.toggleCards("w1", "p1");
+    expect(calls.updated[0]).toEqual({ cwd: "sub", cards: false });
+    expect(calls.reopened).toBe(1);
+    expect(calls.opened[0]).toMatchObject({ cards: false });
+    await methods.toggleCards("w1", "p1");
+    expect(calls.opened[1]).toMatchObject({ cards: true });
+  });
+
+  test("a refused cards toggle leaves the pane's config as it was", async () => {
+    const { methods, calls } = setup({ config: { cwd: "sub" }, refuseReopen: true });
+    await expect(methods.toggleCards("w1", "p1")).rejects.toThrow("answer or dismiss");
     expect(calls.updated).toEqual([]);
   });
 

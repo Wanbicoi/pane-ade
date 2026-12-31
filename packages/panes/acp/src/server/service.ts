@@ -12,6 +12,7 @@ import type {
   AcpSubagentSnapshot,
   AcpUsage,
 } from "../shared/contract/index.ts";
+import { waitsOnUser } from "../shared/waits-on-user.ts";
 import type { AgentConnector } from "./backend.ts";
 import { AcpSession, type SessionEvents, type SessionStart } from "./session.ts";
 import type { SessionStore } from "./store.ts";
@@ -91,6 +92,21 @@ export function createAcpService(deps: AcpServiceDeps): AcpService {
     async restart(paneId, options) {
       await deps.store.delete(paneId);
       return begin(paneId, options, { kind: "new" });
+    },
+    // @unit acp.service-reopen Start the pane's agent again on the session it runs, with new options
+    // The stored session is kept, so the agent loads it and replays the conversation; only the
+    // start's options change. A running turn would be cut off, and an open question or permission
+    // prompt declined, so either is refused instead, before anything changes.
+    async reopen(paneId, options) {
+      const running = sessions.get(paneId)?.snapshot();
+      if (running?.status.state === "busy") {
+        throw new PaneAdeError("wait for the agent to finish its turn");
+      }
+      // @call acp.waits-on-user An open prompt keeps the session as it is
+      if (running !== undefined && waitsOnUser(running.entries)) {
+        throw new PaneAdeError("answer or dismiss the agent's question first");
+      }
+      return begin(paneId, options, { kind: "stored" });
     },
     // @unit acp.service-load Start an empty chat on an earlier session, which the agent must load
     async load(paneId, options) {

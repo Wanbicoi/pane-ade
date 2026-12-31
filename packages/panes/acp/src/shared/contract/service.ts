@@ -25,6 +25,11 @@ export interface AcpService {
   /** Drop the stored session and start a fresh one. */
   restart(paneId: string, options: AcpOpenOptions): Promise<AcpSnapshot>;
   /**
+   * Start the pane's agent again with `options`, continuing the session it runs, so a change that
+   * only a session's start can carry (the card tool) takes effect. Refused while a turn runs.
+   */
+  reopen(paneId: string, options: AcpOpenOptions): Promise<AcpSnapshot>;
+  /**
    * Start the pane on `options.session`, an earlier session of its agent. Refused while the chat has
    * messages, and when the agent cannot load the session.
    */

@@ -36,6 +36,8 @@ export const acpOpenOptionsSchema = z.object({
   autoContinue: z.boolean().optional(),
   /** The value each option to select once the session starts, keyed by option id. */
   options: acpOptionValuesSchema.optional(),
+  /** False starts the session without the card tool and its rule; omitted is on. */
+  cards: z.boolean().optional(),
 });
 
 export type AcpOpenOptions = z.infer<typeof acpOpenOptionsSchema>;
@@ -56,6 +58,8 @@ export const acpStatusSchema = z.object({
   canImage: z.boolean().optional(),
   /** True when the agent can fork a session into a new one (`session/fork`). */
   canFork: z.boolean().optional(),
+  /** True when the agent takes MCP servers over this connection, so the chat can offer cards. */
+  canCards: z.boolean().optional(),
   agent: z.string().optional(),
   /** The session's name, from the agent's `session_info_update`; none until it sends one. */
   title: z.string().optional(),
@@ -196,6 +200,17 @@ const subagentLinkEntrySchema = z.object({
   text: z.string(),
 });
 
+/**
+ * A card the agent showed with the card tool: its OpenUI Lang program, which the server checked
+ * before the agent heard it was shown. The status is the tool call's; only a completed one is drawn.
+ */
+const uiEntrySchema = z.object({
+  kind: z.literal("ui"),
+  id: z.string(),
+  code: z.string(),
+  status: z.enum(["pending", "in_progress", "completed", "failed"]),
+});
+
 /** One row of a pane's transcript. An entry keeps its `id` while it changes, so a client upserts. */
 export const acpEntrySchema = z.discriminatedUnion("kind", [
   messageEntrySchema,
@@ -204,6 +219,7 @@ export const acpEntrySchema = z.discriminatedUnion("kind", [
   permissionEntrySchema,
   questionEntrySchema,
   subagentLinkEntrySchema,
+  uiEntrySchema,
 ]);
 
 export type AcpEntry = z.infer<typeof acpEntrySchema>;

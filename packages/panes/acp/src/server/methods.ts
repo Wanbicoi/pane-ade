@@ -34,6 +34,7 @@ export interface AcpMethodDeps {
 interface AcpMethods {
   open(workspaceId: string, paneId: string): Promise<AcpSnapshot>;
   restart(workspaceId: string, paneId: string): Promise<AcpSnapshot>;
+  toggleCards(workspaceId: string, paneId: string): Promise<AcpSnapshot>;
   load(workspaceId: string, paneId: string, picked: AcpLoadParams): Promise<AcpSnapshot>;
   fork(workspaceId: string, paneId: string): Promise<AcpForkedSession>;
   dumpSnapshot(workspaceId: string, paneId: string): Promise<string>;
@@ -87,7 +88,7 @@ export function createAcpMethods(deps: AcpMethodDeps): AcpMethods {
     picked?: AcpLoadParams,
   ): Promise<AcpOpenOptions> {
     const { config } = await paneConfig(paneId, picked);
-    const { agent, backend, cwd, session, options, autoContinue } = config;
+    const { agent, backend, cwd, session, options, autoContinue, cards } = config;
     const root = await workspaces.root(workspaceId);
     const wanted = cwd === undefined ? root : resolveWirePath(root, cwd);
     const located = await workspaces.locate(workspaceId, wanted);
@@ -101,6 +102,7 @@ export function createAcpMethods(deps: AcpMethodDeps): AcpMethods {
       ...(agent === undefined ? {} : { agent }),
       ...(options === undefined ? {} : { options }),
       ...(autoContinue === undefined ? {} : { autoContinue }),
+      ...(cards === undefined ? {} : { cards }),
       backend: backend ? { command: backend.command, args: backend.args, env: backend.env } : null,
     };
   }
@@ -116,9 +118,12 @@ export function createAcpMethods(deps: AcpMethodDeps): AcpMethods {
   // writes over the first with a config it read before that landed.
   const writing = new Map<string, Promise<void>>();
   function remember(paneId: string): Promise<void> {
-    const run = (writing.get(paneId) ?? Promise.resolve())
-      .catch(() => undefined)
-      .then(() => rememberNow(paneId));
+    return queued(paneId, () => rememberNow(paneId));
+  }
+
+  /** Run a write of the pane's config after the ones before it, so none writes over another. */
+  function queued(paneId: string, write: () => Promise<void>): Promise<void> {
+    const run = (writing.get(paneId) ?? Promise.resolve()).catch(() => undefined).then(write);
     const tail = run.catch(() => undefined);
     writing.set(paneId, tail);
     void tail.then(() => {
@@ -200,6 +205,27 @@ export function createAcpMethods(deps: AcpMethodDeps): AcpMethods {
       // @call acp.service-restart Forget the stored session and start a fresh one
       const started = await acp.restart(paneId, await openOptions(workspaceId, paneId));
       // @call acp.remember-preferences Keep the new session in the pane's config
+      await remember(paneId);
+      return started;
+    },
+    // @unit acp.ui-toggle Turn the chat's cards on or off, and continue the session with the change
+    // The card tool and its rule reach the agent only when a session starts or loads, so the agent
+    // is started again on the same session with the flipped value, and the pane's config takes it
+    // once that start is under way. A refused start (the agent is mid-turn or waits on the user)
+    // changes nothing.
+    async toggleCards(workspaceId, paneId) {
+      const { config } = await paneConfig(paneId);
+      const cards = config.cards === false;
+      // @call acp.service-reopen Start the agent again on the session it runs
+      const started = await acp.reopen(paneId, {
+        ...(await openOptions(workspaceId, paneId)),
+        cards,
+      });
+      await queued(paneId, async () => {
+        const now = await paneConfig(paneId);
+        await app.updatePane(paneId, { config: { ...now.config, cards } });
+      });
+      // @call acp.remember-preferences Keep the session the pane runs in its config
       await remember(paneId);
       return started;
     },

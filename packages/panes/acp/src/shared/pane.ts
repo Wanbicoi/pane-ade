@@ -39,6 +39,10 @@ export const acpPaneConfigSchema = z.strictObject({
     description:
       "When true, a restart of pane-ade that interrupted a running turn sends the agent `continue` once the session is loaded again. Needs an agent that can load sessions. Default `false`.",
   }),
+  cards: z.boolean().optional().meta({
+    description:
+      "When true (the default), the agent can show interactive cards in the chat (the `show_ui` tool, served over the chat's own connection) and is asked to end reviews, summaries and decisions with one; a click on a card is sent as your next message. False starts the session without the tool and the rule. Needs an agent that takes MCP servers over ACP; the chat header's Cards item flips it.",
+  }),
   options: acpOptionValuesSchema.optional().meta({
     description:
       "The value each option the agent offers held when the pane last changed it, keyed by the option's id: a select option's value id (for example `opus` for `model`, `high` for `effort`) or a boolean. Each is selected when the session starts, the model first; a value the agent does not offer is skipped. `mode` also selects a permission mode the agent offers without an option. Picking an option in the pane updates it; a `pane.newAcp` launcher can seed it.",

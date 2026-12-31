@@ -1,15 +1,40 @@
 import type { SessionUpdate, ToolCallContent } from "@agentclientprotocol/sdk";
+import { z } from "zod";
 import {
   ACP_IMAGE_TYPES,
   type AcpEntry,
   type AcpImage,
   type AcpToolContent,
 } from "../shared/contract/index.ts";
+import { UI_SERVER, UI_TOOL } from "../shared/ui-catalog.ts";
 
 type ToolEntry = Extract<AcpEntry, { kind: "tool" }>;
 type MessageEntry = Extract<AcpEntry, { kind: "message" }>;
 type PermissionEntry = Extract<AcpEntry, { kind: "permission" }>;
 type QuestionEntry = Extract<AcpEntry, { kind: "question" }>;
+type UiEntry = Extract<AcpEntry, { kind: "ui" }>;
+
+/** The parts of a tool call or its update that say whether it is a card, and what it draws. */
+interface UiCall {
+  title?: string | null;
+  rawInput?: unknown;
+  status?: UiEntry["status"] | null;
+}
+
+/** The title Claude and Codex give a call to the card tool: `<server>: <tool>`. */
+const UI_TITLE = `${UI_SERVER}: ${UI_TOOL}`;
+
+/** The card tool's input as Claude sends it (`{ code }`) or as Codex does (`{ arguments: { code } }`). */
+const uiInput = z.union([
+  z.object({ code: z.string() }),
+  z.object({ arguments: z.object({ code: z.string() }) }),
+]);
+
+function uiCode(rawInput: unknown): string | undefined {
+  const input = uiInput.safeParse(rawInput);
+  if (!input.success) return undefined;
+  return "code" in input.data ? input.data.code : input.data.arguments.code;
+}
 
 /** An inter-session message as the chat has seen it so far: its two ends, and its text. */
 interface LinkedMessage {
@@ -145,6 +170,31 @@ export class Transcript {
     return entry?.kind === "tool" ? entry : undefined;
   }
 
+  private findUi(id: string): UiEntry | undefined {
+    const entry = this.find(id);
+    return entry?.kind === "ui" ? entry : undefined;
+  }
+
+  /** Whether a tool call is a call to the card tool, so its permission needs no question. */
+  isUiCall(toolCallId: string, title: string | null | undefined): boolean {
+    return title === UI_TITLE || this.findUi(`t:${toolCallId}`) !== undefined;
+  }
+
+  // @unit acp.ui-entry Show a call to the card tool as a card, live and on replay
+  // The card is drawn from the call's input, which the agent replays with the session, so a
+  // loaded chat shows its cards again. The input can stream in parts; the last whole one stays.
+  private uiCall(id: string, call: UiCall): AcpEntry | undefined {
+    const { title, rawInput, status } = call;
+    const before = this.findUi(id);
+    if (before === undefined && title !== UI_TITLE) return undefined;
+    return this.upsert({
+      kind: "ui",
+      id,
+      code: uiCode(rawInput) ?? before?.code ?? "",
+      status: status ?? before?.status ?? "pending",
+    });
+  }
+
   private findPermission(id: string): PermissionEntry | undefined {
     const entry = this.find(id);
     return entry?.kind === "permission" ? entry : undefined;
@@ -222,6 +272,8 @@ export class Transcript {
         return this.chunk("thought", update.content, update.messageId);
       case "tool_call": {
         const id = `t:${update.toolCallId}`;
+        const card = this.uiCall(id, update);
+        if (card !== undefined) return card;
         return this.upsert({
           kind: "tool",
           id,
@@ -234,6 +286,8 @@ export class Transcript {
       }
       case "tool_call_update": {
         const id = `t:${update.toolCallId}`;
+        const card = this.uiCall(id, update);
+        if (card !== undefined) return card;
         const before: ToolEntry = this.findTool(id) ?? {
           kind: "tool",
           id,

@@ -27,7 +27,7 @@ const none = z.null();
  */
 export const ACP_CONTRACT = defineContract({
   id: "acp",
-  version: { major: 4, minor: 6 },
+  version: { major: 4, minor: 7 },
   methods: {
     /** Fork the chat's session into a copy the caller opens in a new chat; refused when the agent cannot fork. */
     fork: { params: pane, result: acpForkedSessionSchema },
@@ -35,6 +35,7 @@ export const ACP_CONTRACT = defineContract({
     listSessions: { params: pane, result: z.array(acpSessionInfoSchema) },
     open: { params: z.tuple([z.string(), acpOpenOptionsSchema]), result: acpSnapshotSchema },
     restart: { params: z.tuple([z.string(), acpOpenOptionsSchema]), result: acpSnapshotSchema },
+    reopen: { params: z.tuple([z.string(), acpOpenOptionsSchema]), result: acpSnapshotSchema },
     load: { params: z.tuple([z.string(), acpOpenOptionsSchema]), result: acpSnapshotSchema },
     snapshot: { params: pane, result: acpSnapshotSchema.nullable() },
     /** The third parameter is the files the user mentioned, as absolute paths; the fourth the images pasted. */

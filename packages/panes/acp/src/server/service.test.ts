@@ -43,6 +43,16 @@ async function scratch(): Promise<string> {
 /** The part of a `session/fork` request the fake reads: an unstable method, so the stable builder takes its parser. */
 const forkRequest = z.object({ sessionId: z.string() });
 
+/**
+ * The part of a `session/new` request the fake reads. Its own parser, since the stable one
+ * refuses the unstable `acp` MCP server the cards add.
+ */
+const newSessionRequest = z.object({
+  cwd: z.string(),
+  mcpServers: z.array(z.unknown()),
+  systemPrompt: z.unknown().optional(),
+});
+
 /** A text block of a prompt, as the fake agent reads it. */
 const textBlock = z.object({ type: z.literal("text"), text: z.string() });
 
@@ -71,7 +81,14 @@ interface FakeOptions {
   onCancel?: (sessionId: string) => void;
   /** The outcome of the permission prompt a subagent asked for, as the agent received it. */
   onChildAnswer?: (outcome: string) => void;
+  /** Advertise MCP servers over ACP and an appended system prompt, as the Claude adapter does. */
+  cards?: boolean;
+  /** The MCP servers and system prompt a new session carries, as the agent receives them. */
+  onNewSession?: (params: { mcpServers: unknown[]; systemPrompt?: unknown }) => void;
 }
+
+/** The unstable MCP-over-ACP capability, which the stable capability type does not list. */
+const overAcp = { http: false, acp: true };
 
 function fakeAgent(options: FakeOptions = {}): AgentConnector {
   return () =>
@@ -87,11 +104,13 @@ function fakeAgent(options: FakeOptions = {}): AgentConnector {
             agentCapabilities: {
               loadSession: options.loadSession ?? true,
               ...(options.images ? { promptCapabilities: { image: true } } : {}),
-              ...(options.sessions || options.forks
+              ...(options.cards ? { mcpCapabilities: overAcp } : {}),
+              ...(options.sessions || options.forks || options.cards
                 ? {
                     sessionCapabilities: {
                       ...(options.sessions ? { list: {} } : {}),
                       ...(options.forks ? { fork: {} } : {}),
+                      ...(options.cards ? { systemPrompt: {} } : {}),
                     },
                   }
                 : {}),
@@ -113,7 +132,11 @@ function fakeAgent(options: FakeOptions = {}): AgentConnector {
             sessions: options.sessions ?? [],
           };
         })
-        .onRequest(methods.agent.session.new, async ({ client }) => {
+        .onRequest(methods.agent.session.new, newSessionRequest, async ({ params, client }) => {
+          options.onNewSession?.({
+            mcpServers: params.mcpServers,
+            ...(params.systemPrompt == null ? {} : { systemPrompt: params.systemPrompt }),
+          });
           if (options.commands) {
             await client.notify(methods.client.session.update, {
               sessionId: "s1",
@@ -212,10 +235,13 @@ function fakeAgent(options: FakeOptions = {}): AgentConnector {
                 title: text.slice(6) === "none" ? null : text.slice(6),
               },
             });
-          } else if (text.startsWith("perm")) {
+          } else if (text.startsWith("perm") || text === "card") {
             const answer = await client.request(methods.client.session.requestPermission, {
               sessionId: params.sessionId,
-              toolCall: { toolCallId: "c1", title: "Run rm" },
+              toolCall: {
+                toolCallId: "c1",
+                title: text === "card" ? "pane-ade-ui: show_ui" : "Run rm",
+              },
               options: [
                 { optionId: "yes", name: "Allow", kind: "allow_once" },
                 { optionId: "no", name: "Reject", kind: "reject_once" },
@@ -564,6 +590,47 @@ describe("acp service", () => {
     await eventually(service, () => said(entries, "outcome:yes"));
     const settled = entries.filter((entry) => entry.id === permission?.id).at(-1);
     expect(settled?.kind === "permission" && settled.outcome).toBe("yes");
+  });
+
+  test("the card tool runs without asking the user", async () => {
+    const { service, entries, options } = await harness();
+    await service.open("p1", options);
+    await turn(service, "card");
+    await eventually(service, () => said(entries, "outcome:yes"));
+    expect(entries.some((entry) => entry.kind === "permission")).toBe(false);
+  });
+
+  test("an agent that takes MCP over ACP gets the card tool and its rule", async () => {
+    const started: { mcpServers: unknown[]; systemPrompt?: unknown }[] = [];
+    const { service, options } = await harness(
+      fakeAgent({ cards: true, onNewSession: (params) => started.push(params) }),
+    );
+    const snapshot = await service.open("p1", options);
+    expect(snapshot.status.canCards).toBe(true);
+    expect(started[0]?.mcpServers).toEqual([
+      expect.objectContaining({ type: "acp", name: "pane-ade-ui" }),
+    ]);
+    expect(JSON.stringify(started[0]?.systemPrompt)).toContain("show_ui");
+  });
+
+  test("cards off, or an agent without MCP over ACP, starts with neither", async () => {
+    const started: { mcpServers: unknown[]; systemPrompt?: unknown }[] = [];
+    const off = await harness(
+      fakeAgent({ cards: true, onNewSession: (params) => started.push(params) }),
+    );
+    await off.service.open("p1", { ...off.options, cards: false });
+    const without = await harness(fakeAgent({ onNewSession: (params) => started.push(params) }));
+    const snapshot = await without.service.open("p1", without.options);
+    expect(snapshot.status.canCards).toBe(false);
+    expect(started).toEqual([{ mcpServers: [] }, { mcpServers: [] }]);
+  });
+
+  test("reopening waits for the turn to end", async () => {
+    const { service, entries, options } = await harness();
+    await service.open("p1", options);
+    await turn(service, "perm");
+    await eventually(service, () => entries.some((entry) => entry.kind === "permission"));
+    await expect(service.reopen("p1", options)).rejects.toThrow("finish its turn");
   });
 
   test("an option the agent did not offer, or a prompt already answered, is refused", async () => {
@@ -990,6 +1057,20 @@ describe("acp service", () => {
       await service.prompt("p1", "open review tab", [], []);
       expect(questionOf(entries)).toMatchObject({ outcome: "declined" });
       await eventually(service, () => said(entries, 'reply:{"action":"decline"}'));
+    });
+
+    test("reopening refuses while a question outlives its turn, and leaves it open", async () => {
+      const { service, entries, statuses, options } = await harness();
+      await service.open("p1", options);
+      await turn(service, "askend");
+      await eventually(
+        service,
+        () => questionOf(entries) !== undefined && statuses.at(-1)?.state === "ready",
+      );
+      await expect(service.reopen("p1", { ...options, cards: false })).rejects.toThrow(
+        "answer or dismiss",
+      );
+      expect(questionOf(entries)?.outcome).toBeUndefined();
     });
 
     test("stopping the turn ends a waiting question as cancelled", async () => {

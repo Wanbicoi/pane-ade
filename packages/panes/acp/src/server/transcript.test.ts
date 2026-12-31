@@ -254,3 +254,50 @@ describe("transcript", () => {
     expect(between).toBeUndefined();
   });
 });
+
+describe("card tool calls", () => {
+  const code = 'root = Card("Done", [Text("ok")])';
+
+  test("a call shows as a card from Claude's input, keeping it through updates", () => {
+    const transcript = new Transcript();
+    transcript.apply({
+      sessionUpdate: "tool_call",
+      toolCallId: "u1",
+      title: "pane-ade-ui: show_ui",
+      status: "pending",
+      rawInput: {},
+    });
+    transcript.apply({ sessionUpdate: "tool_call_update", toolCallId: "u1", rawInput: { code } });
+    const done = transcript.apply({
+      sessionUpdate: "tool_call_update",
+      toolCallId: "u1",
+      status: "completed",
+    });
+    expect(done).toEqual({ kind: "ui", id: "t:u1", code, status: "completed" });
+    expect(transcript.isUiCall("u1", undefined)).toBe(true);
+  });
+
+  test("Codex's input carries the code under its arguments", () => {
+    const transcript = new Transcript();
+    const entry = transcript.apply({
+      sessionUpdate: "tool_call",
+      toolCallId: "u2",
+      title: "pane-ade-ui: show_ui",
+      status: "completed",
+      rawInput: { server: "pane-ade-ui", tool: "show_ui", arguments: { code } },
+    });
+    expect(entry).toEqual({ kind: "ui", id: "t:u2", code, status: "completed" });
+  });
+
+  test("another tool stays a tool call", () => {
+    const transcript = new Transcript();
+    const entry = transcript.apply({
+      sessionUpdate: "tool_call",
+      toolCallId: "t1",
+      title: "other: show_ui",
+      rawInput: { code },
+    });
+    expect(entry).toMatchObject({ kind: "tool" });
+    expect(transcript.isUiCall("t1", "other: show_ui")).toBe(false);
+  });
+});

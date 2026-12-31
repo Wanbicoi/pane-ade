@@ -5,13 +5,21 @@ import {
   type ClientConnection,
   type CreateElicitationResponse,
   client,
+  type McpServer,
   methods,
+  type NewSessionRequest,
   PROTOCOL_VERSION,
   type RequestPermissionResponse,
   type SessionConfigOption,
   type SubagentUpdate,
 } from "@agentclientprotocol/sdk";
-import { AGENT_METHODS as UNSTABLE_AGENT_METHODS } from "@agentclientprotocol/sdk/unstable";
+import {
+  McpOverAcpProvider,
+  type McpServerAcpDeclaration,
+  type McpServerRegistration,
+  AGENT_METHODS as UNSTABLE_AGENT_METHODS,
+  CLIENT_METHODS as UNSTABLE_CLIENT_METHODS,
+} from "@agentclientprotocol/sdk/unstable";
 import {
   errorMessage,
   type Host,
@@ -42,6 +50,7 @@ import type {
 } from "../shared/contract/index.ts";
 import { DEFAULT_ACP_AGENT } from "../shared/pane.ts";
 import { ACP_MAX_IMAGE_BYTES } from "../shared/params.ts";
+import { UI_SERVER } from "../shared/ui-catalog.ts";
 import type { AgentConnector, AgentLink } from "./backend.ts";
 import { commandKind, skillsOnDisk } from "./command-kind.ts";
 import { checkQuestionAnswers, parseQuestionForm } from "./elicitation.ts";
@@ -49,6 +58,7 @@ import { type AgentFiles, hostFiles } from "./files.ts";
 import type { SessionStore } from "./store.ts";
 import { SubagentModel } from "./subagents.ts";
 import { Transcript } from "./transcript.ts";
+import { UI_RULE, uiToolServer } from "./ui-tool.ts";
 
 const IMAGE_TYPE_BY_EXTENSION: Readonly<Record<string, AcpImage["mimeType"]>> = {
   ".png": "image/png",
@@ -119,6 +129,35 @@ interface PendingQuestion {
 
 export type SessionStart = { kind: "stored" } | { kind: "new" };
 
+/** What a session's start or load carries for the cards: the tool's server and the rule. */
+type CardsSetup = Pick<NewSessionRequest, "mcpServers" | "systemPrompt">;
+
+interface CardCapabilities {
+  mcpCapabilities?: Record<string, unknown> | null;
+  sessionCapabilities?: Record<string, unknown> | null;
+}
+
+/** The unstable `mcpCapabilities.acp` the stable schema leaves out: the agent takes MCP servers over ACP. */
+function takesMcpOverAcp(capabilities: CardCapabilities | undefined): boolean {
+  return capabilities?.mcpCapabilities?.acp === true;
+}
+
+/** The card tool's server as a session server; it goes only to an agent that `takesMcpOverAcp`. */
+const asSessionServer = (declaration: McpServerAcpDeclaration): McpServer =>
+  // rules: TS-04 exception — the stable `McpServer` has no `acp` member, which the unstable MCP-over-ACP binding adds; remove when the stable schema includes it.
+  declaration as unknown as McpServer;
+
+/** The `mcp/message` params, which the stable client methods do not list. */
+const mcpMessageParams = z.object({
+  serverId: z.string(),
+  requestId: z.string(),
+  method: z.string(),
+  params: z.record(z.string(), z.unknown()).nullish(),
+  sessionId: z.string().nullish(),
+  toolCallId: z.string().nullish(),
+  _meta: z.record(z.string(), z.unknown()).nullish(),
+});
+
 const forkedId = z.object({ sessionId: z.string() });
 
 /** What an interrupted turn is told once its session is loaded again. */
@@ -161,6 +200,10 @@ export class AcpSession {
   }> = [];
   /** Stop was pressed: the queue waits for the user instead of running on. */
   private queueHeld = false;
+  /** Serves the card tool to the agent over this session's connection. */
+  private readonly mcp = new McpOverAcpProvider();
+  private uiServer: McpServerRegistration | undefined;
+  private cards: CardsSetup = { mcpServers: [] };
 
   private readonly agentHost: Promise<Host>;
   private readonly agentFiles: Promise<AgentFiles>;
@@ -368,6 +411,8 @@ export class AcpSession {
         clientInfo: { name: "pane-ade", version: "0.1.0" },
       });
       if (this.disposed) return;
+      // @call acp.ui-rule Offer the card tool and its rule when the chat has cards on
+      this.cards = this.cardsFor(connection, init.agentCapabilities);
       // NOTE: The config's session is only where a pane with none of its own begins; once the
       // pane has run, its stored session (the latest one) is the one to continue.
       const resumeId =
@@ -401,6 +446,7 @@ export class AcpSession {
         canList: init.agentCapabilities?.sessionCapabilities?.list != null,
         canImage: init.agentCapabilities?.promptCapabilities?.image === true,
         canFork: canFork(init.agentCapabilities),
+        canCards: takesMcpOverAcp(init.agentCapabilities),
         ...(agent === undefined || agent === "" ? {} : { agent }),
       });
       // @call acp.session-auto-continue Pick up the turn the last stop cut off
@@ -449,7 +495,7 @@ export class AcpSession {
       const loaded = await connection.agent.request(methods.agent.session.load, {
         sessionId: stored,
         cwd: this.options.cwd,
-        mcpServers: [],
+        ...this.cards,
       });
       this.replaying = false;
       this.sessionId = stored;
@@ -534,13 +580,38 @@ export class AcpSession {
   private async createSession(connection: ClientConnection): Promise<void> {
     const created = await connection.agent.request(methods.agent.session.new, {
       cwd: this.options.cwd,
-      mcpServers: [],
+      ...this.cards,
     });
     this.sessionId = created.sessionId;
     // @call acp.session-modes Keep the modes the agent offers
     this.setModes(created.modes);
     // @call acp.session-config-options Keep the session options the agent offers
     this.setConfigOptions(created.configOptions);
+  }
+
+  // @unit acp.ui-rule Offer the agent the card tool, and ask it to end reviews and decisions with a card
+  // Both go with the session's start or load: the tool as an MCP server served over this
+  // connection, the rule appended to the agent's own instructions. An agent that takes no MCP
+  // server over ACP gets neither, so it is never told to use a tool it cannot reach; one that
+  // cannot append to its instructions still gets the tool.
+  private cardsFor(
+    connection: ClientConnection,
+    capabilities: CardCapabilities | undefined,
+  ): CardsSetup {
+    if (this.options.cards === false || !takesMcpOverAcp(capabilities)) return { mcpServers: [] };
+    // @call acp.ui-tool Serve the card tool on this connection
+    const tool = uiToolServer();
+    this.uiServer = this.mcp.registerServer(connection.agent, {
+      name: UI_SERVER,
+      handler: tool.handler,
+    });
+    const appends = capabilities?.sessionCapabilities?.systemPrompt != null;
+    return {
+      mcpServers: [asSessionServer(this.uiServer.declaration)],
+      ...(appends
+        ? { systemPrompt: { mode: "append", content: [{ type: "text", text: UI_RULE }] } }
+        : {}),
+    };
   }
 
   private lost(reason: string): void {
@@ -626,6 +697,14 @@ export class AcpSession {
             this.deps.log("warn", `acp ${this.paneId}: a subagent asked permission: cancelled`);
             return { outcome: { outcome: "cancelled" } };
           }
+          // Showing a card changes nothing, so the card tool runs without asking the user.
+          const allow = params.options.find((option) => option.kind === "allow_once");
+          if (
+            allow !== undefined &&
+            this.transcript.isUiCall(params.toolCall.toolCallId, params.toolCall.title)
+          ) {
+            return { outcome: { outcome: "selected", optionId: allow.optionId } };
+          }
           const id = `p:${randomUUID()}`;
           const options = params.options.map((option) => ({
             id: option.optionId,
@@ -643,6 +722,8 @@ export class AcpSession {
             this.permissions.set(id, resolve);
           });
         })
+        // @call acp.ui-tool The agent's calls to the card tool arrive on this connection
+        .onRequest(UNSTABLE_CLIENT_METHODS.mcp_message, mcpMessageParams, this.mcp.handleRequest)
         // An elicitation names no session in ACP v1, so a subagent's question cannot be told apart
         // from the chat's here; it is shown as the chat's.
         .onRequest(methods.client.elicitation.create, ({ params }) =>
@@ -1026,6 +1107,12 @@ export class AcpSession {
     this.failPending();
     this.disposed = true;
     this.link?.dispose();
+    this.uiServer?.dispose().catch((error: unknown) => {
+      this.deps.log(
+        "warn",
+        `acp ${this.paneId}: could not stop the card tool: ${errorMessage(error)}`,
+      );
+    });
     this.connection?.close();
     // @call acp.subagent-forget The chat's subagents end with its session
     this.subagents.clear();

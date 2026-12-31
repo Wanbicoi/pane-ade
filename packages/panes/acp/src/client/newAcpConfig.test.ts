@@ -21,6 +21,10 @@ test("options are passed through", () => {
   });
 });
 
+test("cards are passed through", () => {
+  expect(newAcpConfig({ cards: false })).toEqual({ cards: false });
+});
+
 test("an invalid option value throws", () => {
   expect(() => newAcpConfig({ options: { model: 3 } })).toThrow("pane.newAcp args");
 });

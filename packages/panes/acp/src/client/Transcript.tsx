@@ -175,6 +175,8 @@ export function Transcript({
                   onReply={(reply) => onReplyQuestion(entry.id, reply)}
                 />
               );
+            case "ui":
+              return null;
             default: {
               const unreachable: never = entry;
               return unreachable;

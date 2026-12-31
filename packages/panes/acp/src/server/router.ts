@@ -57,6 +57,15 @@ function buildAcpRouter(deps: AcpMethodDeps) {
       .input(acpOpenParams)
       .output(acpSnapshotSchema)
       .mutation(({ input }) => methods.restart(input.workspaceId, input.paneId)),
+    // @call acp.ui-toggle Serve the cards toggle
+    toggleCards: t.procedure
+      .meta({
+        description:
+          "Turns the pane's cards (the agent's show_ui tool and its rule) on or off in its config, then starts the agent again on the same session so the change applies. Refused while a turn runs. Returns the new snapshot.",
+      })
+      .input(acpOpenParams)
+      .output(acpSnapshotSchema)
+      .mutation(({ input }) => methods.toggleCards(input.workspaceId, input.paneId)),
     // @call acp.method-load Start an empty chat on an earlier session
     load: t.procedure
       .meta({

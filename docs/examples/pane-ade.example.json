@@ -77,7 +77,7 @@
       "id": "user.opencode",
       "title": "New opencode chat",
       "command": "pane.newAcp",
-      "args": { "backend": { "command": "opencode", "args": ["acp"] } },
+      "args": { "backend": { "command": "opencode", "args": ["acp"] }, "cards": false },
       "keywords": ["agent", "ai", "acp"]
     }
   ],
