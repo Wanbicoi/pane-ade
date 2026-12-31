@@ -139,6 +139,18 @@
   color: var(--pane-ade-color-fg);
 }
 
+/* a card step's detail is plain muted text: an inline block, so the step's strike-through stops at its title */
+[data-pane-ade-slot="acp-plan"] > li > [data-pane-ade-slot="acp-ui-text"][data-muted="true"] {
+  display: inline-block;
+  width: 100%;
+  font-weight: 400;
+}
+
+/* a card's step that failed: the plan's look, in the danger colour */
+[data-pane-ade-slot="acp-plan"] > li[data-status="failed"] {
+  color: var(--pane-ade-color-danger);
+}
+
 /* a run of tool calls: one quiet line, and under it a list that opens on a click */
 [data-pane-ade-slot="acp-activity"] {
   gap: var(--pane-ade-gap);
@@ -484,6 +496,13 @@
   font-weight: 400;
 }
 
+/* a yes-or-no field: the box and its label, one control the whole of which takes the click */
+[data-pane-ade-slot="acp-question-check"] {
+  gap: calc(var(--pane-ade-gap) * 2);
+  min-height: max(var(--pane-ade-row-h), var(--pane-ade-touch-size));
+  cursor: pointer;
+}
+
 [data-pane-ade-slot="acp-question-options"] {
   gap: calc(var(--pane-ade-gap) * 2);
   margin: 0;
@@ -517,6 +536,172 @@
   border-color: var(--pane-ade-color-accent);
   background: var(--pane-ade-color-active);
   font-weight: 600;
+}
+
+/* a card the agent showed: a question's card, its parts spaced by the same gaps */
+[data-pane-ade-slot="acp-ui-card"] {
+  padding: calc(var(--pane-ade-space) * 2);
+  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  border-radius: var(--pane-ade-radius);
+  background: var(--pane-ade-color-surface);
+}
+
+[data-pane-ade-slot="acp-ui-card"][data-status="pending"] {
+  padding-block: var(--pane-ade-space);
+}
+
+[data-pane-ade-slot="acp-ui-stack"] {
+  gap: calc(var(--pane-ade-gap) * 2);
+}
+
+[data-pane-ade-slot="acp-ui-row"] {
+  gap: calc(var(--pane-ade-gap) * 2);
+}
+
+[data-pane-ade-slot="acp-ui-stat"] {
+  gap: var(--pane-ade-gap);
+}
+
+/* a card's image and its caption; in a gallery, thumbnails side by side */
+[data-pane-ade-slot="acp-ui-image"] {
+  gap: var(--pane-ade-gap);
+  margin: 0;
+}
+
+[data-pane-ade-slot="acp-ui-image"] [data-pane-ade-slot="acp-message-image"] {
+  margin-bottom: 0;
+}
+
+[data-pane-ade-slot="acp-ui-gallery"] {
+  gap: calc(var(--pane-ade-gap) * 2);
+}
+
+[data-pane-ade-slot="acp-ui-gallery"] [data-pane-ade-slot="acp-message-image"] {
+  max-height: calc(var(--pane-ade-row-h) * 4);
+}
+
+[data-pane-ade-slot="acp-ui-separator"] {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+}
+
+/* a card's tabs: the open one underlined in the accent, as a pressed choice is marked */
+[data-pane-ade-slot="acp-ui-tabs"] {
+  gap: calc(var(--pane-ade-gap) * 2);
+}
+
+[data-pane-ade-slot="acp-ui-tab"] {
+  min-height: max(var(--pane-ade-row-h), var(--pane-ade-touch-size));
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 3);
+  border: 0;
+  border-bottom: calc(var(--pane-ade-space) / 2) solid transparent;
+  background: transparent;
+  color: var(--pane-ade-color-fg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-pane-ade-slot="acp-ui-tab"]:hover {
+  background: var(--pane-ade-color-hover);
+}
+
+[data-pane-ade-slot="acp-ui-tab"]:focus-visible {
+  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
+  outline-offset: var(--pane-ade-focus-offset);
+}
+
+[data-pane-ade-slot="acp-ui-tab"][aria-selected="true"] {
+  border-bottom-color: var(--pane-ade-color-accent);
+  color: var(--pane-ade-color-fg);
+  font-weight: 600;
+}
+
+/* a card's list reads like a reply's list: plain rows, nothing to press */
+[data-pane-ade-slot="acp-ui-list"] {
+  gap: var(--pane-ade-gap);
+  margin: 0;
+  padding-left: calc(var(--pane-ade-space) * 5);
+}
+
+[data-pane-ade-slot="acp-ui-list-item"] {
+  gap: calc(var(--pane-ade-gap) / 2);
+  cursor: default;
+}
+
+[data-pane-ade-slot="acp-ui-text"][data-muted="true"] {
+  color: var(--pane-ade-color-fg-muted);
+}
+
+/* a card's text is a line or a few: the card's gap spaces its blocks, not the Markdown's margins */
+[data-pane-ade-slot="acp-ui-text"] [data-pane-ade-slot="markdown-body"] > * {
+  margin: 0;
+}
+
+[data-pane-ade-slot="acp-ui-text"] [data-pane-ade-slot="markdown-body"] > * + * {
+  margin-top: calc(var(--pane-ade-gap) * 2);
+}
+
+/* a verdict: the tone's hue on the left edge, as a waiting question marks its edge */
+[data-pane-ade-slot="acp-ui-callout"] {
+  --acp-ui-tone: var(--pane-ade-color-fg-muted);
+  gap: var(--pane-ade-gap);
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
+  border-left: calc(var(--pane-ade-space) / 2) solid var(--acp-ui-tone);
+  background: color-mix(in srgb, var(--acp-ui-tone) var(--pane-ade-tint-status), transparent);
+}
+
+[data-pane-ade-slot="acp-ui-callout"][data-tone="good"] {
+  --acp-ui-tone: var(--pane-ade-hue-green);
+}
+
+[data-pane-ade-slot="acp-ui-callout"][data-tone="warn"] {
+  --acp-ui-tone: var(--pane-ade-hue-yellow);
+}
+
+[data-pane-ade-slot="acp-ui-callout"][data-tone="bad"] {
+  --acp-ui-tone: var(--pane-ade-hue-red);
+}
+
+[data-pane-ade-slot="acp-ui-table"] th,
+[data-pane-ade-slot="acp-ui-table"] td {
+  padding: var(--pane-ade-space) calc(var(--pane-ade-space) * 2);
+  border-bottom: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
+  text-align: left;
+}
+
+[data-pane-ade-slot="acp-ui-table"] th {
+  color: var(--pane-ade-color-fg-muted);
+  font-weight: 600;
+}
+
+/* a chart draws with OpenUI's chart styles: their tokens take the theme's */
+[data-pane-ade-slot="acp-ui-chart"] {
+  --openui-foreground: var(--pane-ade-color-fg);
+  --openui-background: var(--pane-ade-color-surface);
+  --openui-sunk: var(--pane-ade-color-bg);
+  --openui-text-neutral-primary: var(--pane-ade-color-fg);
+  --openui-text-neutral-secondary: var(--pane-ade-color-fg-muted);
+  --openui-border-default: var(--pane-ade-color-border);
+  --openui-border-interactive: var(--pane-ade-color-accent);
+  --openui-radius-2xs: var(--pane-ade-radius);
+  --openui-radius-xs: var(--pane-ade-radius);
+  --openui-radius-s: var(--pane-ade-radius);
+  --openui-shadow-s: var(--pane-ade-shadow);
+  --openui-space-3xs: calc(var(--pane-ade-space) / 2);
+  --openui-space-2xs: var(--pane-ade-space);
+  --openui-space-xs: calc(var(--pane-ade-space) * 2);
+  --openui-space-s: calc(var(--pane-ade-space) * 3);
+  --openui-space-m: calc(var(--pane-ade-space) * 4);
+  --openui-space-l: calc(var(--pane-ade-space) * 6);
+  --openui-text-label-xs: 400 11px / 1.4 var(--pane-ade-ui-font);
+  --openui-text-label-xs-heavy: 600 11px / 1.4 var(--pane-ade-ui-font);
+  --openui-text-label-sm: 400 12px / 1.4 var(--pane-ade-ui-font);
+  --openui-text-body-default: 400 var(--pane-ade-ui-font-size) / 1.5 var(--pane-ade-ui-font);
+  --color-bg: var(--pane-ade-color-surface);
+  --color-border: var(--pane-ade-color-border);
+  color: var(--pane-ade-color-fg);
 }
 
 [data-pane-ade-slot="acp-permission-options"] {

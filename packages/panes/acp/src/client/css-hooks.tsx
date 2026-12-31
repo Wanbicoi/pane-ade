@@ -293,6 +293,14 @@ const questionFields = [
     required: false,
     options: [],
   },
+  {
+    key: "q3",
+    label: "Also update the docs",
+    kind: "boolean" as const,
+    numeric: false,
+    required: false,
+    options: [],
+  },
 ];
 
 const question = (more: Partial<Extract<AcpEntry, { kind: "question" }>> = {}): AcpEntry => ({
@@ -335,6 +343,31 @@ const subagentConversation: AcpEntry[] = [
   { kind: "message", id: "c1", role: "user", text: "List the callers in src." },
   { kind: "message", id: "c2", role: "agent", text: "Three callers: `load`, `save` and `watch`." },
 ];
+
+/** A card of every part the agent may use for a review. */
+const reviewCard = [
+  'root = Card("Review: rename-helper", [verdict, risk, broken, tags, stats, findings, files, sep, steps, tabs, more, shots, next])',
+  'tags = Row([Tag("refactor"), Tag("tests pass", "good"), Tag("docs", "warn"), Tag("windows", "bad")])',
+  "sep = Separator()",
+  'steps = Steps([StepsItem("Rename", undefined, "done"), StepsItem("Run the tests", "38 of 40", "active"), StepsItem("Windows CI", undefined, "failed"), StepsItem("Merge", undefined, "pending")])',
+  'tabs = Tabs([TabItem("Churn", [churn]), TabItem("Notes", [Text("Two small notes.")])])',
+  'more = Accordion([AccordionItem("Why `save` runs twice", [Text("The retry wraps the whole call.")], true), AccordionItem("Callers", [List([ListItem("`load`"), ListItem("`save`")])])])',
+  'shots = Gallery([Image("shots/before.png", "Before"), Image("shots/after.png", "After")])',
+  'verdict = Callout("Ready to merge", "Two small notes below.", "good")',
+  'risk = Callout("One risky call", "`save` now runs twice on retry.", "warn")',
+  'broken = Callout("Tests fail on Windows", undefined, "bad")',
+  'stats = Row([Stat("Files", "4"), Stat("Tests", "38 passed", "good"), Stat("Notes", "2", "warn")])',
+  'findings = List([ListItem("Rename is complete", "Every caller uses `newName`."), ListItem("Docs mention the old name", "See ./docs/helper.md:12 and `oldName()`.")])',
+  'files = Table(["File", "Lines"], [["src/helper.ts", 12], ["src/load.ts", 3]])',
+  'churn = BarChart(["Mon", "Tue", "Wed"], [Series("Added", [12, 30, 8]), Series("Removed", [4, 9, 2])])',
+  'next = Row([Button("Merge", Action([@ToAssistant("Merge it")]), "primary"), Button("Fix the docs first"), Button("Drop it", undefined, "danger")])',
+].join("\n");
+
+/** A card that asks for answers: every field kind and the button that sends them. */
+const formCard = [
+  'root = Card("Release notes", [Text("Fill in what the notes need."), form])',
+  'form = Form("notes", [Input("title", "Title", "One line"), Textarea("body", "Body"), Checkbox("breaking", "Breaking change"), Select("area", "Area", ["acp", "layout", "themes"])], [Button("Write them", undefined, "primary")])',
+].join("\n");
 
 export const acpCssHooks: readonly CssHooksScenario[] = [
   {
@@ -506,6 +539,22 @@ export const acpCssHooks: readonly CssHooksScenario[] = [
             role: "agent",
             text: "| Feature | Capability |\n| --- | --- |\n| Links | Yes; file links and configured ACP link actions have pane specific behavior |\n| Code highlighting | Yes, through the shared Markdown renderer |",
           },
+        ]),
+      ),
+  },
+  {
+    kind: "pane",
+    name: "acp",
+    title: "Cards the agent showed",
+    about:
+      "A review card (a callout per tone, stats, a list, a table, a bar chart, buttons) and a form card, then one still being drawn.",
+    render: () =>
+      view(
+        ready({}, [
+          { kind: "message", id: "m1", role: "user", text: "Review the branch." },
+          { kind: "ui", id: "t:card-1", status: "completed", code: reviewCard },
+          { kind: "ui", id: "t:card-2", status: "completed", code: formCard },
+          { kind: "ui", id: "t:card-3", status: "in_progress", code: "" },
         ]),
       ),
   },

@@ -2217,6 +2217,12 @@
     flex-direction: column;
   }
 
+  [data-pane-ade-slot="acp-question-check"] {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+  }
+
   [data-pane-ade-slot="acp-question-options"] {
     display: flex;
     flex-wrap: wrap;
@@ -2253,6 +2259,68 @@
   [data-pane-ade-slot="acp-question-asked"] {
     display: flex;
     flex-direction: column;
+  }
+
+  [data-pane-ade-slot="acp-ui-card"],
+  [data-pane-ade-slot="acp-ui-stack"],
+  [data-pane-ade-slot="acp-ui-callout"] {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-ui-row"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-ui-list"] {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-ui-list-item"] {
+    display: list-item;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-ui-tabs"],
+  [data-pane-ade-slot="acp-ui-image"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-ui-tabs"] {
+    align-items: stretch;
+  }
+
+  [data-pane-ade-slot="acp-ui-gallery"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-ui-stat"] {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  [data-pane-ade-slot="acp-ui-chart"] {
+    width: 100%;
+    min-width: 0;
+  }
+
+  [data-pane-ade-slot="acp-ui-table"] {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
   }
 
   [data-pane-ade-slot="acp-menu"] {

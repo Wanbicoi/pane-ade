@@ -1,4 +1,4 @@
-import { Textarea, Toggle } from "@pane-ade/ui";
+import { Checkbox, Textarea } from "@pane-ade/ui";
 import type { ReactElement } from "react";
 import type { AcpAnswerValue, AcpQuestionField } from "../shared/index.ts";
 import { QuestionText } from "./QuestionText.tsx";
@@ -18,7 +18,7 @@ export function QuestionField({ field, value, onChange }: Props): ReactElement {
   const picked = Array.isArray(value) ? value : [];
   return (
     <div data-pane-ade-slot="acp-question-field">
-      <span data-pane-ade-slot="acp-tool-title">{label}</span>
+      {field.kind === "boolean" ? null : <span data-pane-ade-slot="acp-tool-title">{label}</span>}
       {field.kind !== "text" && field.description !== undefined && field.description !== "" && (
         <div data-pane-ade-slot="acp-question-hint">
           {/* @call acp.question-text Render the field's description as markdown */}
@@ -54,14 +54,11 @@ export function QuestionField({ field, value, onChange }: Props): ReactElement {
         </fieldset>
       )}
       {field.kind === "boolean" && (
-        <Toggle
-          size="xs"
-          variant="outline"
-          pressed={value === true}
-          onPressedChange={(on) => onChange(on)}
-        >
-          yes
-        </Toggle>
+        // The label beside the box is part of the control: a click on it checks the box too.
+        <label data-pane-ade-slot="acp-question-check">
+          <Checkbox checked={value === true} onCheckedChange={(on) => onChange(on)} />
+          <span>{label}</span>
+        </label>
       )}
       {field.kind === "text" && (
         // A text answer can run to several lines, so the box is a textarea that grows with

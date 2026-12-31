@@ -17,6 +17,7 @@
     "**/*.{test,spec}.{ts,tsx,js,jsx}",
     "**/test-support.ts",
     "packages/panes/terminal/src/client/env.d.ts",
+    "packages/panes/acp/src/client/env.d.ts",
     "packages/kernel/db/src/schema.generated.ts",
     "docs/examples/**",
     ".agents/skills/**/scripts/**",

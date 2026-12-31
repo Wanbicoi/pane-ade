@@ -256,8 +256,8 @@ const Card = defineComponent({
   component: "Card",
 });
 
-/** Every part a card may use, in the order the syntax reference lists them. */
-const UI_PARTS = [
+/** Every part a card may use, by name, in the order the syntax reference lists them. */
+export const UI_PARTS = {
   Card,
   Row,
   Text,
@@ -287,9 +287,9 @@ const UI_PARTS = [
   AreaChart,
   PieChart,
   Series,
-];
+};
 
 export const UI_ROOT = "Card";
 
 /** The catalog without renderers: what the server checks a program against and describes to the agent. */
-export const uiCatalog = createLibrary({ components: UI_PARTS, root: UI_ROOT });
+export const uiCatalog = createLibrary({ components: Object.values(UI_PARTS), root: UI_ROOT });

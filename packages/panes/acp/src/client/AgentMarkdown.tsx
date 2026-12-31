@@ -1,9 +1,7 @@
 import { isAbsoluteWirePath, resolveWirePath } from "@pane-ade/sdk";
 import {
-  activateLink,
   type FileTarget,
   fileContentUrl,
-  findLinks,
   isActivateGesture,
   Markdown,
   markdownFileLinkPlacement,
@@ -23,6 +21,7 @@ import {
 import { AgentImage } from "./AgentImage.tsx";
 import { AgentImageButton } from "./AgentImageButton.tsx";
 import { AgentLinkContext, type AgentLinkOrigin } from "./link-context.ts";
+import { openAgentAddress } from "./open-address.ts";
 import { openAgentImage } from "./open-image.ts";
 
 interface Props {
@@ -167,13 +166,8 @@ function useExternalLink(): (href: string, event: MouseEvent) => void {
     (href, event) => {
       // @call ui.is-activate-gesture Require the link modifier
       if (origin === undefined || !isActivateGesture(event)) return;
-      // @call ui.find-links-configured Find the pattern for the address
-      const link = findLinks(href, "acp").find(
-        (found) => found.from === 0 && found.to === href.length,
-      );
-      // @call ui.activate-link Run its command
-      if (link)
-        activateLink(link, { sourcePaneId: origin.paneId, workspaceId: origin.workspaceId });
+      // @call acp.open-address Run the pattern that matches the address
+      openAgentAddress(href, origin);
     },
     [origin],
   );

@@ -128,6 +128,11 @@ export function AcpPaneView({
             onAnswer={onAnswer}
             onReplyQuestion={onReplyQuestion}
             onOpenSubagent={onOpenSubagent}
+            onCardAction={(message) => {
+              // @call acp.follow-send Bring the chat to its end as the card's message goes
+              followSend(paneId);
+              onSend(message, [], []);
+            }}
           />
         </>
       )}

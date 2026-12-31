@@ -1,11 +1,13 @@
 import type { PaneHeader, PaneHeaderAction } from "@pane-ade/sdk/client";
 import { type Pane, runPaneHandler } from "@pane-ade/ui";
+import { acpPaneConfigSchema } from "../shared/pane.ts";
+import { waitsOnUser } from "../shared/waits-on-user.ts";
 import { chatTitle } from "./chat-title.ts";
 import { statusCanList } from "./panes.ts";
 import { useAcpState } from "./state.ts";
 import { acpViewState } from "./view-state.ts";
 
-// @unit acp.pane-acp-header The session's title and its earlier-sessions, fork, copy, snapshot and new-session buttons in the pane header
+// @unit acp.pane-acp-header The session's title and its earlier-sessions, fork, cards, copy, snapshot and new-session buttons in the pane header
 // Shown while the chat is ready. The body hands the actions the handlers they call.
 export function useAcpHeader(pane: Pane): PaneHeader | undefined {
   const session = useAcpState((state) => state.panes[pane.id]);
@@ -50,6 +52,20 @@ export function useAcpHeader(pane: Pane): PaneHeader | undefined {
             disabled: status.state !== "ready" || view.entries.length === 0,
             // @call acp.fork-chat Fork the chat's session and open the copy in a new chat
             onSelect: () => runPaneHandler(pane.id, "fork"),
+          },
+        ]
+      : []),
+    ...(status.canCards === true
+      ? [
+          {
+            id: "cards",
+            label: "Cards",
+            icon: "layout-dashboard",
+            checked: acpPaneConfigSchema.safeParse(pane.config).data?.cards !== false,
+            // @call acp.waits-on-user Not while a question or permission prompt is open
+            disabled: status.state !== "ready" || waitsOnUser(view.entries),
+            // @call acp.toggle-cards-client Turn the chat's cards on or off
+            onSelect: () => runPaneHandler(pane.id, "toggleCards"),
           },
         ]
       : []),

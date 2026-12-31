@@ -35,6 +35,7 @@ declare module "@pane-ade/ui" {
   interface TrpcMutations {
     "acp.open": { input: AcpOpenParams; output: AcpSnapshot };
     "acp.restart": { input: AcpOpenParams; output: AcpSnapshot };
+    "acp.toggleCards": { input: AcpOpenParams; output: AcpSnapshot };
     "acp.load": { input: AcpLoadParams; output: AcpSnapshot };
     "acp.fork": { input: AcpOpenParams; output: AcpForkedSession };
     "acp.dumpSnapshot": { input: AcpOpenParams; output: string };
@@ -62,6 +63,15 @@ export function restartSession(workspaceId: string, paneId: string): Promise<Acp
   // @call acp.method-restart The server drops the stored session and starts a new one
   // @call ui.trpc-mutate Restart the session
   return trpcMutate("acp.restart", { workspaceId, paneId });
+}
+
+// @unit acp.toggle-cards-client Turn the chat's cards on or off through RPC
+// The session starts again with or without the card tool; a refusal (the agent is mid-turn)
+// rejects, and the chat stays as it was.
+export function toggleCardsSession(workspaceId: string, paneId: string): Promise<AcpSnapshot> {
+  // @call acp.ui-toggle The server flips the pane's cards and starts its session again
+  // @call ui.trpc-mutate Toggle the cards
+  return trpcMutate("acp.toggleCards", { workspaceId, paneId });
 }
 
 // @unit acp.fork-client Fork the chat's session into a copy through RPC

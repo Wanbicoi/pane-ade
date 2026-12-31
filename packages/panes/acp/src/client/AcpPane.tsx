@@ -20,6 +20,7 @@ import {
   sendQueuedNow,
   setConfigOption,
   setMode,
+  toggleCardsSession,
   unqueueMessage,
 } from "./api.ts";
 import { formatContextBlock } from "./context-block.ts";
@@ -144,6 +145,13 @@ export function AcpPane({ pane }: Props): ReactElement {
     copyContext: () => void copyContext(),
     viewSnapshot: () => void viewSnapshot(),
     restart: restartSession,
+    toggleCards: () => {
+      if (workspaceId === null) return;
+      // @call acp.toggle-cards-client Turn the cards on or off; the session's pushes refill the chat
+      toggleCardsSession(workspaceId, pane.id).catch((error: unknown) =>
+        reportError(error, { source: "acp.cards" }),
+      );
+    },
     fork: () => {
       if (workspaceId === null) return;
       forkChat(pane, workspaceId).catch((error: unknown) =>

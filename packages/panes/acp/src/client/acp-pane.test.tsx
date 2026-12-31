@@ -728,7 +728,7 @@ describe("agent chat pane", () => {
       );
       await userEvent.click(screen.getByRole("button", { name: "zod" }));
       await userEvent.type(screen.getByRole("textbox", { name: "Other" }), "with a note");
-      await userEvent.click(screen.getByRole("button", { name: "yes" }));
+      await userEvent.click(screen.getByRole("checkbox", { name: "Sure?" }));
       await userEvent.click(screen.getByRole("button", { name: "send answer" }));
       expect(calls.replies[0]?.[1]).toEqual({
         action: "accept",

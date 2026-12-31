@@ -23,6 +23,7 @@ import { useAcpState } from "./state.ts";
 import { findSubagent, subagentTitle } from "./subagent-state.ts";
 import { ThoughtRow } from "./ThoughtRow.tsx";
 import { transcriptSelection } from "./transcript-selection.ts";
+import { UiEntry } from "./UiEntry.tsx";
 
 interface Props {
   /** The pane the conversation belongs to, so its reading position outlives the tab. */
@@ -34,6 +35,8 @@ interface Props {
   onReplyQuestion(entryId: string, reply: AcpQuestionReply): void;
   /** Open the viewer of a subagent this conversation exchanged a message with. */
   onOpenSubagent(sessionId: string): void;
+  /** Send a click on a card as the user's next message; absent where nobody can answer. */
+  onCardAction?: (message: string) => void;
 }
 
 // @unit acp.transcript-view Render the conversation, following its end as it grows
@@ -48,6 +51,7 @@ export function Transcript({
   onAnswer,
   onReplyQuestion,
   onOpenSubagent,
+  onCardAction,
 }: Props): ReactElement {
   const subagents = useAcpState((state) => state.subagents[paneId]);
   const end = useRef<HTMLDivElement>(null);
@@ -176,7 +180,8 @@ export function Transcript({
                 />
               );
             case "ui":
-              return null;
+              // @call acp.ui-card Draw the agent's card
+              return <UiEntry key={entry.id} entry={entry} onAction={onCardAction} />;
             default: {
               const unreachable: never = entry;
               return unreachable;

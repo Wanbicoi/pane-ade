@@ -396,6 +396,15 @@
   margin-bottom: 0;
 }
 
+/* the style's Markdown margins sit outside the shared layer, so a card's text trims them here too */
+[data-pane-ade-slot="acp-ui-text"] [data-pane-ade-slot="markdown-body"] > * {
+  margin: 0;
+}
+
+[data-pane-ade-slot="acp-ui-text"] [data-pane-ade-slot="markdown-body"] > * + * {
+  margin-top: calc(var(--pane-ade-gap) * 2);
+}
+
 [data-pane-ade-slot="acp-question-field"] {
   gap: calc(var(--pane-ade-gap) / 2);
 }
