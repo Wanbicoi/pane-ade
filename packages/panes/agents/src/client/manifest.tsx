@@ -98,7 +98,7 @@ export const agentsClientManifest: ClientManifest = {
   },
   paneStatus: { agent: agentPaneStatus },
   paneHeader: { agents: useAgentsHeader },
-  barWidgets: { dots: { side: "center", Widget: AgentDots } },
+  barWidgets: { dots: { side: ["center", "mobile"], order: 30, Widget: AgentDots } },
   searchProviders: [{ kind: "agent", search: searchAgents }],
   activate(ctx) {
     ctx.onPush("agents.changed", agentsChanged, ({ agents }) => {

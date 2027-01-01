@@ -79,16 +79,13 @@
   border-radius: 0;
 }
 
-[data-pane-ade-slot="mobile-dock"] {
+[data-pane-ade-slot="mobile-bar"] {
+  padding: 0 calc(var(--pane-ade-space) * 2);
   background: var(--pane-ade-color-surface);
   border-top: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
 }
 
-[data-pane-ade-slot="mobile-bar"] {
-  padding: 0 calc(var(--pane-ade-space) * 2);
-}
-
-[data-pane-ade-slot="mobile-bar"] > [data-pane-ade-slot="button"][data-disabled] {
+[data-pane-ade-slot="mobile-bar"] [data-pane-ade-slot="button"][data-disabled] {
   opacity: 0.5;
   cursor: default;
 }
@@ -104,56 +101,6 @@
 }
 
 [data-pane-ade-slot="mobile-empty"] {
-  color: var(--pane-ade-color-fg-muted);
-}
-
-[data-pane-ade-slot="mobile-chip"] {
-  padding: 0 calc(var(--pane-ade-space) * 2);
-  background: var(--pane-ade-color-bg);
-  color: var(--pane-ade-color-fg);
-  border: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
-  border-radius: var(--pane-ade-radius);
-  font: inherit;
-  text-align: left;
-}
-
-[data-pane-ade-slot="mobile-chip"]:hover {
-  background: var(--pane-ade-color-hover);
-}
-
-[data-pane-ade-slot="mobile-chip"]:focus-visible {
-  outline: var(--pane-ade-focus-width) solid var(--pane-ade-color-focus-ring);
-  outline-offset: var(--pane-ade-focus-offset);
-}
-
-[data-pane-ade-slot="mobile-chip"][aria-current="true"] {
-  background: var(--pane-ade-color-active);
-  border-color: var(--pane-ade-color-accent);
-}
-
-/* the chip's state shows as the colour of its title */
-[data-pane-ade-slot="mobile-chip"][data-state="working"] {
-  color: var(--pane-ade-color-info);
-}
-
-[data-pane-ade-slot="mobile-chip"][data-state="blocked"] {
-  color: var(--pane-ade-color-warning);
-}
-
-[data-pane-ade-slot="mobile-chip"][data-state="done"] {
-  color: var(--pane-ade-color-success);
-}
-
-[data-pane-ade-slot="mobile-chip"][data-state="error"] {
-  color: var(--pane-ade-color-danger);
-}
-
-[data-pane-ade-slot="mobile-chip"][data-state="idle"] {
-  color: var(--pane-ade-color-fg-muted);
-}
-
-[data-pane-ade-slot="mobile-chip-label"],
-[data-pane-ade-slot="mobile-chip-detail"] {
   color: var(--pane-ade-color-fg-muted);
 }
 

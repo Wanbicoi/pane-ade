@@ -85,6 +85,8 @@ export interface ClientState {
   /** The chords typed so far in a pending keymap sequence, the leader first; "" when idle. */
   pendingSequence: string;
   showKeymapHelp: boolean;
+  /** The workspace whose mobile view has its all-panes list open, if any; the `mobile.allPanes` command opens it. */
+  allPanesOf: string | null;
   layoutResizing: boolean;
   paneDrag: PaneDrag | null;
   /** The layout guide that draws every zone a pane or group can land on. */
@@ -124,6 +126,7 @@ export interface ClientState {
   focus: (paneId: string | null) => void;
   setPendingSequence: (sequence: string) => void;
   setShowKeymapHelp: (show: boolean) => void;
+  setAllPanesOf: (workspaceId: string | null) => void;
   toggleMax: (id: string) => void;
   clearMax: () => void;
   setLayoutResizing: (resizing: boolean) => void;
@@ -227,6 +230,7 @@ export function createUiStore(): StoreApi<ClientState> {
     colorScheme: "light",
     pendingSequence: "",
     showKeymapHelp: false,
+    allPanesOf: null,
     layoutResizing: false,
     paneDrag: null,
     arrangeMode: "off",
@@ -457,6 +461,7 @@ export function createUiStore(): StoreApi<ClientState> {
 
     setPendingSequence: (pendingSequence) => set({ pendingSequence }),
     setShowKeymapHelp: (showKeymapHelp) => set({ showKeymapHelp }),
+    setAllPanesOf: (allPanesOf) => set({ allPanesOf }),
     // A pane id focuses that pane; a layout tab id maximizes the tab and leaves focus where it is.
     toggleMax: (id) =>
       set((state) => {

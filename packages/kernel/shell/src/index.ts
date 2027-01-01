@@ -12,7 +12,6 @@ export { PaneHost } from "./layout/PaneHost.tsx";
 export { useKeymapHints } from "./layout/useKeymapHints.ts";
 export { WorkspaceLayout } from "./layout/WorkspaceLayout.tsx";
 export { MobileAllPanes } from "./mobile/MobileAllPanes.tsx";
-export { MobileChip } from "./mobile/MobileChip.tsx";
 export { MobileShell } from "./mobile/MobileShell.tsx";
 export { useMobileDevice } from "./mobile/useMobileDevice.ts";
 export type { PaneGroup } from "./mobile/usePaneGroups.ts";

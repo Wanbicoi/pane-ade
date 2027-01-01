@@ -44,7 +44,6 @@ export {
   mobileViewOf,
   showMobilePane,
   startMobileDeviceWriter,
-  updateMobileView,
 } from "./mobile.ts";
 export { type Notification, useNotifications } from "./notifications.ts";
 export { reportPaneError } from "./panes.ts";

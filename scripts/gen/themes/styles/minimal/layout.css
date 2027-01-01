@@ -76,8 +76,7 @@
 [data-pane-ade-slot="stack-tab"]:focus-visible,
 [data-pane-ade-slot="opened-by-chip"]:focus-visible,
 [data-pane-ade-slot="pane-child-chip"]:focus-visible,
-[data-pane-ade-slot="dock-strip"]:focus-visible,
-[data-pane-ade-slot="mobile-chip"]:focus-visible {
+[data-pane-ade-slot="dock-strip"]:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
 }
@@ -89,19 +88,6 @@
 [data-pane-ade-slot="dock-strip"]:hover {
   background: var(--pane-ade-color-hover);
   border-color: var(--pane-ade-color-border);
-}
-
-[data-pane-ade-slot="mobile-chip"] {
-  background: var(--pane-ade-color-surface);
-}
-
-[data-pane-ade-slot="mobile-chip"]:hover {
-  background: var(--pane-ade-color-hover);
-}
-
-[data-pane-ade-slot="mobile-chip"][aria-current="true"] {
-  border-color: var(--pane-ade-color-fg-muted);
-  background: var(--pane-ade-color-active);
 }
 
 [data-pane-ade-slot="mobile-group"] {

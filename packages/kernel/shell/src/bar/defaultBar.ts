@@ -17,10 +17,16 @@ const BAR_MENUS: readonly { id: string; order: number; icon: string; label?: str
 
 const MENU_IDS = new Set(BAR_MENUS.map((menu) => menu.id));
 
+export type BarRegion = "left" | "center" | "right" | "mobile";
+
+/** The regions of the desktop bar, in order; the mobile view draws `mobile` alone. */
+export const DESKTOP_REGIONS: readonly BarRegion[] = ["left", "center", "right"];
+
 export interface ResolvedBar {
   left: BarEntry[];
   center: BarEntry[];
   right: BarEntry[];
+  mobile: BarEntry[];
 }
 
 interface OrderedEntry {
@@ -33,7 +39,7 @@ function byOrder(a: OrderedEntry, b: OrderedEntry): number {
 }
 
 function placed(commands: readonly CommandMeta[]): Placed[] {
-  return commands.flatMap((command) => (command.bar ? [{ command, bar: command.bar }] : []));
+  return commands.flatMap((command) => [command.bar ?? []].flat().map((bar) => ({ command, bar })));
 }
 
 function button(item: Placed): BarEntry {
@@ -66,7 +72,9 @@ function defaultRegion(
 ): BarEntry[] {
   const ordered: OrderedEntry[] = [];
   for (const [widget, placement] of Object.entries(widgets)) {
-    if (placement.side === side) ordered.push({ order: placement.order ?? 0, entry: { widget } });
+    if ([placement.side].flat().includes(side)) {
+      ordered.push({ order: placement.order ?? 0, entry: { widget } });
+    }
   }
   for (const item of items) {
     if (item.bar.side !== side) continue;
@@ -101,5 +109,6 @@ export function composeDefaultBar(
     left: config.left ?? defaultRegion("left", items, widgets),
     center: config.center ?? defaultRegion("center", items, widgets),
     right: config.right ?? defaultRegion("right", items, widgets),
+    mobile: config.mobile ?? defaultRegion("mobile", items, widgets),
   };
 }

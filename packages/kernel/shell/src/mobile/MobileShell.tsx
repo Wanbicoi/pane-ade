@@ -1,5 +1,5 @@
 import { shownPaneId } from "@pane-ade/core/mobile-view";
-import { useClient, useClientState } from "@pane-ade/ui";
+import { clientState, useClient, useClientState } from "@pane-ade/ui";
 import {
   ErrorBoundary,
   findPane,
@@ -7,13 +7,12 @@ import {
   paneSurfaceKind,
   phoneWorkspaceId,
 } from "@pane-ade/ui/host";
-import { type ReactElement, useState } from "react";
+import type { ReactElement } from "react";
 import { PaneHost } from "../layout/PaneHost.tsx";
 import { InsideMobileView } from "./inside-mobile-view.ts";
 import { MobileAllPanes } from "./MobileAllPanes.tsx";
-import { MobileDock } from "./MobileDock.tsx";
+import { MobileBar } from "./MobileBar.tsx";
 import { MobileHeader } from "./MobileHeader.tsx";
-import { MobileNav } from "./MobileNav.tsx";
 import { MobileNotice } from "./MobileNotice.tsx";
 import { usePaneGroups } from "./usePaneGroups.ts";
 
@@ -22,9 +21,9 @@ interface Props {
   workspaceId?: string;
 }
 
-// @unit client.mobile-shell Render the mobile view: one pane at a time, the status chips and a bar below
+// @unit client.mobile-shell Render the mobile view: one pane at a time and the bar's mobile row below
 // The view is the workspace's, held by the server and shared by every phone,
-// and shows the pane its history points at. The all-panes button opens the full list. A pane type that has not declared
+// and shows the pane its history points at. The `mobile.allPanes` command opens the full list. A pane type that has not declared
 // it works at phone width is shown behind a notice. The server drops panes
 // that no longer exist from the view, so it never points at a closed pane.
 export function MobileShell({ workspaceId: given }: Props): ReactElement {
@@ -45,7 +44,7 @@ export function MobileShell({ workspaceId: given }: Props): ReactElement {
   });
   // @call client.use-pane-groups Every pane the client knows
   const { groups, complete } = usePaneGroups();
-  const [listOpen, setListOpen] = useState(false);
+  const listOpen = useClientState((s) => workspaceId !== null && s.allPanesOf === workspaceId);
 
   const narrow = pane ? runtime.panes[pane.type]?.traits?.narrow === true : true;
 
@@ -75,14 +74,15 @@ export function MobileShell({ workspaceId: given }: Props): ReactElement {
           )}
         </InsideMobileView>
       </div>
-      {/* @call client.mobile-dock The status chips above the bar */}
-      <MobileDock pane={pane} groups={groups}>
-        {/* @call client.mobile-nav Back, forward, all panes and search */}
-        <MobileNav workspaceId={workspaceId} view={view} onAll={() => setListOpen(true)} />
-      </MobileDock>
+      {/* @call client.mobile-bar Back, forward, the agent dots, all panes and search */}
+      <MobileBar workspaceId={workspaceId} />
       {listOpen && (
         // @call client.mobile-all-panes The full pane list
-        <MobileAllPanes shownPaneId={shown} groups={groups} onClose={() => setListOpen(false)} />
+        <MobileAllPanes
+          shownPaneId={shown}
+          groups={groups}
+          onClose={() => clientState().setAllPanesOf(null)}
+        />
       )}
     </div>
   );

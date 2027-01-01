@@ -30,11 +30,25 @@ describe("MobileShell", () => {
     expect(html).not.toContain('data-pane-ade-slot="mobile-tab"');
   });
 
-  test("keeps the chips and the bar together in a dock under the pane", () => {
+  test("draws the bar's mobile region as one row under the pane", () => {
     const html = render({ panes: [pane("m1", "workspaces")], mobile: mobileHistory("m1") });
-    expect(slotAttrs(html, "mobile-dock")).toHaveLength(1);
-    expect(html.indexOf('data-pane-host="m1"')).toBeLessThan(html.indexOf("mobile-dock"));
-    expect(html).not.toContain('data-pane-ade-slot="mobile-top"');
+    expect(slotAttrs(html, "mobile-bar")).toHaveLength(1);
+    expect(slotAttrs(html, "topbar-region")).toEqual([' data-region="mobile"']);
+    expect(html.indexOf('data-pane-host="m1"')).toBeLessThan(html.indexOf("mobile-bar"));
+    expect(html).not.toContain('data-pane-ade-slot="mobile-dock"');
+    expect(html).not.toContain('data-pane-ade-slot="mobile-chips"');
+  });
+
+  test("composes the row from the mobile commands, the agent dots and the palette", () => {
+    const html = render({ panes: [pane("m1", "workspaces")], mobile: mobileHistory("m1") });
+    const entries = [...html.matchAll(/data-entry="([^"]+)"/g)].map((match) => match[1]);
+    expect(entries).toEqual([
+      "mobile.back",
+      "mobile.forward",
+      "agents.dots",
+      "mobile.allPanes",
+      "search.open",
+    ]);
   });
 
   test("offers to close a pane of the workspace, not a dock pane", () => {

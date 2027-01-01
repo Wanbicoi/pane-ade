@@ -5,7 +5,7 @@
   "type": "module",
   "pane-ade": {
     "id": "inbox",
-    "contract": "3.0",
+    "contract": "4.0",
     "css": "./inbox.css"
   },
   "devDependencies": {

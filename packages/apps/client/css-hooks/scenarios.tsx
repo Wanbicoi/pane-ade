@@ -5,7 +5,6 @@ import type { CssHooksScenario } from "@pane-ade/sdk/client";
 import {
   DoctorView,
   MobileAllPanes,
-  MobileChip,
   MobilePreviewPane,
   type PaneGroup,
   SelectionToolbarView,
@@ -258,10 +257,9 @@ const SHELL: ShellScenario[] = [
     about:
       "Below 768px, or when a layout is pinned, the shell is the mobile view and `app-shell` carries " +
       '`data-shell="mobile"`. `mobile-body` holds one pane under `mobile-header`, a row with the pane\'s `pane-relations` ' +
-      "and `pane-title` on the left and `mobile-header-actions` (the pane's buttons, inline or in a `...` menu) on the right; `mobile-dock` sits under it and " +
-      "holds the status chips (`mobile-chips`) above `mobile-bar`, which holds back, " +
-      "forward, the all-panes " +
-      "button and search.",
+      "and `pane-title` on the left and `mobile-header-actions` (the pane's buttons, inline or in a `...` menu) on the right; `mobile-bar` sits under it, one row " +
+      "that holds the bar's `mobile` region: a `topbar-region` of `bar-entry` buttons (back, " +
+      "forward, the all-panes list, search) and widgets such as the agent dots.",
     world: {
       shellMode: "mobile",
       panes: [pane("m1", "workspaces"), pane("m2", "workspaces")],
@@ -349,31 +347,9 @@ const SHELL: ShellScenario[] = [
   },
   {
     section: "layout",
-    title: "Mobile status chips",
-    about:
-      "`mobile-chip` carries `data-state`, the state the pane reports (an agent's working, blocked, " +
-      "done, error or idle), and `aria-current` for the pane on screen.",
-    render: () =>
-      withClient(
-        <div data-pane-ade-slot="mobile-chips">
-          <MobileChip title="todo-fix" state="working" active onShow={() => {}} />
-          <MobileChip
-            title="refactor"
-            state="blocked"
-            label="Claude Agent"
-            detail="Run bun test"
-            active={false}
-            onShow={() => {}}
-          />
-          <MobileChip title="tests" state="idle" active={false} onShow={() => {}} />
-        </div>,
-      ),
-  },
-  {
-    section: "layout",
     title: "Mobile all-panes list",
     about:
-      "The sheet the bar's list button opens: a `mobile-group` heading per place a pane lives (the " +
+      "The sheet the mobile bar's list button opens: a `mobile-group` heading per place a pane lives (the " +
       "phone's workspace, each other workspace, the dock), then a `list-item` per pane; a pane type " +
       "without `narrow` carries a `desktop` badge and the pane on screen is `aria-current`.",
     world: {

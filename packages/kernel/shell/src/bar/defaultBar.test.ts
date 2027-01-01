@@ -131,6 +131,34 @@ describe("composeDefaultBar", () => {
     expect(bar.center).toEqual([]);
   });
 
+  test("a command that lists two placements shows in both regions, and the mobile region stays its own", () => {
+    const bar = composeDefaultBar({}, [
+      command("search.open", [
+        { side: "right", order: 0, icon: "search" },
+        { side: "mobile", order: 50, icon: "search" },
+      ]),
+      command("mobile.back", { side: "mobile", order: 10, icon: "arrow-left" }),
+    ]);
+
+    expect(bar.right).toEqual([{ command: "search.open", label: undefined, icon: "search" }]);
+    expect(bar.mobile).toEqual([
+      { command: "mobile.back", label: undefined, icon: "arrow-left" },
+      { command: "search.open", label: undefined, icon: "search" },
+    ]);
+  });
+
+  test("a widget names every region it may appear in, and a given mobile region replaces them", () => {
+    const widgets = { "agents.dots": { side: ["center", "mobile"], order: 30 } } as const;
+
+    const bar = composeDefaultBar({}, [], widgets);
+    expect(bar.center).toEqual([{ widget: "agents.dots" }]);
+    expect(bar.mobile).toEqual([{ widget: "agents.dots" }]);
+
+    const given = composeDefaultBar({ mobile: [{ command: "search.open" }] }, [], widgets);
+    expect(given.mobile).toEqual([{ command: "search.open" }]);
+    expect(given.center).toEqual([{ widget: "agents.dots" }]);
+  });
+
   test("treats an unknown menu id as a button", () => {
     const bar = composeDefaultBar({}, [
       command("pane.newTerminal", { side: "right", menu: "unknown-menu" }),

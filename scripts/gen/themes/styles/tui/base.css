@@ -465,27 +465,8 @@
 }
 
 [data-pane-ade-slot="mobile-bar"] {
-  padding: revert;
-}
-
-[data-pane-ade-slot="mobile-chip-detail"] {
-  text-align: revert;
-}
-
-[data-pane-ade-slot="mobile-chip-label"] {
-  text-align: revert;
-}
-
-[data-pane-ade-slot="mobile-chip-text"] {
-  text-align: revert;
-}
-
-[data-pane-ade-slot="mobile-chip-title"] {
-  text-align: revert;
-}
-
-[data-pane-ade-slot="mobile-dock"] {
   border: revert;
+  padding: revert;
 }
 
 [data-pane-ade-slot="mobile-header"] {
@@ -686,10 +667,6 @@
 
 [data-pane-ade-slot="stack"] {
   background: transparent;
-}
-
-[data-pane-ade-slot="mobile-chip"] {
-  text-align: revert;
 }
 
 [data-pane-ade-slot="markdown-body"] :is(th, td) {

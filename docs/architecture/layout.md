@@ -199,9 +199,13 @@ The **mobile view** (`MobileShell` in `@pane-ade/shell`) replaces the dock and
 the workspace layout on a phone-sized touch-only viewport (below 768px with no fine pointer, so a narrow mouse window stays desktop), or when the user pins a layout with
 `shell.toggleMobileView` (a setting of this device, kept in the browser). It
 shows one pane at a time: a pane of the workspace it looks at, or of the dock.
-A status strip above lists every pane that reports a status through the
-pane-status hook, a chip names the workspace, and a bar below holds back,
-forward, the all-panes list and search.
+One row below is the `mobile` region of the shared bar (`MobileBar`): the
+dock's bar pane gives it in its config, or it is composed like any region from the
+commands and widgets that place themselves on `mobile`. By default it holds back,
+forward (`mobile.back`, `mobile.forward`), the agent dots, the all-panes list
+(`mobile.allPanes`) and search. A command entry in it receives the view's
+`workspaceId`, so a preview on the desktop steps its own view. The desktop bar
+never draws the region.
 
 A phone has no panes of its own. Its panes are the workspace's: a pane opened
 in the mobile view is created in the workspace as a silent tab of the first

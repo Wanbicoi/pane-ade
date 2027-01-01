@@ -17,7 +17,7 @@ import type { CommandHandler } from "@pane-ade/sdk/client";
 import { clientState } from "./active.ts";
 import { closePanes } from "./close.ts";
 import { namedHost } from "./hosts.ts";
-import { toggleMobileView } from "./mobile.ts";
+import { openAllPanes, stepMobileView, toggleMobileView } from "./mobile.ts";
 import { notify, reportError } from "./notifications.ts";
 import { addWorkspaceByPick } from "./pick-folder.ts";
 import { promptName } from "./prompt-name.ts";
@@ -208,6 +208,12 @@ function shiftTab(delta: 1 | -1): void {
 export const CORE_COMMANDS: Readonly<Record<string, CommandHandler>> = {
   // @call ui.toggle-mobile-view Pin the other layout
   "shell.toggleMobileView": toggleMobileView,
+  // @call ui.mobile-step Go back one stop in the mobile view
+  "mobile.back": (args) => stepMobileView("back", args),
+  // @call ui.mobile-step Go forward one stop in the mobile view
+  "mobile.forward": (args) => stepMobileView("forward", args),
+  // @call ui.open-all-panes Open the list of every pane
+  "mobile.allPanes": openAllPanes,
   "pane.toggleMax": () => {
     const pane = focusedLayoutPane();
     if (pane) clientState().toggleMax(pane.id);

@@ -482,54 +482,7 @@
   color: var(--pane-ade-hue-red);
 }
 
-/* mobile view: the phone shell, one pane, the status chips and a bar below */
-[data-pane-ade-slot="mobile-dock"] {
-  padding: 0;
-  background: var(--pane-ade-color-raised);
-}
-
-[data-pane-ade-slot="mobile-chip"] {
-  border: 0;
-  border-radius: 0;
-  padding: 0 1ch;
-  background: var(--tui-tint);
-  color: var(--tui-fg-subtle);
-  font: inherit;
-}
-
-[data-pane-ade-slot="mobile-chip-label"],
-[data-pane-ade-slot="mobile-chip-detail"] {
-  color: var(--pane-ade-color-fg-muted);
-  font-size: 0.85em;
-}
-
-[data-pane-ade-slot="mobile-chip"]:hover {
-  background: var(--pane-ade-color-border);
-  color: var(--pane-ade-color-fg);
-}
-
-[data-pane-ade-slot="mobile-chip"][data-state="working"] {
-  color: var(--pane-ade-hue-cyan);
-}
-
-[data-pane-ade-slot="mobile-chip"][data-state="blocked"] {
-  color: var(--pane-ade-hue-yellow);
-}
-
-[data-pane-ade-slot="mobile-chip"][data-state="done"] {
-  color: var(--pane-ade-color-accent);
-}
-
-[data-pane-ade-slot="mobile-chip"][data-state="error"] {
-  color: var(--pane-ade-hue-red);
-}
-
-/* The chip of the pane on screen is an inverse-video block, like the active tab. */
-[data-pane-ade-slot="mobile-chip"][aria-current="true"] {
-  background: var(--pane-ade-color-accent);
-  color: var(--pane-ade-color-bg);
-}
-
+/* mobile view: the phone shell, one pane and the bar's mobile row below */
 [data-pane-ade-slot="mobile-notice"] {
   padding: 0 1ch;
   background: color-mix(in srgb, var(--pane-ade-hue-yellow) 18%, transparent);

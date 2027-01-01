@@ -3,7 +3,7 @@ import { parseWithSchema } from "@pane-ade/sdk";
 import { type Pane, useClient } from "@pane-ade/ui";
 import type { ReactElement } from "react";
 import { BarView } from "./BarView.tsx";
-import { composeDefaultBar } from "./defaultBar.ts";
+import { composeDefaultBar, DESKTOP_REGIONS } from "./defaultBar.ts";
 
 interface Props {
   pane: Pane;
@@ -24,7 +24,7 @@ export function BarPane({ pane }: Props): ReactElement {
   return (
     <header data-pane-ade-slot="topbar">
       {/* @call client.bar-view Render the regions */}
-      <BarView bar={bar} />
+      <BarView bar={bar} regions={DESKTOP_REGIONS} />
     </header>
   );
 }

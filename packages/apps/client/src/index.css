@@ -935,57 +935,11 @@
     min-height: 0;
   }
 
-  /* The dock sits under the pane: the chips, then the bar. Touch targets are --pane-ade-touch-size. */
-  [data-pane-ade-slot="mobile-dock"] {
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    min-width: 0;
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
   [data-pane-ade-slot="workspace-mobile"] {
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
     opacity: 0.7;
-  }
-
-  [data-pane-ade-slot="mobile-chips"] {
-    display: flex;
-    gap: calc(var(--pane-ade-space, 4px) * 2);
-    min-width: 0;
-    overflow-x: auto;
-  }
-
-  [data-pane-ade-slot="mobile-chips"]:empty {
-    display: none !important;
-  }
-
-  [data-pane-ade-slot="mobile-chip"] {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--pane-ade-space, 4px);
-    flex-shrink: 0;
-    width: 26ch;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  [data-pane-ade-slot="mobile-chip-text"] {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    flex: 1;
-    min-width: 0;
-  }
-
-  [data-pane-ade-slot="mobile-chip-title"],
-  [data-pane-ade-slot="mobile-chip-label"],
-  [data-pane-ade-slot="mobile-chip-detail"] {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   [data-pane-ade-slot="mobile-body"] {
@@ -1053,30 +1007,31 @@
     text-align: center;
   }
 
+  /* The one row under the pane: the bar's mobile region. Touch targets are --pane-ade-touch-size. */
   [data-pane-ade-slot="mobile-bar"] {
     display: flex;
+    flex-shrink: 0;
+    min-width: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  [data-pane-ade-slot="mobile-bar"] [data-pane-ade-slot="topbar-region"] {
+    display: flex;
+    flex: 1;
     align-items: center;
     justify-content: space-between;
     gap: var(--pane-ade-space, 4px);
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  [data-pane-ade-slot="mobile-bar"] [data-pane-ade-slot="bar-entry"] {
+    display: flex;
     flex-shrink: 0;
+    align-items: center;
   }
 
-  /* In the dock a chip is one line: the pane's badge (an agent's state icon,
-   * the same one the desktop row shows) and the title, tinted by the pane's state.
-   * The agent's name and the detail line are left out. */
-  [data-pane-ade-slot="mobile-dock"] [data-pane-ade-slot="mobile-chip"] {
-    width: auto;
-    max-width: 22ch;
-    min-height: var(--pane-ade-touch-size);
-  }
-
-  [data-pane-ade-slot="mobile-dock"] [data-pane-ade-slot="mobile-chip-label"],
-  [data-pane-ade-slot="mobile-dock"] [data-pane-ade-slot="mobile-chip-detail"] {
-    display: none !important;
-  }
-
-  [data-pane-ade-slot="mobile-bar"] > button,
-  [data-pane-ade-slot="mobile-chip"] {
+  [data-pane-ade-slot="mobile-bar"] button {
     min-width: var(--pane-ade-touch-size);
     min-height: var(--pane-ade-touch-size);
   }

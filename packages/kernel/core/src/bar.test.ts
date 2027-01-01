@@ -83,6 +83,18 @@ describe("bar config", () => {
     });
   });
 
+  test("a mobile region takes the same entries and can be left out or emptied", () => {
+    expect(
+      parse({ mobile: [{ command: "mobile.back" }, { widget: "agents.dots" }] }),
+    ).toMatchObject({
+      success: true,
+      data: { mobile: [{ command: "mobile.back" }, { widget: "agents.dots" }] },
+    });
+    expect(parse({ mobile: [] })).toMatchObject({ success: true, data: { mobile: [] } });
+    expect(parse({}).success && parse({}).data).not.toHaveProperty("mobile");
+    expect(parse({ mobile: [{ entry: "brand" }] }).success).toBe(false);
+  });
+
   test("a resolved config validates again unchanged", () => {
     const once = parse({ left: [{ command: "search.open" }] });
     expect(once.success).toBe(true);

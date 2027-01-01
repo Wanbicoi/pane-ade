@@ -181,6 +181,7 @@ export function seed(world: World): void {
     customCss: false,
     customCssSettledRev: 0,
     showKeymapHelp: world.showKeymapHelp ?? false,
+    allPanesOf: null,
     pendingSequence: world.pendingSequence ?? "",
     paneDrag: world.paneDrag ?? null,
     arrangeMode: world.arrangeMode ?? "off",

@@ -1,4 +1,4 @@
-import type { Pane, PaneSelection } from "@pane-ade/core";
+import type { CommandBarPlacement, Pane, PaneSelection } from "@pane-ade/core";
 import type { ComponentType, ReactNode } from "react";
 
 export interface PaneView {
@@ -45,7 +45,8 @@ export type PaneStatusHook = (pane: Pane) => PaneStatus | undefined;
  * buttons; a bar config names it as `{ "widget": "<package id>.<key>" }`.
  */
 export interface BarWidget {
-  side: "left" | "center" | "right";
+  /** The region, or every region the widget may appear in by default (the desktop's three, or `mobile`). */
+  side: CommandBarPlacement["side"] | readonly CommandBarPlacement["side"][];
   /** Order within the region, shared with command buttons; lower comes first. */
   order?: number;
   Widget: ComponentType;

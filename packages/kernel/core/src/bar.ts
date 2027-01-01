@@ -75,12 +75,14 @@ const region = (where: string) =>
 /**
  * The config of the shell's bar pane type. A region left out is composed from
  * the commands that publish a `bar` placement (see `defaultBar.ts (./packages/kernel/shell/src/bar/defaultBar.ts)`). A region you give replaces its default, so
- * three empty regions seed an empty bar.
+ * three empty regions seed an empty bar. The `mobile` region is the one row the
+ * mobile view draws in place of the three.
  */
 export const barConfigSchema = z.strictObject({
   left: region("left"),
   center: region("center"),
   right: region("right"),
+  mobile: region("single row of the mobile view (the desktop bar never shows it)"),
 });
 export type BarConfig = z.infer<typeof barConfigSchema>;
 

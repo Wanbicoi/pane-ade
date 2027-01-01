@@ -53,11 +53,36 @@ export function mobileWorkspaceFor(fromPaneId?: string): string | null {
 // Every phone shares the view, so nothing changes here until the server's push
 // arrives; two phones cannot disagree about what the other did. With no
 // workspace there is no view to change.
-export function updateMobileView(workspaceId: string | null, action: MobileAction): void {
+function updateMobileView(workspaceId: string | null, action: MobileAction): void {
   if (workspaceId === null) return;
   // @call layout.service-mobile-action Change the shared view
   // A request that raced a closed pane is refused; it is a warning, one toast however many arrive.
   trpcSend("mobile.update", { workspaceId, action }, { severity: "warning", key: "mobile.update" });
+}
+
+/**
+ * The workspace a mobile bar command acts on: the `workspaceId` the bar gives it (a preview
+ * pane's own view), else the one the shell shows as its mobile view, else none.
+ */
+function barWorkspace(args?: Record<string, unknown>): string | null {
+  return typeof args?.workspaceId === "string" ? args.workspaceId : mobileWorkspaceFor();
+}
+
+// @unit ui.mobile-step Walk the shared view's history one stop back or forward
+// A command of the mobile bar: it stops at either end of the history.
+export function stepMobileView(kind: "back" | "forward", args?: Record<string, unknown>): void {
+  const state = clientState();
+  const workspaceId = barWorkspace(args);
+  const view = mobileViewOf(state, workspaceId);
+  const blocked = kind === "back" ? view.index <= 0 : view.index >= view.history.length - 1;
+  if (blocked) return;
+  // @call ui.mobile-update Move one stop in the shared view
+  updateMobileView(workspaceId, { kind });
+}
+
+// @unit ui.open-all-panes Open the all-panes list of a workspace's mobile view
+export function openAllPanes(args?: Record<string, unknown>): void {
+  clientState().setAllPanesOf(barWorkspace(args));
 }
 
 interface ShowMobilePaneOptions {

@@ -2,13 +2,16 @@ import { PaneAdeError } from "./errors.ts";
 
 export type CommandGroup = string;
 
+/** A region of the bar: the three of the desktop bar, or the one row of the mobile view. */
+type BarSide = "left" | "center" | "right" | "mobile";
+
 /*
  * NOTE: Where the default bar shows a command. The bar pane owns the bar, its
  * regions and its menus; this is the placement hint a command publishes, so
  * removing the pane removes its button without the bar naming an id.
  */
 export interface CommandBarPlacement {
-  side: "left" | "center" | "right";
+  side: BarSide;
   /** Order within the region; lower comes first. */
   order?: number;
   /** Button or menu-item label; defaults to the command title. */
@@ -48,7 +51,8 @@ export interface CommandMeta {
   group: CommandGroup;
   keywords?: string[];
   toolbar?: "palette";
-  bar?: CommandBarPlacement;
+  /** Where the default bar shows it; a list puts it in several regions (the desktop's and the mobile view's). */
+  bar?: CommandBarPlacement | readonly CommandBarPlacement[];
   selection?: CommandSelectionPlacement;
 }
 
