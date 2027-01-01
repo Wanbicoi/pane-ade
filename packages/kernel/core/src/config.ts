@@ -75,12 +75,12 @@ export interface LoadConfigOptions {
   workspaceLayers?: readonly ConfigLayer[];
 }
 
-function isHttpOrigin(value: string): boolean {
+function isOrigin(value: string): boolean {
   // NOTE: `new URL` accepts `*` in a host, but an origin here is exact, never a pattern.
   if (value.includes("*")) return false;
   try {
     const url = new URL(value);
-    return url.protocol === "http:" && url.origin === value;
+    return (url.protocol === "http:" || url.protocol === "https:") && url.origin === value;
   } catch {
     return false;
   }
@@ -91,13 +91,13 @@ const configSchema = z.object({
   host: z.string().min(1),
   allowedOrigins: z
     .array(
-      z.string().refine(isHttpOrigin, {
-        message: 'expected an exact origin such as "http://10.0.0.23:4780"',
+      z.string().refine(isOrigin, {
+        message: 'expected an exact http or https origin such as "http://10.0.0.23:4780"',
       }),
     )
     .meta({
       description:
-        "Browser origins the server accepts besides loopback, each an exact `http://host:port` with no path (a wildcard is not allowed). Needed to open the server from another device, such as a phone at `http://10.0.0.23:4780`, together with `host` set to `0.0.0.0`. Empty by default; every listed origin gets full control of your terminals.",
+        "Browser origins the server accepts besides loopback, each an exact `http://host:port` or `https://host` with no path (a wildcard is not allowed). Needed to open the server from another device, such as a phone at `http://10.0.0.23:4780` or a Tailscale address at `https://machine.tailnet.ts.net`, together with `host` set to `0.0.0.0`. Empty by default; every listed origin gets full control of your terminals.",
     }),
   database: z.string().min(1),
   keymap: z.unknown().optional(),

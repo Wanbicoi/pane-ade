@@ -38,7 +38,8 @@ describe("isAllowedOrigin", () => {
   test.each([
     ["http://localhost:5173", "a different port"],
     ["http://localhost", "the default port when the server uses another"],
-    ["https://localhost:4780", "a non-HTTP protocol"],
+    ["https://localhost:4780", "an unlisted https origin"],
+    ["ftp://localhost:4780", "a non-HTTP protocol"],
     ["http://example.com:4780", "a remote host"],
     ["http://127.0.0.2:4780", "a loopback address other than the configured host"],
     ["http://localhost:4780/files", "a path"],
@@ -80,11 +81,17 @@ describe("isAllowedOrigin", () => {
       ["http://10.0.0.24:4780", "another address"],
       ["http://10.0.0.23:4781", "another port of a listed address"],
       ["http://10.0.0.23", "the default port of a listed address"],
-      ["https://10.0.0.23:4780", "another scheme"],
+      ["https://10.0.0.23:4780", "an unlisted scheme of a listed address"],
       ["http://user:secret@10.0.0.23:4780", "credentials"],
       ["http://10.0.0.23:4780/files", "a path"],
     ])("rejects %s (%s)", (origin) => {
       expect(isAllowedOrigin(request(origin), lan)).toBe(false);
+    });
+
+    test("allows a listed https origin", () => {
+      const tailnet = config({ allowedOrigins: ["https://machine.tailnet.ts.net"] });
+      expect(isAllowedOrigin(request("https://machine.tailnet.ts.net"), tailnet)).toBe(true);
+      expect(isAllowedOrigin(request("https://other.tailnet.ts.net"), tailnet)).toBe(false);
     });
 
     test("allows nothing extra by default", () => {

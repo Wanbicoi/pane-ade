@@ -43,13 +43,14 @@ export function isAllowedOrigin(request: Request, config: PaneAdeConfig): boolea
     return false;
   }
 
-  if (url.protocol !== "http:") return false;
+  if (url.protocol !== "http:" && url.protocol !== "https:") return false;
   if (url.pathname !== "/" || url.search !== "" || url.hash !== "") return false;
   if (url.username !== "" || url.password !== "") return false;
 
   // @call server.is-configured-origin Accept an origin the config lists
   if (isConfiguredOrigin(url, config)) return true;
 
+  if (url.protocol !== "http:") return false;
   if (effectivePort(url) !== config.port) return false;
   const originHost = stripBrackets(url.hostname).toLowerCase();
   if (LOOPBACK_ORIGIN_HOSTS.has(originHost)) return true;

@@ -139,16 +139,17 @@ describe("config validation", () => {
     expect(load().allowedOrigins).toEqual([]);
   });
 
-  test("accepts exact http origins in allowedOrigins", () => {
-    const path = write("origins.json", { allowedOrigins: ["http://10.0.0.23:4780"] });
-    expect(load({ path }).allowedOrigins).toEqual(["http://10.0.0.23:4780"]);
+  test("accepts exact http and https origins in allowedOrigins", () => {
+    const origins = ["http://10.0.0.23:4780", "https://machine.tailnet.ts.net"];
+    const path = write("origins.json", { allowedOrigins: origins });
+    expect(load({ path }).allowedOrigins).toEqual(origins);
   });
 
   test.each([
     "*",
     "10.0.0.23:4780",
-    "https://10.0.0.23:4780",
-    "http://10.0.0.23:4780/",
+    "ftp://10.0.0.23:4780",
+    "https://10.0.0.23:4780/",
     "http://10.0.0.23:4780/app",
     "http://*.local:4780",
   ])("rejects %s in allowedOrigins", (origin) => {
