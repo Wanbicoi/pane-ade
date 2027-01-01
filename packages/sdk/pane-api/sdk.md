@@ -16,14 +16,14 @@ export declare const CONTRACT_VERSION: ContractVersion;
 
 ```ts
 export interface CommandBarPlacement {
-    side: BarSide;
+    side: "left" | "center" | "right";
+    view?: "mobile";
     order?: number;
     label?: string;
     icon?: string;
     menu?: string;
     separatorBefore?: boolean;
 }
-// uses packages/kernel/core/src/commands.ts#BarSide
 ```
 
 ### CommandMeta
@@ -38,7 +38,7 @@ export interface CommandMeta {
     bar?: CommandBarPlacement | readonly CommandBarPlacement[];
     selection?: CommandSelectionPlacement;
 }
-// uses packages/kernel/core/src/commands.ts#BarSide, packages/kernel/core/src/commands.ts#CommandBarPlacement, packages/kernel/core/src/commands.ts#CommandGroup, packages/kernel/core/src/commands.ts#CommandSelectionPlacement
+// uses packages/kernel/core/src/commands.ts#CommandBarPlacement, packages/kernel/core/src/commands.ts#CommandGroup, packages/kernel/core/src/commands.ts#CommandSelectionPlacement
 ```
 
 ### CommandSelectionPlacement
@@ -292,7 +292,7 @@ export interface PaneManifest {
     panes?: Readonly<Record<string, PaneDefinition>>;
     commands?: readonly CommandMeta[];
 }
-// uses packages/kernel/core/src/commands.ts#BarSide, packages/kernel/core/src/commands.ts#CommandBarPlacement, packages/kernel/core/src/commands.ts#CommandGroup, packages/kernel/core/src/commands.ts#CommandMeta, packages/kernel/core/src/commands.ts#CommandSelectionPlacement, packages/kernel/core/src/pane.ts#PaneDefinition, packages/kernel/core/src/pane.ts#PaneTraits, packages/sdk/src/shared/contract.ts#ContractEvent, packages/sdk/src/shared/contract.ts#ContractMethod, packages/sdk/src/shared/contract.ts#Exposure, packages/sdk/src/shared/contract.ts#Schema, packages/sdk/src/shared/contract.ts#ServiceContract, packages/sdk/src/shared/manifest.ts#ContractVersion
+// uses packages/kernel/core/src/commands.ts#CommandBarPlacement, packages/kernel/core/src/commands.ts#CommandGroup, packages/kernel/core/src/commands.ts#CommandMeta, packages/kernel/core/src/commands.ts#CommandSelectionPlacement, packages/kernel/core/src/pane.ts#PaneDefinition, packages/kernel/core/src/pane.ts#PaneTraits, packages/sdk/src/shared/contract.ts#ContractEvent, packages/sdk/src/shared/contract.ts#ContractMethod, packages/sdk/src/shared/contract.ts#Exposure, packages/sdk/src/shared/contract.ts#Schema, packages/sdk/src/shared/contract.ts#ServiceContract, packages/sdk/src/shared/manifest.ts#ContractVersion
 ```
 
 ### PaneMethodParams
@@ -621,17 +621,12 @@ export declare function serviceKey<T>(id: string, options?: {
 
 ## Declarations they use
 
-### packages/kernel/core/src/commands.ts#BarSide
-
-```ts
-type BarSide = "left" | "center" | "right" | "mobile";
-```
-
 ### packages/kernel/core/src/commands.ts#CommandBarPlacement
 
 ```ts
 export interface CommandBarPlacement {
-    side: BarSide;
+    side: "left" | "center" | "right";
+    view?: "mobile";
     order?: number;
     label?: string;
     icon?: string;

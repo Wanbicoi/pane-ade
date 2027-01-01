@@ -17,16 +17,12 @@ const BAR_MENUS: readonly { id: string; order: number; icon: string; label?: str
 
 const MENU_IDS = new Set(BAR_MENUS.map((menu) => menu.id));
 
-export type BarRegion = "left" | "center" | "right" | "mobile";
-
-/** The regions of the desktop bar, in order; the mobile view draws `mobile` alone. */
-export const DESKTOP_REGIONS: readonly BarRegion[] = ["left", "center", "right"];
+type BarRegions = Pick<BarConfig, "left" | "center" | "right">;
 
 export interface ResolvedBar {
   left: BarEntry[];
   center: BarEntry[];
   right: BarEntry[];
-  mobile: BarEntry[];
 }
 
 interface OrderedEntry {
@@ -38,8 +34,16 @@ function byOrder(a: OrderedEntry, b: OrderedEntry): number {
   return a.order - b.order;
 }
 
-function placed(commands: readonly CommandMeta[]): Placed[] {
-  return commands.flatMap((command) => [command.bar ?? []].flat().map((bar) => ({ command, bar })));
+/** Which bar a placement belongs to: the desktop bar's, or the mobile view's. */
+type BarView = "desktop" | "mobile";
+
+function placed(commands: readonly CommandMeta[], view: BarView): Placed[] {
+  return commands.flatMap((command) =>
+    [command.bar ?? []]
+      .flat()
+      .filter((bar) => (bar.view ?? "desktop") === view)
+      .map((bar) => ({ command, bar })),
+  );
 }
 
 function button(item: Placed): BarEntry {
@@ -63,18 +67,37 @@ function menuEntry(menu: (typeof BAR_MENUS)[number], items: readonly Placed[]): 
   };
 }
 
-type WidgetPlacement = Pick<BarWidget, "side" | "order">;
+type WidgetPlacement = Pick<BarWidget, "side" | "order" | "mobile">;
+
+interface RegionPlacement {
+  side: CommandBarPlacement["side"];
+  order?: number;
+}
+
+/** Where each widget sits in the bar of a view; a widget with no placement there is left out. */
+function widgetsOf(
+  widgets: Readonly<Record<string, WidgetPlacement>>,
+  view: BarView,
+): Record<string, RegionPlacement> {
+  const out: Record<string, RegionPlacement> = {};
+  for (const [widget, placement] of Object.entries(widgets)) {
+    const here =
+      view === "mobile"
+        ? placement.mobile
+        : placement.side && { side: placement.side, order: placement.order };
+    if (here) out[widget] = here;
+  }
+  return out;
+}
 
 function defaultRegion(
   side: CommandBarPlacement["side"],
   items: readonly Placed[],
-  widgets: Readonly<Record<string, WidgetPlacement>>,
+  widgets: Readonly<Record<string, RegionPlacement>>,
 ): BarEntry[] {
   const ordered: OrderedEntry[] = [];
   for (const [widget, placement] of Object.entries(widgets)) {
-    if ([placement.side].flat().includes(side)) {
-      ordered.push({ order: placement.order ?? 0, entry: { widget } });
-    }
+    if (placement.side === side) ordered.push({ order: placement.order ?? 0, entry: { widget } });
   }
   for (const item of items) {
     if (item.bar.side !== side) continue;
@@ -93,6 +116,24 @@ function defaultRegion(
   return ordered.sort(byOrder).map((item) => item.entry);
 }
 
+interface ComposeInput {
+  /** The regions the config gives; one left out is composed. */
+  regions: BarRegions;
+  commands: readonly CommandMeta[];
+  widgets: Readonly<Record<string, WidgetPlacement>>;
+  view: BarView;
+}
+
+function compose({ regions, commands, widgets, view }: ComposeInput): ResolvedBar {
+  const items = placed(commands, view);
+  const here = widgetsOf(widgets, view);
+  return {
+    left: regions.left ?? defaultRegion("left", items, here),
+    center: regions.center ?? defaultRegion("center", items, here),
+    right: regions.right ?? defaultRegion("right", items, here),
+  };
+}
+
 // @unit client.bar-default-entries Compose the default bar from the command registry
 // A command that publishes a `bar` placement, and a widget a pane contributes,
 // appear in the default bar for their side, sorted by `order`. The bar owns the menus: a command that
@@ -104,11 +145,16 @@ export function composeDefaultBar(
   commands: readonly CommandMeta[],
   widgets: Readonly<Record<string, WidgetPlacement>> = {},
 ): ResolvedBar {
-  const items = placed(commands);
-  return {
-    left: config.left ?? defaultRegion("left", items, widgets),
-    center: config.center ?? defaultRegion("center", items, widgets),
-    right: config.right ?? defaultRegion("right", items, widgets),
-    mobile: config.mobile ?? defaultRegion("mobile", items, widgets),
-  };
+  return compose({ regions: config, commands, widgets, view: "desktop" });
+}
+
+// @unit client.bar-mobile-entries Compose the mobile view's bar from the command registry
+// The same three regions as the desktop bar, filled from the placements and widget
+// placements that name the mobile view, and replaced per region by the config's `mobile`.
+export function composeMobileBar(
+  config: BarConfig,
+  commands: readonly CommandMeta[],
+  widgets: Readonly<Record<string, WidgetPlacement>> = {},
+): ResolvedBar {
+  return compose({ regions: config.mobile ?? {}, commands, widgets, view: "mobile" });
 }

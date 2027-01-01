@@ -55,6 +55,11 @@ const apiProxy: ProxyOptions = {
 
 export default defineConfig({
   plugins: [react(), precompressBuild()],
+  resolve: {
+    alias: {
+      "@openuidev/devtools": resolve(import.meta.dirname, "no-openui-devtools.ts"),
+    },
+  },
   build: {
     rollupOptions: {
       /*

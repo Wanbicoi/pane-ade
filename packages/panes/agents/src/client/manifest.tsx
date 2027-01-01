@@ -28,7 +28,7 @@ const agentsView: PaneView = {
   // @call agent.search-agents Search for an agent and jump to its pane
   // @call agent.forget-pane-agents Close a pane and its agents are forgotten
   // @call agent.pane-agents-header Show the title and the workspace and group switches in the header
-  // @call agent.bar-dots See each agent pane as a dot on the bar, and click one to focus it
+  // @call agent.bar-dots See each agent pane as a dot with its short title on the bar, and click one to focus it
   // @call agent.pane-agents-commands Commands
   icon: "users",
   title: () => "agents",
@@ -98,7 +98,7 @@ export const agentsClientManifest: ClientManifest = {
   },
   paneStatus: { agent: agentPaneStatus },
   paneHeader: { agents: useAgentsHeader },
-  barWidgets: { dots: { side: ["center", "mobile"], order: 30, Widget: AgentDots } },
+  barWidgets: { dots: { side: "center", mobile: { side: "center" }, Widget: AgentDots } },
   searchProviders: [{ kind: "agent", search: searchAgents }],
   activate(ctx) {
     ctx.onPush("agents.changed", agentsChanged, ({ agents }) => {

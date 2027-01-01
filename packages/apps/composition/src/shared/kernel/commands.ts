@@ -15,7 +15,7 @@ const CORE_COMMANDS: readonly CommandMeta[] = [
     toolbar: "palette",
     bar: [
       { side: "right", order: 0, icon: "search" },
-      { side: "mobile", order: 50, icon: "search" },
+      { side: "right", view: "mobile", order: 10, icon: "search" },
     ],
   },
   {
@@ -82,21 +82,21 @@ const CORE_COMMANDS: readonly CommandMeta[] = [
     title: "Mobile view: go back one stop",
     group: "layout",
     keywords: ["mobile", "phone", "history", "previous"],
-    bar: { side: "mobile", order: 10, icon: "arrow-left" },
+    bar: { side: "left", view: "mobile", order: 10, icon: "arrow-left" },
   },
   {
     id: "mobile.forward",
     title: "Mobile view: go forward one stop",
     group: "layout",
     keywords: ["mobile", "phone", "history", "next"],
-    bar: { side: "mobile", order: 20, icon: "arrow-right" },
+    bar: { side: "left", view: "mobile", order: 20, icon: "arrow-right" },
   },
   {
     id: "mobile.allPanes",
     title: "Mobile view: list all panes",
     group: "layout",
     keywords: ["mobile", "phone", "panes", "list", "switch"],
-    bar: { side: "mobile", order: 40, icon: "list" },
+    bar: { side: "right", view: "mobile", order: 0, icon: "list" },
   },
   {
     id: "shell.toggleMobileView",

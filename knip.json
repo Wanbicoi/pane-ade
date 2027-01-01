@@ -36,7 +36,7 @@
       "ignoreDependencies": ["@pane-ade/contracts", "@trpc/client", "superjson", "kysely"]
     },
     "packages/apps/client": {
-      "entry": ["css-hooks/render.tsx"],
+      "entry": ["css-hooks/render.tsx", "no-openui-devtools.ts"],
       "ignoreDependencies": ["@codemirror/view"]
     },
     "packages/apps/cli": {

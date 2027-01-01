@@ -33,7 +33,11 @@ describe("MobileShell", () => {
   test("draws the bar's mobile region as one row under the pane", () => {
     const html = render({ panes: [pane("m1", "workspaces")], mobile: mobileHistory("m1") });
     expect(slotAttrs(html, "mobile-bar")).toHaveLength(1);
-    expect(slotAttrs(html, "topbar-region")).toEqual([' data-region="mobile"']);
+    expect(slotAttrs(html, "topbar-region")).toEqual([
+      ' data-region="left"',
+      ' data-region="center"',
+      ' data-region="right"',
+    ]);
     expect(html.indexOf('data-pane-host="m1"')).toBeLessThan(html.indexOf("mobile-bar"));
     expect(html).not.toContain('data-pane-ade-slot="mobile-dock"');
     expect(html).not.toContain('data-pane-ade-slot="mobile-chips"');

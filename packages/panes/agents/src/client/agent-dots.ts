@@ -4,6 +4,8 @@ import type { AgentsView, DisplayState } from "./state.ts";
 export interface AgentDot {
   paneId: string;
   state: DisplayState;
+  /** The agent's own name or title, for a dot that has room to write it. */
+  name: string;
   title: string;
 }
 
@@ -17,6 +19,6 @@ export function agentDots(view: AgentsView): AgentDot[] {
     .map((row) => {
       const state = view.paneStates.get(row.paneId) ?? row.state;
       const name = row.title !== null && row.title !== "" ? row.title : (row.app ?? "agent");
-      return { paneId: row.paneId, state, title: `${name}: ${state}` };
+      return { paneId: row.paneId, state, name, title: `${name}: ${state}` };
     });
 }

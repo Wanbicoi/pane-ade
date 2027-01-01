@@ -2,16 +2,15 @@ import { PaneAdeError } from "./errors.ts";
 
 export type CommandGroup = string;
 
-/** A region of the bar: the three of the desktop bar, or the one row of the mobile view. */
-type BarSide = "left" | "center" | "right" | "mobile";
-
 /*
  * NOTE: Where the default bar shows a command. The bar pane owns the bar, its
  * regions and its menus; this is the placement hint a command publishes, so
  * removing the pane removes its button without the bar naming an id.
  */
 export interface CommandBarPlacement {
-  side: BarSide;
+  side: "left" | "center" | "right";
+  /** The bar it belongs to; left out, the desktop bar. `mobile` is the row of the mobile view, with the same three sides. */
+  view?: "mobile";
   /** Order within the region; lower comes first. */
   order?: number;
   /** Button or menu-item label; defaults to the command title. */

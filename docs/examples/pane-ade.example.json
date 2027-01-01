@@ -182,13 +182,17 @@
             "config": {
               "left": [{ "widget": "builtin.workspaces" }],
               "center": [{ "widget": "agents.dots" }],
-              "mobile": [
-                { "command": "mobile.back", "icon": "arrow-left" },
-                { "command": "mobile.forward", "icon": "arrow-right" },
-                { "widget": "agents.dots" },
-                { "command": "mobile.allPanes", "icon": "list" },
-                { "command": "search.open", "icon": "search" }
-              ],
+              "mobile": {
+                "left": [
+                  { "command": "mobile.back", "icon": "arrow-left" },
+                  { "command": "mobile.forward", "icon": "arrow-right" }
+                ],
+                "center": [{ "widget": "agents.dots" }],
+                "right": [
+                  { "command": "mobile.allPanes", "icon": "list" },
+                  { "command": "search.open", "icon": "search" }
+                ]
+              },
               "right": [
                 { "command": "search.open", "icon": "search" },
                 {

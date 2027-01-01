@@ -106,13 +106,19 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--pane-ade-color-focus-ring) 35%, transparent);
 }
 
-/* a workspace icon and an agent icon are as big as the bar's other icon buttons */
-[data-pane-ade-slot="workspace-icon"],
-[data-pane-ade-slot="agent-dot"] {
+/* a workspace icon is as big as the bar's other icon buttons */
+[data-pane-ade-slot="workspace-icon"] {
   justify-content: center;
   min-width: var(--pane-ade-row-h);
   min-height: var(--pane-ade-row-h);
   padding: 0;
+}
+
+/* an agent dot is as tall as the bar's icon buttons, and wider to hold its title */
+[data-pane-ade-slot="agent-dot"] {
+  justify-content: center;
+  min-height: var(--pane-ade-row-h);
+  padding: 0 calc(var(--pane-ade-space) * 2);
 }
 
 [data-pane-ade-slot="agent-dot"]:hover {

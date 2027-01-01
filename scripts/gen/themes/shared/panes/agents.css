@@ -89,8 +89,10 @@
 [data-pane-ade-slot="agent-dot"] {
   display: inline-flex;
   align-items: center;
-  padding: 0;
+  gap: var(--pane-ade-gap);
+  padding: 0 var(--pane-ade-space);
   border: 0;
+  font: inherit;
   border-radius: var(--pane-ade-radius);
   background: transparent;
   color: var(--pane-ade-color-fg);

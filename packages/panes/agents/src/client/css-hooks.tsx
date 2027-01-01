@@ -151,7 +151,7 @@ export const agentsCssHooks: readonly CssHooksScenario[] = [
     name: "agents",
     title: "Agent dots on the bar",
     about:
-      "The `agents.dots` bar widget: an `agent-dots` row holding one `agent-dot` button per agent pane, most urgent first, each holding the pane's state icon. `data-state` is the pane's state (idle, working, partial, blocked, done or error) on the button and its icon; the button of the focused pane has `aria-current`. Its title names the agent.",
+      "The `agents.dots` bar widget: an `agent-dots` row holding one `agent-dot` button per agent pane, most urgent first, each holding the pane's state icon and an `agent-dot-title` with the agent's name, which the theme cuts to 12 characters with an ellipsis. `data-state` is the pane's state (idle, working, partial, blocked, done or error) on the button and its icon; the button of the focused pane has `aria-current`. Its tooltip names the agent and the state. The desktop bar and the mobile bar draw the same widget.",
     render: () => (
       <AgentDotsView dots={agentDots(GROUPED)} focusedPaneId="p2" onFocus={() => undefined} />
     ),

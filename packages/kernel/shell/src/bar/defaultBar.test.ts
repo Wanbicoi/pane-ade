@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { CommandMeta } from "@pane-ade/sdk";
-import { composeDefaultBar } from "./defaultBar.ts";
+import { composeDefaultBar, composeMobileBar } from "./defaultBar.ts";
 
 const command = (id: string, bar: CommandMeta["bar"], title = id): CommandMeta => ({
   id,
@@ -131,32 +131,49 @@ describe("composeDefaultBar", () => {
     expect(bar.center).toEqual([]);
   });
 
-  test("a command that lists two placements shows in both regions, and the mobile region stays its own", () => {
-    const bar = composeDefaultBar({}, [
+  test("a command that lists two placements shows in both bars, each in its own region", () => {
+    const commands = [
       command("search.open", [
         { side: "right", order: 0, icon: "search" },
-        { side: "mobile", order: 50, icon: "search" },
+        { side: "right", view: "mobile", order: 10, icon: "search" },
       ]),
-      command("mobile.back", { side: "mobile", order: 10, icon: "arrow-left" }),
-    ]);
+      command("mobile.back", { side: "left", view: "mobile", order: 10, icon: "arrow-left" }),
+    ];
 
-    expect(bar.right).toEqual([{ command: "search.open", label: undefined, icon: "search" }]);
-    expect(bar.mobile).toEqual([
-      { command: "mobile.back", label: undefined, icon: "arrow-left" },
-      { command: "search.open", label: undefined, icon: "search" },
-    ]);
+    const desktop = composeDefaultBar({}, commands);
+    expect(desktop.left).toEqual([]);
+    expect(desktop.right).toEqual([{ command: "search.open", label: undefined, icon: "search" }]);
+
+    const mobile = composeMobileBar({}, commands);
+    expect(mobile.left).toEqual([{ command: "mobile.back", label: undefined, icon: "arrow-left" }]);
+    expect(mobile.right).toEqual([{ command: "search.open", label: undefined, icon: "search" }]);
   });
 
-  test("a widget names every region it may appear in, and a given mobile region replaces them", () => {
-    const widgets = { "agents.dots": { side: ["center", "mobile"], order: 30 } } as const;
+  test("a widget sits in the bar its placements name, and a given mobile region replaces it", () => {
+    const widgets = {
+      "agents.dots": { side: "center", mobile: { side: "center" } },
+      "notes.clock": { side: "left" },
+      "notes.mobile": { mobile: { side: "right" } },
+    } as const;
 
-    const bar = composeDefaultBar({}, [], widgets);
-    expect(bar.center).toEqual([{ widget: "agents.dots" }]);
-    expect(bar.mobile).toEqual([{ widget: "agents.dots" }]);
+    const desktop = composeDefaultBar({}, [], widgets);
+    expect(desktop.center).toEqual([{ widget: "agents.dots" }]);
+    expect(desktop.left).toEqual([{ widget: "notes.clock" }]);
+    expect(desktop.right).toEqual([]);
 
-    const given = composeDefaultBar({ mobile: [{ command: "search.open" }] }, [], widgets);
-    expect(given.mobile).toEqual([{ command: "search.open" }]);
-    expect(given.center).toEqual([{ widget: "agents.dots" }]);
+    const mobile = composeMobileBar({}, [], widgets);
+    expect(mobile.center).toEqual([{ widget: "agents.dots" }]);
+    expect(mobile.right).toEqual([{ widget: "notes.mobile" }]);
+    expect(mobile.left).toEqual([]);
+
+    const given = composeMobileBar(
+      { mobile: { center: [], left: [{ command: "a" }] } },
+      [],
+      widgets,
+    );
+    expect(given.center).toEqual([]);
+    expect(given.left).toEqual([{ command: "a" }]);
+    expect(given.right).toEqual([{ widget: "notes.mobile" }]);
   });
 
   test("treats an unknown menu id as a button", () => {

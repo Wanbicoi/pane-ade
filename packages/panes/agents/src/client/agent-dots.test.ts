@@ -42,8 +42,8 @@ describe("agentDots", () => {
     );
 
     expect(dots).toEqual([
-      { paneId: "p2", state: "blocked", title: "fix tests: blocked" },
-      { paneId: "p1", state: "done", title: "claude: done" },
+      { paneId: "p2", state: "blocked", name: "fix tests", title: "fix tests: blocked" },
+      { paneId: "p1", state: "done", name: "claude", title: "claude: done" },
     ]);
   });
 
@@ -55,7 +55,9 @@ describe("agentDots", () => {
       ]),
     );
 
-    expect(dots).toEqual([{ paneId: "p1", state: "partial", title: "agent: partial" }]);
+    expect(dots).toEqual([
+      { paneId: "p1", state: "partial", name: "agent", title: "agent: partial" },
+    ]);
   });
 
   test("no agents, no dots", () => {

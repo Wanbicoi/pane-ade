@@ -45,10 +45,12 @@ export type PaneStatusHook = (pane: Pane) => PaneStatus | undefined;
  * buttons; a bar config names it as `{ "widget": "<package id>.<key>" }`.
  */
 export interface BarWidget {
-  /** The region, or every region the widget may appear in by default (the desktop's three, or `mobile`). */
-  side: CommandBarPlacement["side"] | readonly CommandBarPlacement["side"][];
+  /** Where it sits in the desktop bar by default; left out, it is not in it. */
+  side?: CommandBarPlacement["side"];
   /** Order within the region, shared with command buttons; lower comes first. */
   order?: number;
+  /** Where it sits in the mobile view's bar by default; left out, it is not in it. */
+  mobile?: { side: CommandBarPlacement["side"]; order?: number };
   Widget: ComponentType;
 }
 

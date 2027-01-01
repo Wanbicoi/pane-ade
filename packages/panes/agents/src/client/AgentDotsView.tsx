@@ -8,8 +8,8 @@ interface Props {
   onFocus(paneId: string): void;
 }
 
-// @unit agent.dots-view Draw the agent state icons, each a button titled with its agent
-// Nothing is drawn without agents, so the bar keeps no empty gap.
+// @unit agent.dots-view Draw the agent state icons, each a button with the agent's short title beside it
+// The theme cuts the title to 12 characters. Nothing is drawn without agents, so the bar keeps no empty gap.
 export function AgentDotsView({ dots, focusedPaneId, onFocus }: Props): ReactElement | null {
   if (dots.length === 0) return null;
   return (
@@ -27,6 +27,7 @@ export function AgentDotsView({ dots, focusedPaneId, onFocus }: Props): ReactEle
         >
           {/* @call agent.state-icon Show the state icon */}
           <StateIcon state={dot.state} />
+          <span data-pane-ade-slot="agent-dot-title">{dot.name}</span>
         </button>
       ))}
     </span>

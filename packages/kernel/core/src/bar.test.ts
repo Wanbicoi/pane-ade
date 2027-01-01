@@ -83,16 +83,18 @@ describe("bar config", () => {
     });
   });
 
-  test("a mobile region takes the same entries and can be left out or emptied", () => {
-    expect(
-      parse({ mobile: [{ command: "mobile.back" }, { widget: "agents.dots" }] }),
-    ).toMatchObject({
-      success: true,
-      data: { mobile: [{ command: "mobile.back" }, { widget: "agents.dots" }] },
-    });
-    expect(parse({ mobile: [] })).toMatchObject({ success: true, data: { mobile: [] } });
+  test("the mobile bar has the same three regions, each left out or emptied on its own", () => {
+    const mobile = {
+      left: [{ command: "mobile.back" }],
+      center: [{ widget: "agents.dots" }],
+      right: [],
+    };
+    expect(parse({ mobile })).toMatchObject({ success: true, data: { mobile } });
+    expect(parse({ mobile: {} })).toMatchObject({ success: true, data: { mobile: {} } });
     expect(parse({}).success && parse({}).data).not.toHaveProperty("mobile");
-    expect(parse({ mobile: [{ entry: "brand" }] }).success).toBe(false);
+    expect(parse({ mobile: [{ command: "mobile.back" }] }).success).toBe(false);
+    expect(parse({ mobile: { mobile: [] } }).success).toBe(false);
+    expect(parse({ mobile: { left: [{ entry: "brand" }] } }).success).toBe(false);
   });
 
   test("a resolved config validates again unchanged", () => {

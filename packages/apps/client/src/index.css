@@ -1009,20 +1009,42 @@
 
   /* The one row under the pane: the bar's mobile region. Touch targets are --pane-ade-touch-size. */
   [data-pane-ade-slot="mobile-bar"] {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
     flex-shrink: 0;
     min-width: 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  /* Three columns, so the left stays at the left edge and the right at the right edge whether or
+   * not the center has anything in it. The center is the room between them: its entries keep their
+   * own size, sit in the middle, and scroll sideways once they fill it. */
   [data-pane-ade-slot="mobile-bar"] [data-pane-ade-slot="topbar-region"] {
     display: flex;
-    flex: 1;
     align-items: center;
-    justify-content: space-between;
     gap: var(--pane-ade-space, 4px);
+  }
+
+  [data-pane-ade-slot="mobile-bar"] [data-pane-ade-slot="topbar-region"][data-region="left"] {
+    grid-column: 1;
+  }
+
+  [data-pane-ade-slot="mobile-bar"] [data-pane-ade-slot="topbar-region"][data-region="center"] {
+    grid-column: 2;
+    justify-content: safe center;
     min-width: 0;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  [data-pane-ade-slot="mobile-bar"]
+    [data-pane-ade-slot="topbar-region"][data-region="center"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-pane-ade-slot="mobile-bar"] [data-pane-ade-slot="topbar-region"][data-region="right"] {
+    grid-column: 3;
   }
 
   [data-pane-ade-slot="mobile-bar"] [data-pane-ade-slot="bar-entry"] {
@@ -1031,9 +1053,28 @@
     align-items: center;
   }
 
+  [data-pane-ade-slot="mobile-bar"] [data-pane-ade-slot="agent-dots"] {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--pane-ade-gap, var(--pane-ade-space, 4px));
+  }
+
+  [data-pane-ade-slot="mobile-bar"] [data-pane-ade-slot="agent-dot"] {
+    flex-shrink: 0;
+  }
+
   [data-pane-ade-slot="mobile-bar"] button {
     min-width: var(--pane-ade-touch-size);
     min-height: var(--pane-ade-touch-size);
+  }
+
+  /* The title beside an agent's dot is a short preview: twelve characters, then an ellipsis. */
+  [data-pane-ade-slot="agent-dot-title"] {
+    min-width: 0;
+    max-width: 12ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   [data-pane-ade-slot="mobile-row-title"] {

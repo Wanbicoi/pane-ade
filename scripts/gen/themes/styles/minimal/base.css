@@ -48,7 +48,8 @@
 [data-pane-ade-slot="pane-title"],
 [data-pane-ade-slot="explorer-label"],
 [data-pane-ade-slot="workspace-name"],
-[data-pane-ade-slot="agent-title"] {
+[data-pane-ade-slot="agent-title"],
+[data-pane-ade-slot="agent-dot-title"] {
   text-box: trim-both cap alphabetic;
   /* the same room above and below keeps the capitals centred, and the bottom half holds the
    * descenders a truncating label would otherwise clip at the baseline */

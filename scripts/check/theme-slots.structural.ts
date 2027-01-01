@@ -37,6 +37,7 @@ export const STRUCTURAL_SLOTS: Readonly<Record<string, string>> = {
   media: "positioning",
   "media-frame": "positioning",
   "menu-positioner": "stacking order",
+  "agent-dot-title": "truncates at 12 characters, inherits the dot colour",
   "mobile-body": "fills the view",
   "mobile-row-title": "truncates, inherits the row colour",
   "mobile-shell": "column layout",

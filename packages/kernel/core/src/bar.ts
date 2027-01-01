@@ -72,17 +72,24 @@ const region = (where: string) =>
       description: `Entries on the ${where} of the bar: a command button (\`{ command }\`), a dropdown (\`{ menu }\`) or a pane's widget (\`{ widget }\`). Left out, the region is composed from the commands and widgets that publish a bar placement; given, it replaces that default, so an empty list empties the region.`,
     });
 
-/**
- * The config of the shell's bar pane type. A region left out is composed from
- * the commands that publish a `bar` placement (see `defaultBar.ts (./packages/kernel/shell/src/bar/defaultBar.ts)`). A region you give replaces its default, so
- * three empty regions seed an empty bar. The `mobile` region is the one row the
- * mobile view draws in place of the three.
- */
-export const barConfigSchema = z.strictObject({
+const regions = {
   left: region("left"),
   center: region("center"),
   right: region("right"),
-  mobile: region("single row of the mobile view (the desktop bar never shows it)"),
+};
+
+/**
+ * The config of the shell's bar pane type. A region left out is composed from
+ * the commands that publish a `bar` placement (see `defaultBar.ts (./packages/kernel/shell/src/bar/defaultBar.ts)`). A region you give replaces its default, so
+ * three empty regions seed an empty bar. The `mobile` bar has the same three
+ * regions and is the row the mobile view draws; the desktop bar never shows it.
+ */
+export const barConfigSchema = z.strictObject({
+  ...regions,
+  mobile: z.strictObject(regions).optional().meta({
+    description:
+      "The bar of the mobile view, in the same three regions as this one. A region left out is composed from the commands and widgets that place themselves on the mobile view; given, it replaces that default.",
+  }),
 });
 export type BarConfig = z.infer<typeof barConfigSchema>;
 
