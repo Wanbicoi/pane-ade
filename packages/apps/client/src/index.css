@@ -1092,6 +1092,11 @@
     min-height: var(--pane-ade-touch-size);
   }
 
+  /* the close icon is a square touch target, not a narrow icon as tall as one */
+  [data-pane-ade-slot="mobile-sheet-header"] button {
+    min-width: var(--pane-ade-touch-size);
+  }
+
   [data-pane-ade-slot="mobile-sheet"] {
     position: absolute;
     inset: 0;

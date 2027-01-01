@@ -505,6 +505,11 @@
   background: var(--pane-ade-color-surface);
 }
 
+/* a bar entry on the phone is as tall as its touch-size button, not one cell row */
+[data-pane-ade-slot="mobile-bar"] [data-pane-ade-slot="bar-entry"] {
+  height: auto;
+}
+
 [data-pane-ade-slot="mobile-sheet"] {
   background: var(--pane-ade-color-bg);
   color: var(--pane-ade-color-fg);

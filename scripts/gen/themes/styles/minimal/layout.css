@@ -54,6 +54,15 @@
   background: var(--pane-ade-color-raised);
 }
 
+/* the phone's bar is one flat row like the mobile header, not three pills */
+[data-pane-ade-slot="mobile-bar"] [data-pane-ade-slot="topbar-region"] {
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 [data-pane-ade-slot="stack-tab"] {
   background: transparent;
   border-color: transparent;

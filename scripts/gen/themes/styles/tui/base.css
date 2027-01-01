@@ -466,7 +466,7 @@
 
 [data-pane-ade-slot="mobile-bar"] {
   border: revert;
-  padding: revert;
+  padding-inline: revert;
 }
 
 [data-pane-ade-slot="mobile-header"] {

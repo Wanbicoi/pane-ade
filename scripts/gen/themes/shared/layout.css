@@ -80,7 +80,7 @@
 }
 
 [data-pane-ade-slot="mobile-bar"] {
-  padding: 0 calc(var(--pane-ade-space) * 2);
+  padding-inline: var(--pane-ade-space);
   background: var(--pane-ade-color-surface);
   border-top: var(--pane-ade-border-w) solid var(--pane-ade-color-border);
 }
