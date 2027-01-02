@@ -14,7 +14,8 @@ function isIpv4Loopback(host: string): boolean {
 
 const LOOPBACK_ORIGIN_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 
-function isLoopbackHost(host: string): boolean {
+/** True for a loopback host or address (`localhost`, `127.x`, `::1`, or an IPv4-mapped one). */
+export function isLoopbackHost(host: string): boolean {
   const normalized = stripBrackets(host).toLowerCase();
   if (normalized === "localhost" || normalized === "::1") return true;
   const mapped = normalized.startsWith("::ffff:") ? normalized.slice("::ffff:".length) : normalized;

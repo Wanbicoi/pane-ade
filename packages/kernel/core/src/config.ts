@@ -41,6 +41,8 @@ export interface PaneAdeConfig {
   host: string;
   /** Extra browser origins the server accepts besides loopback; empty by default. */
   allowedOrigins: string[];
+  /** Required from a non-loopback client once set; empty means no token is asked for. */
+  accessToken: string;
   database: string;
   keymap: KeymapConfig;
   sections: Record<string, unknown>;
@@ -54,6 +56,7 @@ const CONFIG_DEFAULTS: Omit<PaneAdeConfig, "keymap" | "sections" | "configDir" |
   port: 4780,
   host: "127.0.0.1",
   allowedOrigins: [],
+  accessToken: "",
   database: "~/.local/state/pane-ade/pane-ade.db",
 };
 
@@ -99,6 +102,13 @@ const configSchema = z.object({
       description:
         "Browser origins the server accepts besides loopback, each an exact `http://host:port` with no path (a wildcard is not allowed). Needed to open the server from another device, such as a phone at `http://10.0.0.23:4780`, together with `host` set to `0.0.0.0`. Empty by default; every listed origin gets full control of your terminals.",
     }),
+  accessToken: z
+    .string()
+    .meta({
+      description:
+        "Token a device outside this machine must present before it can use the server: open `http://host:port/?token=<token>` once, and the browser keeps it in a cookie. Loopback clients never need it. Empty means no token is asked for, so set one before the host is not loopback.",
+    })
+    .default(""),
   database: z.string().min(1),
   keymap: z.unknown().optional(),
 });

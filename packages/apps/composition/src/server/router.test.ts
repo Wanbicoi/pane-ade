@@ -51,6 +51,7 @@ function deps(): AppRouterDeps {
       port: 0,
       host: "127.0.0.1",
       allowedOrigins: [],
+      accessToken: "",
       database: ":memory:",
       keymap: { leader: "ctrl+space", timeoutMs: 500, bindings: {} },
       sections: {},
