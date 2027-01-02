@@ -8,6 +8,7 @@ import { type PaneAdeConfig, PaneAdeError } from "@pane-ade/core";
 import { createLogger } from "@pane-ade/core/logger";
 import { callPaneMethod } from "@pane-ade/loader";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
+import { accessResponse } from "./access.ts";
 import { restoreColorScheme, saveColorScheme } from "./color-scheme-store.ts";
 import { readDoctorFacts } from "./doctor-facts.ts";
 import { embeddedClient } from "./embedded-client.ts";
@@ -17,7 +18,7 @@ import { reportPanes } from "./pane-report.ts";
 import type { PanePackageRuntime } from "./panes.ts";
 import { createRestHandler } from "./rest.ts";
 import { recordRunVersion } from "./run-version.ts";
-import { isAllowedOrigin } from "./security.ts";
+import { isAllowedOrigin, isLoopbackHost } from "./security.ts";
 import { bootstrap, createServices, type PaneAdeServices, shutdownServices } from "./services.ts";
 import { createStaticHandler } from "./static.ts";
 import { logTrpcError } from "./trpc-log.ts";
@@ -96,6 +97,13 @@ async function startServer(
     },
     fetch(request, server) {
       const url = new URL(request.url);
+      const denied = accessResponse(
+        request,
+        url,
+        server.requestIP(request)?.address ?? "",
+        config.accessToken,
+      );
+      if (denied) return denied;
       if (url.pathname === "/ws") {
         if (!isAllowedOrigin(request, config)) {
           log.warn(
@@ -133,6 +141,11 @@ async function startServer(
 
   const port = server.port ?? config.port;
   log.info(`listening on http://${config.host}:${port} (database ${config.database})`);
+  if (!isLoopbackHost(config.host) && config.accessToken === "") {
+    log.warn(
+      `listening beyond this machine (${config.host}) with no accessToken: anyone who can reach port ${port} can use the terminals`,
+    );
+  }
 
   return {
     url: `http://${config.host}:${port}`,

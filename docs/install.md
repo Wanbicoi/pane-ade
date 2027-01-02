@@ -25,6 +25,16 @@ pane-ade is on npm as a beta: `0.1.0-beta.2` carries the `beta` dist-tag (checke
 4. Verify: run `pane-ade ctl call doctor.report`. Done when no pane lists a load error.
 5. Keep the config folder under git: `pane-ade new <id>` makes it a repository.
 
+## Remote access
+
+By default the server listens on loopback only, so nothing outside the machine can reach it. To use pane-ade from another device:
+
+1. Open the desktop app's tray menu and turn on **Remote access**. The app writes `host` as `0.0.0.0` and creates an `accessToken` in the config file. Other keys are left as they are.
+2. Choose **Restart server**. The window reloads; the change applies only after a restart.
+3. From the other device, open `http://<this machine's address>:4780/?token=<accessToken>` once. The browser keeps the token in a cookie, so later visits need only the address.
+
+Anyone who has the token can open the terminals and run `pane-ade ctl`, so keep it private. Turning **Remote access** off sets `host` back to `127.0.0.1` and keeps the token; a restart applies it. A server that listens beyond loopback without a token logs a warning.
+
 ## Uninstall
 
 - Stop the service with `pane-ade daemon disable`.

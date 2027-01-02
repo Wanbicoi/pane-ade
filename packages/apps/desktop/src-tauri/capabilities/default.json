@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The window shows the pane-ade UI from its loopback server. The page gets no Tauri commands: the shell spawns and stops the server itself.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

@@ -1,0 +1,37 @@
+[package]
+name = "pane-ade-desktop"
+version = "0.1.0"
+description = "pane-ade as a desktop app: a window and tray on the pane-ade server it runs"
+edition = "2021"
+rust-version = "1.77.2"
+publish = false
+
+[lib]
+name = "pane_ade_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+# The app's binary is `pane-ade`, the name users run; the server it bundles is `pane-ade-server`.
+[[bin]]
+name = "pane-ade"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-shell = "2"
+serde_json = "1"
+getrandom = "0.2"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Console",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+] }

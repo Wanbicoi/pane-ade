@@ -1,0 +1,6 @@
+# Cargo build output
+/target/
+# Sidecar copied in by the build (the pane-ade binary per target triple)
+/binaries/
+# Tauri-generated schemas
+/gen/

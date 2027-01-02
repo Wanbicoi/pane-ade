@@ -7,6 +7,7 @@ function config(overrides: Partial<PaneAdeConfig> = {}): PaneAdeConfig {
     port: 4780,
     host: "127.0.0.1",
     allowedOrigins: [],
+    accessToken: "",
     database: "~/.local/state/pane-ade/pane-ade.db",
     keymap: { leader: " ", timeoutMs: 1000, bindings: {} },
     sections: {},

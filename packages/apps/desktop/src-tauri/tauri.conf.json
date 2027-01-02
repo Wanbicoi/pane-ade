@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "pane-ade",
+  "version": "0.1.0-beta.4",
+  "identifier": "dev.pane-ade.desktop",
+  "build": {},
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "externalBin": ["binaries/pane-ade-server"],
+    "icon": ["icons/icon.png"]
+  }
+}
