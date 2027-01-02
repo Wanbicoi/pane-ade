@@ -18,6 +18,8 @@
             pkgs.libsoup_3
             pkgs.librsvg
             pkgs.openssl
+            pkgs.libayatana-appindicator
+            pkgs.xdotool
           ];
         };
       });

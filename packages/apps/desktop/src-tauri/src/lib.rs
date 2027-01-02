@@ -1,7 +1,7 @@
-//! The desktop shell. It runs the pane-ade server as a sidecar (or attaches to one that already
-//! runs on the default port), opens a window on its loopback URL, and stops the sidecar it
-//! started when the app exits. The UI talks to the server over its own tRPC/WebSocket, as it
-//! does in a browser; the window gets no Tauri commands.
+//! The desktop app. It runs the pane-ade server as a sidecar (or attaches to one that already
+//! runs on the default port), opens a window on its loopback URL, and keeps running in the tray
+//! when the window is closed. The UI talks to the server over its own tRPC/WebSocket, as it does
+//! in a browser; the window gets no Tauri commands. Quit in the tray stops the sidecar it started.
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -9,12 +9,16 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{App, AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
 
 /// The server's default port (`config.port` in `@pane-ade/core`).
 const DEFAULT_PORT: u16 = 4780;
+/// The server binary bundled next to the app (`externalBin` in `tauri.conf.json`).
+const SIDECAR: &str = "pane-ade-server";
 /// How long the sidecar has to start answering before the app gives up.
 const START_TIMEOUT: Duration = Duration::from_secs(20);
 /// How long the sidecar has to stop after SIGTERM before it is killed (Unix only: Windows kills it).
@@ -150,7 +154,7 @@ fn stop_sidecar(child: CommandChild) {
 }
 
 /// Starts the server on a free port and returns the URL of its window, or an error message.
-fn start_server(app: &tauri::AppHandle) -> Result<String, String> {
+fn start_server(app: &AppHandle) -> Result<String, String> {
     if is_pane_ade(DEFAULT_PORT) {
         return Ok(format!("http://127.0.0.1:{DEFAULT_PORT}"));
     }
@@ -159,11 +163,11 @@ fn start_server(app: &tauri::AppHandle) -> Result<String, String> {
     // PANE_ADE_PORT (a pane-ade pane does), which must not widen the bind to the network.
     let (mut events, child) = app
         .shell()
-        .sidecar("pane-ade")
-        .map_err(|error| format!("the pane-ade sidecar is missing: {error}"))?
+        .sidecar(SIDECAR)
+        .map_err(|error| format!("the pane-ade server is missing: {error}"))?
         .args(["--host", "127.0.0.1", "--port", &port.to_string()])
         .spawn()
-        .map_err(|error| format!("the pane-ade sidecar did not start: {error}"))?;
+        .map_err(|error| format!("the pane-ade server did not start: {error}"))?;
     // The server's output is the only place a startup error shows, so it goes to this app's stderr.
     thread::spawn(move || {
         while let Some(event) = events.blocking_recv() {
@@ -181,7 +185,7 @@ fn start_server(app: &tauri::AppHandle) -> Result<String, String> {
     #[cfg(windows)]
     {
         let job = job::Job::kill_on_close(pid)
-            .map_err(|error| format!("could not tie the sidecar to the app: {error}"))?;
+            .map_err(|error| format!("could not tie the server to the app: {error}"))?;
         *app.state::<Sidecar>().1.lock().map_err(|error| error.to_string())? = Some(job);
     }
     #[cfg(not(windows))]
@@ -192,23 +196,76 @@ fn start_server(app: &tauri::AppHandle) -> Result<String, String> {
     Ok(format!("http://127.0.0.1:{port}"))
 }
 
+/// Brings the main window back from the tray.
+fn show_main(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+}
+
+/// The tray icon: a left click or "Show" brings the window back, "Quit" exits the app.
+/// Without a tray (Linux with no appindicator library) the error is logged and the app still runs.
+fn install_tray(app: &App) -> tauri::Result<()> {
+    let show = MenuItem::with_id(app, "show", "Show pane-ade", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit pane-ade", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&show, &quit])?;
+    let mut tray = TrayIconBuilder::new()
+        .menu(&menu)
+        .tooltip("pane-ade")
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "show" => show_main(app),
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                show_main(tray.app_handle());
+            }
+        });
+    if let Some(icon) = app.default_window_icon() {
+        tray = tray.icon(icon.clone());
+    }
+    tray.build(app)?;
+    Ok(())
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .manage(Sidecar::default())
         .setup(|app| {
+            if let Err(error) = install_tray(app) {
+                eprintln!("pane-ade: no tray icon ({error}); close the window to quit");
+            }
             let handle = app.handle().clone();
             // Starting waits on the server, so it runs off the main thread; the window opens
             // when the server answers, or shows the error.
             thread::spawn(move || match start_server(&handle) {
                 Ok(url) => {
                     let url = url.parse().expect("a loopback URL is valid");
-                    if let Err(error) = WebviewWindowBuilder::new(&handle, "main", WebviewUrl::External(url))
+                    let built = WebviewWindowBuilder::new(&handle, "main", WebviewUrl::External(url))
                         .title("pane-ade")
                         .inner_size(1280.0, 800.0)
-                        .build()
-                    {
-                        eprintln!("pane-ade: could not open the window: {error}");
+                        .build();
+                    match built {
+                        Ok(window) => {
+                            // Closing the window hides it to the tray; the tray's Quit exits.
+                            let hide = window.clone();
+                            window.on_window_event(move |event| {
+                                if let WindowEvent::CloseRequested { api, .. } = event {
+                                    api.prevent_close();
+                                    let _ = hide.hide();
+                                }
+                            });
+                        }
+                        Err(error) => eprintln!("pane-ade: could not open the window: {error}"),
                     }
                 }
                 Err(message) => eprintln!("pane-ade: {message}"),

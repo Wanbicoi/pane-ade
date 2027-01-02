@@ -13,7 +13,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "externalBin": ["binaries/pane-ade"],
+    "externalBin": ["binaries/pane-ade-server"],
     "icon": ["icons/icon.png"]
   }
 }
