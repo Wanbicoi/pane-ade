@@ -17,7 +17,8 @@ use tauri_plugin_shell::ShellExt;
 const DEFAULT_PORT: u16 = 4780;
 /// How long the sidecar has to start answering before the app gives up.
 const START_TIMEOUT: Duration = Duration::from_secs(20);
-/// How long the sidecar has to stop after SIGTERM before it is killed.
+/// How long the sidecar has to stop after SIGTERM before it is killed (Unix only: Windows kills it).
+#[cfg(unix)]
 const STOP_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// The sidecar this shell started. `None` when it attached to a server that was already running.
