@@ -9,14 +9,14 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use tauri::menu::{Menu, MenuItem};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{App, AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{App, AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, Wry, WindowEvent};
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
 
-/// The server's default port (`config.port` in `@pane-ade/core`).
-const DEFAULT_PORT: u16 = 4780;
+mod settings;
+use settings::{Remote, DEFAULT_PORT};
 /// The server binary bundled next to the app (`externalBin` in `tauri.conf.json`).
 const SIDECAR: &str = "pane-ade-server";
 /// How long the sidecar has to start answering before the app gives up.
@@ -153,19 +153,28 @@ fn stop_sidecar(child: CommandChild) {
     let _ = child.kill();
 }
 
-/// Starts the server on a free port and returns the URL of its window, or an error message.
-fn start_server(app: &AppHandle) -> Result<String, String> {
-    if is_pane_ade(DEFAULT_PORT) {
+/// Starts the server and returns the URL of its window, or an error message. Loopback only, on a
+/// free port, unless remote access is on: then all interfaces, on the configured port, so a
+/// remote client knows where to connect.
+fn start_server(app: &AppHandle, remote: &Remote) -> Result<String, String> {
+    if !remote.enabled && is_pane_ade(DEFAULT_PORT) {
         return Ok(format!("http://127.0.0.1:{DEFAULT_PORT}"));
     }
-    let port = free_port().map_err(|error| format!("no free loopback port: {error}"))?;
+    let (host, port) = if remote.enabled {
+        (settings::ALL_INTERFACES, remote.port)
+    } else {
+        (
+            "127.0.0.1",
+            free_port().map_err(|error| format!("no free loopback port: {error}"))?,
+        )
+    };
     // The host and port are passed explicitly: the environment may carry PANE_ADE_HOST or
-    // PANE_ADE_PORT (a pane-ade pane does), which must not widen the bind to the network.
+    // PANE_ADE_PORT (a pane-ade pane does), which must not change what this app exposes.
     let (mut events, child) = app
         .shell()
         .sidecar(SIDECAR)
         .map_err(|error| format!("the pane-ade server is missing: {error}"))?
-        .args(["--host", "127.0.0.1", "--port", &port.to_string()])
+        .args(["--host", host, "--port", &port.to_string()])
         .spawn()
         .map_err(|error| format!("the pane-ade server did not start: {error}"))?;
     // The server's output is the only place a startup error shows, so it goes to this app's stderr.
@@ -205,17 +214,109 @@ fn show_main(app: &AppHandle) {
     }
 }
 
+/// The remote-access state: what the config file says, what the running server was started with,
+/// and the tray item that shows both.
+#[derive(Default)]
+struct RemoteState {
+    saved: bool,
+    applied: bool,
+    item: Option<CheckMenuItem<Wry>>,
+}
+
+/// Shows the saved state in the tray: a checkmark, and a note while a restart is still due.
+fn refresh_remote_item(state: &RemoteState) {
+    if let Some(item) = &state.item {
+        let text = if state.saved == state.applied {
+            "Remote access"
+        } else {
+            "Remote access (restart to apply)"
+        };
+        let _ = item.set_text(text);
+        let _ = item.set_checked(state.saved);
+    }
+}
+
+/// Flips remote access in the config file. The running server keeps its setting until a restart.
+fn toggle_remote(app: &AppHandle) {
+    let state = app.state::<Mutex<RemoteState>>();
+    let Ok(mut state) = state.lock() else { return };
+    match settings::write_remote(!state.saved) {
+        Ok(remote) => {
+            state.saved = remote.enabled;
+            refresh_remote_item(&state);
+        }
+        Err(error) => eprintln!("pane-ade: could not save remote access: {error}"),
+    }
+}
+
+/// Stops the server this app started and starts it again with the saved remote settings, then
+/// reloads the window. A server the app only attached to is not restarted: it is not the app's.
+fn restart_server(app: &AppHandle) {
+    let handle = app.clone();
+    thread::spawn(move || {
+        let sidecar = handle.state::<Sidecar>();
+        let child = sidecar.0.lock().ok().and_then(|mut slot| slot.take());
+        let Some(child) = child else {
+            eprintln!("pane-ade: the server is not this app's, so it is not restarted");
+            return;
+        };
+        stop_sidecar(child);
+        // Dropping the job ends the sidecar's job on Windows; the process is already stopped.
+        if let Ok(mut slot) = sidecar.1.lock() {
+            slot.take();
+        }
+        let remote = match settings::read_remote() {
+            Ok(remote) => remote,
+            Err(error) => {
+                eprintln!("pane-ade: {error}");
+                return;
+            }
+        };
+        match start_server(&handle, &remote) {
+            Ok(url) => {
+                if let (Some(window), Ok(url)) = (handle.get_webview_window("main"), url.parse()) {
+                    let _ = window.navigate(url);
+                }
+                let state = handle.state::<Mutex<RemoteState>>();
+                let snapshot = match state.lock() {
+                    Ok(mut state) => {
+                        state.applied = remote.enabled;
+                        Some(RemoteState {
+                            saved: state.saved,
+                            applied: state.applied,
+                            item: state.item.clone(),
+                        })
+                    }
+                    Err(_) => None,
+                };
+                if let Some(snapshot) = snapshot {
+                    let _ = handle.run_on_main_thread(move || refresh_remote_item(&snapshot));
+                }
+            }
+            Err(message) => eprintln!("pane-ade: {message}"),
+        }
+    });
+}
+
 /// The tray icon: a left click or "Show" brings the window back, "Quit" exits the app.
 /// Without a tray (Linux with no appindicator library) the error is logged and the app still runs.
 fn install_tray(app: &App) -> tauri::Result<()> {
     let show = MenuItem::with_id(app, "show", "Show pane-ade", true, None::<&str>)?;
+    let remote_saved = app.state::<Mutex<RemoteState>>().lock().map(|s| s.saved).unwrap_or(false);
+    let remote = CheckMenuItem::with_id(app, "remote", "Remote access", true, remote_saved, None::<&str>)?;
+    let restart = MenuItem::with_id(app, "restart", "Restart server", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit pane-ade", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&show, &quit])?;
+    let menu = Menu::with_items(app, &[&show, &remote, &restart, &quit])?;
+    if let Ok(mut state) = app.state::<Mutex<RemoteState>>().lock() {
+        state.item = Some(remote);
+    }
     let mut tray = TrayIconBuilder::new()
         .menu(&menu)
         .tooltip("pane-ade")
         .on_menu_event(|app, event| match event.id().as_ref() {
             "show" => show_main(app),
+            "remote" => toggle_remote(app),
+            "restart" => restart_server(app),
             "quit" => app.exit(0),
             _ => {}
         })
@@ -240,14 +341,23 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .manage(Sidecar::default())
+        .manage(Mutex::new(RemoteState::default()))
         .setup(|app| {
+            let remote = settings::read_remote().unwrap_or_else(|error| {
+                eprintln!("pane-ade: {error}; starting without remote access");
+                Remote { enabled: false, port: DEFAULT_PORT, token: String::new() }
+            });
+            if let Ok(mut state) = app.state::<Mutex<RemoteState>>().lock() {
+                state.saved = remote.enabled;
+                state.applied = remote.enabled;
+            }
             if let Err(error) = install_tray(app) {
                 eprintln!("pane-ade: no tray icon ({error}); close the window to quit");
             }
             let handle = app.handle().clone();
             // Starting waits on the server, so it runs off the main thread; the window opens
             // when the server answers, or shows the error.
-            thread::spawn(move || match start_server(&handle) {
+            thread::spawn(move || match start_server(&handle, &remote) {
                 Ok(url) => {
                     let url = url.parse().expect("a loopback URL is valid");
                     let built = WebviewWindowBuilder::new(&handle, "main", WebviewUrl::External(url))
