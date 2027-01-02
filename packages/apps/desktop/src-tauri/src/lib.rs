@@ -22,8 +22,83 @@ const START_TIMEOUT: Duration = Duration::from_secs(20);
 const STOP_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// The sidecar this shell started. `None` when it attached to a server that was already running.
+/// The second slot holds the Windows job the sidecar belongs to (see `job`).
 #[derive(Default)]
-struct Sidecar(Mutex<Option<CommandChild>>);
+struct Sidecar(
+    Mutex<Option<CommandChild>>,
+    // Held only to keep the job alive: nothing reads it, and its drop is what stops the sidecar.
+    #[cfg_attr(not(windows), allow(dead_code))] Mutex<Option<JobGuard>>,
+);
+
+#[cfg(windows)]
+type JobGuard = job::Job;
+#[cfg(not(windows))]
+type JobGuard = ();
+
+/// Windows has no SIGTERM, so a sidecar that outlives a force-stopped app would be orphaned.
+/// A job object that kills its processes when its last handle closes makes the OS stop the
+/// sidecar with the app, even when the app is killed or crashes.
+#[cfg(windows)]
+mod job {
+    use std::io;
+    use std::mem::{size_of, zeroed};
+    use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
+    use windows_sys::Win32::System::JobObjects::{
+        AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
+        SetInformationJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+        JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+    };
+    use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_SET_QUOTA, PROCESS_TERMINATE};
+
+    pub struct Job(HANDLE);
+
+    // SAFETY: a job handle is a kernel object; it may be used and closed from any thread.
+    unsafe impl Send for Job {}
+
+    impl Job {
+        /// A job that kills the process `pid` and anything it starts once the job's handle closes.
+        pub fn kill_on_close(pid: u32) -> io::Result<Job> {
+            // SAFETY: every call takes handles and sizes this function builds and checks; the
+            // handles are closed on every error path.
+            unsafe {
+                let job = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+                if job.is_null() {
+                    return Err(io::Error::last_os_error());
+                }
+                let job = Job(job);
+                let mut limits: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = zeroed();
+                limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+                let set = SetInformationJobObject(
+                    job.0,
+                    JobObjectExtendedLimitInformation,
+                    (&limits as *const JOBOBJECT_EXTENDED_LIMIT_INFORMATION).cast(),
+                    size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+                );
+                if set == 0 {
+                    return Err(io::Error::last_os_error());
+                }
+                let process = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, 0, pid);
+                if process.is_null() {
+                    return Err(io::Error::last_os_error());
+                }
+                let assigned = AssignProcessToJobObject(job.0, process);
+                let error = io::Error::last_os_error();
+                CloseHandle(process);
+                if assigned == 0 {
+                    return Err(error);
+                }
+                Ok(job)
+            }
+        }
+    }
+
+    impl Drop for Job {
+        fn drop(&mut self) {
+            // SAFETY: the handle was opened by `CreateJobObjectW` and is closed only here.
+            unsafe { CloseHandle(self.0) };
+        }
+    }
+}
 
 /// A free loopback port: bind port 0, read the port the system chose, release it.
 fn free_port() -> std::io::Result<u16> {
@@ -101,7 +176,16 @@ fn start_server(app: &tauri::AppHandle) -> Result<String, String> {
             }
         }
     });
+    let pid = child.pid();
     *app.state::<Sidecar>().0.lock().map_err(|error| error.to_string())? = Some(child);
+    #[cfg(windows)]
+    {
+        let job = job::Job::kill_on_close(pid)
+            .map_err(|error| format!("could not tie the sidecar to the app: {error}"))?;
+        *app.state::<Sidecar>().1.lock().map_err(|error| error.to_string())? = Some(job);
+    }
+    #[cfg(not(windows))]
+    let _ = pid;
     if !wait_until_ready(port) {
         return Err(format!("the pane-ade server did not answer on port {port}"));
     }
