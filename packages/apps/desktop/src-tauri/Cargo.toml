@@ -1,0 +1,19 @@
+[package]
+name = "pane-ade-desktop"
+version = "0.1.0"
+description = "pane-ade as a desktop app: a window on the pane-ade server it runs"
+edition = "2021"
+rust-version = "1.77.2"
+publish = false
+
+[lib]
+name = "pane_ade_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-shell = "2"
+libc = "0.2"
